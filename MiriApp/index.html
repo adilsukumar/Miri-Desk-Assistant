@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="__SECRET__"><title>Miri • Desk companion</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head><body>
+<header><strong><i>✦</i> miri</strong><span id="engine">Starting local engine…</span><button id="closeApp">Quit</button></header>
+<main><section id="stage">
+<div class="overlay"><small>DESK SIMULATOR</small><button id="faceOnly" title="Double-tap or press Escape to exit">Face only</button><time id="clock"></time></div>
+<canvas id="world" width="1080" height="940" aria-label="Round mobile robot. Stroke the crown or tap the face."></canvas>
+<div class="caption"><b id="mood">Curious</b><p id="reaction" aria-live="polite">Try stroking my head or tapping my cheek.</p></div>
+<div class="row center"><button id="pet">♡ Pet</button><button id="hug">Cuddle</button><button id="yay">✦ Celebrate</button><button id="rest">Sleep</button></div>
+</section>
+<section id="panel">
+<nav><button class="active" data-tab="chat">Talk</button><button data-tab="vault">Memory</button><button data-tab="motion">Movement</button></nav>
+<article id="chat">
+<div class="row"><select id="tone" aria-label="Conversation style"><option value="warm">Affectionate</option><option value="quiet">Quiet company</option><option value="cheer">Cheerleader</option></select><button id="clear">Clear chat</button></div>
+<div id="feed" aria-live="polite"></div>
+<div id="pending"></div>
+<details><summary id="context">No memories selected</summary><p id="contextHelp">Only checked cards are shared. Deselecting one clears chat so the old context cannot carry over.</p><div id="picks"></div><label><input type="checkbox" id="recent" checked> Use the last three exchanges</label><div id="historyReview"></div><button id="private">Deselect all & clear chat</button></details>
+<form id="send"><textarea id="message" rows="2" maxlength="1200" placeholder="Tell me a little thing about today…" required aria-label="Message"></textarea><div class="row"><button type="button" id="mic">Record</button><button type="button" id="stop">Stop</button><button id="go" class="primary">Send ↗</button></div></form>
+<div class="row"><select id="voice" aria-label="Local speaking voice"><option value="">Voice off</option></select><button id="testVoice">Try voice</button></div>
+</article>
+<article id="vault" hidden>
+<h2>Her memories</h2><p>Nothing is saved automatically. Add a card, then choose when she can use it. The encrypted vault lives on this computer.</p>
+<form id="unlock"><label id="unlockTitle" for="password">Vault passphrase</label><input type="password" autocomplete="off" id="password" placeholder="10 or more characters" minlength="10" required maxlength="512"><input id="again" type="password" autocomplete="off" placeholder="Repeat new passphrase" hidden><button class="primary" id="openVault">Unlock</button><p id="passNote"></p></form>
+<div id="inside" hidden>
+<div class="row"><button id="lock">Lock & clear chat</button><button id="backup">Export encrypted</button></div>
+<form id="editor"><textarea id="note" maxlength="600" rows="3" placeholder="A fact, preference or shared moment…" aria-label="Memory text" required></textarea><div class="row"><select id="kind" aria-label="Memory category"><option>Preference</option><option>Moment</option><option>Person</option><option>Plan</option><option>Other</option></select><button class="primary" id="save">Save card</button><button type="button" id="cancelEdit">Reset</button></div></form>
+<input type="search" id="search" placeholder="Search memories" aria-label="Search memories"><div id="cards"></div>
+<details><summary>Restore, change passphrase or erase</summary>
+<p>Restoring replaces current cards after review. Older exports keep their own passwords and contents.</p><input type="file" accept=".miri" id="file"><input type="password" id="filepass" placeholder="Backup passphrase" autocomplete="off"><button id="preview">Review backup</button><div id="review"></div>
+<hr><input type="password" id="newpass" placeholder="New passphrase" autocomplete="off" minlength="10"><input type="password" id="newpass2" placeholder="Repeat new passphrase" autocomplete="off"><button id="rotate">Change & lock</button>
+<hr><button class="danger" id="erase">Erase entire vault</button></details>
+</div></article>
+<article id="motion" hidden>
+<h2>Free to roll</h2><p>A simulated 17 cm body on a 90 × 56 cm desk. Two independently driven wheels turn her in place. Choose a destination on the map.</p>
+<canvas id="map" width="720" height="448" aria-label="Desk map. Tap to drive."></canvas>
+<div class="row"><span id="coords"></span><span id="driveState">Parked</span></div>
+<div class="row"><button id="roam">Explore</button><button id="home">Return home</button><button class="danger" id="brake">Brake</button></div>
+<label>Speed limit <output id="speedOut">8 cm/s</output><input type="range" id="speed" min="2" max="12" value="8"></label>
+<label><input type="checkbox" id="block"> Add an obstacle</label>
+<p>Simulated edge and obstacle stops only. The face can lean and turn while the base stays parked. Press Space outside text fields to brake.</p>
+</article>
+<div id="notice" role="status"></div></section></main>
+<footer>Local session · Chat disappears on refresh · Vault locks after 10 minutes of inactivity</footer></body></html>

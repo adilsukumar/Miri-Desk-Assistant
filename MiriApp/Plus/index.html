@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="__SECRET__"><title>Miri • Companion & focus</title><link rel="stylesheet" href="/style.css"><script defer src="/mind.js"></script><script defer src="/routines.js"></script><script defer src="/skills.js"></script><script defer src="/screen.js"></script><script defer src="/app.js"></script></head><body>
+<header><strong><i>✦</i> miri <small>COMPANION</small></strong><button id="engine">Connect free AI</button><button id="live" hidden>● Mic on · Stop</button><button id="important" hidden>★ Check room</button><button id="dueBadge" hidden>Reminder due</button><button id="closeApp">Quit</button></header>
+<main><section id="stage">
+<div class="overlay"><small>MIRI &nbsp; / &nbsp; LIVE</small><button id="faceOnly" title="Double-tap or press Escape to exit">Face only</button><time id="clock"></time></div>
+<canvas id="world" width="1080" height="940" aria-label="Round mobile robot. Stroke the crown or tap the face."></canvas>
+<div id="cycle"><button id="timerLabel" title="Focus settings">Pomodoro</button><button id="runCycle">Start</button><button id="stopCycle">End</button></div>
+<div class="caption"><b id="mood">Curious</b><p id="reaction" aria-live="polite">Try stroking my head or tapping my cheek.</p></div>
+<div class="row center"><button id="pet">♡ Pet</button><button id="hug">Cuddle</button><button id="yay">✦ Celebrate</button><button id="rest">Sleep</button></div>
+</section>
+<section id="panel">
+<nav><button class="active" data-tab="chat">Talk</button><button data-tab="tools">Tools</button><button data-tab="vault">Memory</button><button data-tab="feel">Feel</button><button data-tab="room">Room</button><button data-tab="motion">Move</button></nav>
+<article id="chat">
+<div class="row"><select id="tone" aria-label="Conversation style"><option value="warm">Affectionate</option><option value="quiet">Quiet company</option><option value="cheer">Cheerleader</option></select><select id="mode" aria-label="Conversation mode"><option value="chat">Companion</option><option value="day">My day</option><option value="advice">Advice</option><option value="strict">Records only</option></select><select id="depth" aria-label="Response depth"><option value="adaptive">Adaptive</option><option value="brief">Brief</option><option value="deep">In depth</option></select><button id="clear">Clear chat</button></div>
+<div class="strip"><span id="ledger">Session only</span><button id="recall" aria-pressed="false">Exact recall</button></div>
+<div id="quick"><button id="checkIn">Talk it through</button><button id="dayPrompt">My day</button><button id="boost">Motivate me</button><button id="replay">Today’s notes</button></div>
+<div id="feed" aria-live="polite"></div>
+<div id="pending"></div>
+<details id="contextBox"><summary id="context"></summary><p>Exact recall quotes matching words. Cloud context is optional and bounded. Review sharing in Tools. Check the sources below your message.</p>
+<label><input type="checkbox" id="recent" checked> Search this whole session</label>
+<div id="picks"></div><div id="historyReview"></div><button id="private">Private reset</button></details>
+<form id="send"><textarea id="message" rows="2" maxlength="65536" placeholder="Message Miri…" required aria-label="Message"></textarea><div class="row"><button type="button" id="mic">Record</button><button type="button" id="stop">Stop</button><button id="go" class="primary">Send ↗</button></div></form>
+<details id="voiceBox"><summary>Voice settings</summary><div class="row"><select id="voice" aria-label="Local speaking voice"><option value="">Voice off</option></select><button id="testVoice">Test voice</button></div></details>
+<div id="talkMixer"><button id="quickMute">Voice</button><input id="quickVolume" type="range" min="0" max="100" value="65" aria-label="Miri speech volume"><output id="quickLevel">65%</output><button id="handsFree">Hands-free</button></div>
+</article>
+<article id="tools" hidden>
+<h2>Personal assistant</h2>
+<div class="settings"><h3>Conversation</h3>
+<p id="keyHint">Checking for an API key…</p>
+<div id="keyPanel"><a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Create a free OpenRouter key</a>
+<input id="freeKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your sk-or-… key here" aria-label="OpenRouter key">
+<label><input type="checkbox" id="rememberKey" autocomplete="off"> Remember on this PC · encrypted for this Windows account</label>
+<button id="connectKey">Use key</button> <button id="dropKey">Forget key</button></div>
+<h3>Adil API &middot; Automatic routing</h3>
+<p>Each question is routed by topic, response speed and recent availability. Normal chat uses one request. Comparisons stay within one answer. NVIDIA Nemotron is included.</p>
+<details id="directory"><summary>Model directory</summary><p id="coverage"></p>
+<input type="search" id="findModel" placeholder="Search NVIDIA, Qwen, Kimi, Claude…" aria-label="Search model directory">
+<div id="modelRows"></div></details>
+<details id="board"><summary>Adil API &middot; Model comparisons</summary><p>Three fictional tasks. Scores count keyword checks passed. Times include the entire response. These are small samples.</p><div id="scores"></div></details>
+<p>Free models only. Quotas and availability vary. OpenRouter and the selected provider receive addressed chat text, settings and any shared context. Direct NVIDIA developer access requires a separate developer key. Providers may retain or train on input. Raw microphone audio stays here.</p>
+<label><input type="checkbox" id="cloudOn" disabled autocomplete="off"> Enable cloud conversation for this session</label>
+<label><input type="checkbox" id="freeFallback" checked> Allow one automatic backup after failure, before any answer starts. Both routes may receive your text and use quota.</label>
+<p id="quotaState" role="status"></p>
+<label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat in this tab</label>
+<p>Works without a login or as a backup during an OpenRouter outage. OVHcloud receives your current message, including any personal information in it. Miri excludes chat history, vault records and API keys from this route. Use standalone questions. Availability varies.</p>
+<details><summary>Independent fallback · NVIDIA developer access</summary>
+<p>Only use an eligible free developer key from <a href="https://build.nvidia.com/" target="_blank" rel="noreferrer">NVIDIA Build</a>. Direct NVIDIA has separate limits. Miri cannot verify billing on a developer account. Approved requests and their selected context can go directly to NVIDIA when OpenRouter is limited.</p>
+<input id="nimKey" type="password" autocomplete="off" spellcheck="false" placeholder="nvapi-…" aria-label="Free NVIDIA developer key">
+<button id="useNim">Use for this tab</button> <button id="forgetNim">Disconnect</button>
+<p id="nimHint">Optional. Cleared on lock or refresh.</p></details>
+<label><input type="checkbox" id="shareHistory" disabled autocomplete="off"> Include recent cloud turns from now on</label>
+<label><input type="checkbox" id="shareMemory" disabled autocomplete="off"> Include pinned and relevant enabled vault passages, including personal preferences</label>
+<label><input type="checkbox" id="cloudPreview" checked> Confirm outgoing chat text and context each time</label>
+<details id="lab"><summary>Conversation test · 3 free requests</summary>
+<p>Runs a separate fictional conversation. No chat history, vault entries or room data go into this test. Check the actual wording as well as the automatic checks.</p>
+<ol id="labQuestions"></ol><button id="trial">Run live test</button> <button id="cancelTrial" disabled>Stop</button>
+<div id="results" aria-live="polite"></div></details>
+</div><div class="settings"><h3>Round display</h3>
+<button id="popScreen">Open robot screen</button>
+<label><input id="robotOnly" type="checkbox" autocomplete="off"> Hide Talk messages on the laptop while the screen is connected</label>
+<p>Move this window to the robot’s extended display. Double-tap the top to fill the screen. Tap left or right for pages, or the middle for the face.</p>
+<label><input type="checkbox" id="shortVoice" checked> Speak only the introduction</label>
+<label><input type="checkbox" id="earlyVoice" checked> Speak the first answer as it arrives</label>
+<p id="timing" aria-live="polite">Timing starts at the end of detected speech, Send or preview approval.</p>
+</div>
+<p>Type freely. Start voice requests with “Miri”. Try “Miri, remind me to stretch in 20 minutes” or “Miri, add tea to my shopping list”.</p>
+<div class="settings"><h3>Voice &amp; display</h3>
+<label>Voice volume <output id="volumeOut">65%</output><input id="volume" type="range" min="0" max="100" value="65"></label>
+<label>Speed <output id="rateOut">1×</output><input id="rate" type="range" min="0.6" max="1.5" step=".05" value="1"></label>
+<label>Pitch <output id="pitchOut">1×</output><input id="pitch" type="range" min=".6" max="1.5" step=".05" value="1"></label>
+<div class="row"><button id="previewSpeech">Preview</button><button id="muteSpeech">Mute</button><button id="silence">Stop speech</button></div>
+<p>Choose the installed voice in Talk. Volume affects Miri only.</p></div>
+<h3>Reminders &amp; lists</h3>
+<p>Saved under your Windows account separately from chat. Reminders appear as a badge. Keep the app open and the computer awake.</p>
+<label><input id="ring" type="checkbox"> Allow a spoken “Reminder due” for scheduled alerts</label>
+<form id="addTask">
+<input id="taskName" required maxlength="500" aria-label="Task" placeholder="What do you want to remember?">
+<input id="taskGroup" required maxlength="60" value="Tasks" aria-label="List name" placeholder="List name">
+<label>Optional local date and time<input id="taskTime" type="datetime-local"></label>
+<button class="primary">Add item</button></form>
+<div class="row"><select id="group" aria-label="List filter"><option value="">All lists</option></select><label><input id="completed" type="checkbox"> Show completed</label></div>
+<div id="taskRows"></div>
+<h3>Device controls</h3><p>Choose devices you own. Enable for ten minutes and approve each requested action.</p>
+<div class="settings">
+<label><input type="checkbox" id="pc"> MotoBook 60 · This computer</label>
+<button id="scan">Find Android devices</button>
+<p id="scanHint">Connect over USB and authorize this computer on the Android screen first.</p>
+<label>Infinix Note 50s<select id="phone"><option value="">Disconnected</option></select></label>
+<label>Moto Pad 60 Neo<select id="tablet"><option value="">Disconnected</option></select></label>
+<div class="row"><button class="primary" id="enableDevices">Enable selected</button><button id="disableDevices">Disable</button></div>
+<p id="linkState">Controls off</p>
+<select id="target" aria-label="Target device"><option value="laptop">Laptop</option><option value="phone">Phone</option><option value="tablet">Tablet</option></select>
+<div id="remote"></div></div>
+</article>
+<article id="vault" hidden>
+<div class="settings" id="learnPanel">
+<h3>How Miri adapts</h3>
+<label><input id="adaptReplies" type="checkbox" checked> Automatically learn from my chat reactions and adapt replies</label>
+<label><input id="habitHints" type="checkbox" autocomplete="off"> Show a quiet suggestion in Talk for recurring routines</label>
+<p>Miri trains a small local model on your feedback. With recent cloud turns shared, the chat model can also interpret indirect reactions. Labels like “pressure” are guesses. Correct or forget examples below. Examples stay in this chat unless your vault is unlocked and saving is on.</p>
+<label><input id="persistLearning" type="checkbox" disabled autocomplete="off"> Use and save preferences while unlocked (on by default)</label>
+<div id="lessons"></div>
+<details id="lmReview"><summary>MiriLM · review training examples</summary>
+<p>New cloud turns in recent chat and enabled vault archives are paired locally. Check each answer and remove identifying details. Only select examples you own or have permission to train on. Export creates a plain text file on this device. Nothing is uploaded by this button.</p>
+<p id="lmCount"></p><div id="lmRows"></div>
+<button type="button" id="lmExport">Download selected examples</button></details>
+<details id="patternPanel"><summary>Feelings and routines</summary><p>Possible cues from your own messages, grouped by time of day. Three separate days count as a pattern. Enable automatic memory search to include archived messages. These estimates stay on this device.</p><div id="patterns"></div></details>
+</div>
+<h2>Her memories</h2><p>Keep complete conversations on this device. You control what gets stored and what Miri can recall.</p>
+<form id="unlock"><label id="unlockTitle" for="password">Vault passphrase</label><input type="password" autocomplete="off" id="password" placeholder="10 or more characters" minlength="10" required maxlength="512"><input id="again" type="password" autocomplete="off" placeholder="Repeat new passphrase" hidden><button class="primary" id="openVault">Unlock</button><p id="passNote"></p></form>
+<div id="inside" hidden>
+<div class="row"><button id="lock">Lock & clear chat</button><button id="backup">Export encrypted</button></div>
+<div class="settings"><label><input type="checkbox" id="journal"> Archive new messages and replies verbatim</label>
+<label><input type="checkbox" id="auto"> Search all enabled memories when chatting</label>
+<p>Both switches reset on lock. Miri’s replies stay out of factual searches. Turn off archiving for private chats.</p></div>
+<form id="editor"><textarea id="note" maxlength="65536" rows="3" placeholder="A fact, preference or shared moment…" aria-label="Memory text" required></textarea><div class="row"><select id="kind" aria-label="Memory category"><option>Preference</option><option>Moment</option><option>Person</option><option>Plan</option><option>Other</option><option>You</option><option>Miri</option></select><button class="primary" id="save">Save card</button><button type="button" id="cancelEdit">Reset</button></div></form>
+<input type="search" id="search" placeholder="Search memories" aria-label="Search memories"><div class="row"><select id="filter" aria-label="Filter archive"><option>Everything</option><option>My messages</option><option>Replies</option><option>Cards</option><option>Disabled</option></select><span id="count"></span></div><div id="cards"></div>
+<details><summary>Restore, change passphrase or erase</summary>
+<p>Restoring replaces current cards after review. Older exports keep their own passwords and contents.</p><input type="file" accept=".miri" id="file"><input type="password" id="filepass" placeholder="Backup passphrase" autocomplete="off"><button id="preview">Review backup</button><div id="review"></div>
+<hr><input type="password" id="newpass" placeholder="New passphrase" autocomplete="off" minlength="10"><input type="password" id="newpass2" placeholder="Repeat new passphrase" autocomplete="off"><button id="rotate">Change & lock</button>
+<hr><button class="danger" id="erase">Erase entire vault</button></details>
+</div></article>
+<article id="room" hidden><h2>Listen for “Miri”</h2>
+<p>Say “Miri” and your request together after a short silence. Anyone nearby can say the name. Device controls require a click. Recognition can be wrong. This is not an emergency monitor.</p>
+<label><input type="checkbox" id="keepRoom"> Keep temporary background notes for quiet review</label><label>Speech language for both microphones<select id="lang"><option value="auto">Automatic</option><option value="en" selected>English</option><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="ur">Urdu</option><option value="as">Assamese</option><option value="sd">Sindhi</option><option value="ne">Nepali</option><option value="sa">Sanskrit</option><option value="de">German</option><option value="es">Spanish</option><option value="fr">French</option><option value="ar">Arabic</option><option value="ja">Japanese</option><option value="zh">Chinese</option></select></label>
+<div class="settings"><label>Flag these words or sounds, separated by commas<input id="watch" placeholder="your name, meeting, दरवाज़ा, फोन"></label>
+<label><input id="smart" type="checkbox" checked> Flag likely appointments, requests and time cues</label>
+<p>Doorbells, knocks, phone rings and alarm clocks can also raise a flag. Other observations stay quiet. Background flags stay in this tab.</p>
+<label><input type="checkbox" id="barge" checked> Let me interrupt a reply</label>
+<p>Speech lowers the neural voice. Say “Miri, stop” or “Miri,” followed by a new question. Say “Miri, stop listening” to turn the mic off. Try headphones if the speaker triggers the mic.</p>
+<label>Pause before answering<select id="pauseMs"><option value="288">Quick · 0.29 s</option><option value="416" selected>Balanced · 0.42 s</option><option value="808">More thinking time · 0.81 s</option></select></label>
+<label><input type="checkbox" id="consent"> People nearby know and agree to listening.</label>
+<button id="roomStart" class="primary">Listen for Miri</button><p id="roomState">Microphone off</p></div>
+<p>May continue in another tab. Lock, sleep or ten minutes without interaction stops listening. The last 60 observations stay in memory until lock or refresh. Only a reviewed save enters the vault. No audio files are kept.</p>
+<button id="forgetRoom">Clear observations</button><div id="notes"></div></article>
+<article id="feel" hidden>
+<h2>Our rhythm</h2>
+<div class="settings"><label>Display details <select id="replyLang"><option value="auto">Match my message</option><option value="en" selected>English</option><option value="hinglish">Hinglish</option><option value="hi">Hindi</option><option value="ml">Malayalam</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="kn">Kannada</option><option value="mr">Marathi</option><option value="bn">Bengali</option><option value="gu">Gujarati</option><option value="pa">Punjabi</option><option value="ur">Urdu</option><option value="as">Assamese</option><option value="sd">Sindhi</option><option value="ne">Nepali</option><option value="sa">Sanskrit</option><option value="or">Odia</option></select></label>
+<p>Room sets speech recognition separately. Text quality varies. Only installed local voices can speak.</p>
+<label><input type="checkbox" id="nudges" checked> Offer occasional encouragement</label>
+<label><input type="checkbox" id="quietNight" checked> Keep unsolicited prompts silent from 10 pm to 5 am</label>
+</div>
+<h3>Pomodoro</h3>
+<div class="settings"><div class="lengths">
+<label>Focus<input type="number" id="workMin" min="1" max="120" value="25"></label>
+<label>Break<input type="number" id="shortMin" min="1" max="60" value="5"></label>
+<label>Long break<input type="number" id="longMin" min="1" max="90" value="15"></label></div>
+<p>Minutes apply to a new cycle. Every fourth break is long.</p>
+<label><input type="checkbox" id="repeat"> Start the next round after each break</label>
+<label><input type="checkbox" id="textActions" checked> Start or pause when I explicitly say I’m working or relaxing</label>
+<label><input type="checkbox" id="watchApps"> Use the active Windows app to start and pause</label>
+<div id="appSettings" hidden>
+<p>Checks the foreground executable every ten seconds. No window text, screenshots or activity history. Two minutes of work starts focus. One minute of relaxation pauses it. Browsers are neutral by default. Stays active through the automatic vault lock.</p>
+<label>Work apps<input id="workApps" maxlength="512" value="Code, devenv, pycharm64, WINWORD, EXCEL"></label>
+<label>Relaxation apps<input id="restApps" maxlength="512" value="vlc, Spotify, Netflix"></label>
+<p id="activeClass"></p></div>
+<p id="cycleWhy"></p>
+<div class="row"><button id="focus">Start focus</button><button id="pauseCycle">Pause</button><button id="resetCycle">End cycle</button></div></div>
+<div class="settings"><label>What I need <select id="style"><option value="auto">Go with the moment</option><option value="listen">Just listen</option><option value="help">Help me think</option><option value="play">Be playful</option></select></label>
+<label>Reaction size <input type="range" min="0" max="100" value="70" id="intensity"></label>
+<label><input type="checkbox" id="chime"> Soft touch sounds</label>
+<label><input type="checkbox" id="still"> Reduced motion</label></div>
+<h3>How Miri read your words</h3><p id="signal">Tell me something first. My guesses can be wrong.</p>
+<div class="row"><select id="override" aria-label="Choose the next reaction"><option value="">Read my next message</option></select><button id="tryMood">Preview</button></div>
+<p>Choose a reaction to override the next message. This stays in the current session.</p>
+<h3>Stay with me</h3><div class="row"><button id="breathe">1 min · Breathe</button><button id="endRitual">End</button></div><p id="ritualText"></p>
+</article>
+<article id="motion" hidden>
+<h2>Free to roll</h2><p>A simulated 17 cm body on a 90 × 56 cm desk. Two independently driven wheels turn her in place. Choose a destination on the map.</p>
+<canvas id="map" width="720" height="448" aria-label="Desk map. Tap to drive."></canvas>
+<div class="row"><span id="coords"></span><span id="driveState">Parked</span></div>
+<div class="row"><button id="roam">Explore</button><button id="home">Return home</button><button class="danger" id="brake">Brake</button></div>
+<label>Speed limit <output id="speedOut">8 cm/s</output><input type="range" id="speed" min="2" max="12" value="8"></label>
+<label><input type="checkbox" id="block"> Add an obstacle</label>
+<p>Simulated edge and obstacle stops only. The face can lean and turn while the base stays parked. Press Space outside text fields to brake.</p>
+</article>
+<div id="notice" role="status"></div></section></main>
+<dialog id="outbound"><h3>Share this request with enabled cloud routes?</h3><p>Includes any context selected for this turn. Cancel keeps this turn local.</p><pre id="outText"></pre><form method="dialog" class="row"><button value="cancel" autofocus>Cancel</button><button value="send" class="primary">Send request</button></form></dialog>
+<footer>Local tools · Optional cloud chat · Only saved or archived text survives refresh · Vault locks after 10 minutes of inactivity</footer></body></html>

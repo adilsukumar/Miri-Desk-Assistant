@@ -1,0 +1,13 @@
+*.jsonl
+!demo.jsonl
+*.safetensors
+*.pt
+*.bin
+*.zip
+*.miri
+*.dpapi
+adapter/
+MiriLM-*/
+__pycache__/
+.ipynb_checkpoints/
+.env*

@@ -1,0 +1,173 @@
+"""Adil API: free task routing and optional two-draft review."""
+import json
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+import cloud
+import catalog
+import quota
+from adil_benchmark import REPORT
+
+AUTO='adil/auto'
+COMPARE='adil/compare'
+lock=Lock()
+cooldown={}
+observations={}
+first_words={}
+public_requests={}
+
+def available_public():
+    with lock:
+        now=time.monotonic()
+        return [m for m in cloud.PUBLIC if cooldown.get(m,0)<=now and
+                sum(t>now-60 for t in public_requests.get(m,[]))<2]
+
+def results():
+    try:
+        return json.loads(REPORT.read_text(encoding='utf8'))
+    except (OSError,ValueError):
+        return []
+
+def task_for(d):
+    text=d['text'].lower()
+    if re.search(r'\b(python|typescript|javascript|html|debug|algorithm|compiler|sql|unit test|firmware|arduino|code|esp32)\b',text):
+        return 'code'
+    if re.search(r'\b(prove|derive|equation|algebra|integral|probability|theorem|calculus)\b',text):return 'reasoning'
+    if re.search(r'\b(write|compose|rewrite|draft)\b.*\b(story|email|poem|song|letter|message)\b',text):return 'writing'
+    if d.get('style')=='listen' or re.search(r'\b(scared|lonely|exhausted|proud|sad|anxious|worried|heartbroken)\b',text):return 'support'
+    if re.search(r'[\u0900-\u0dff\u0600-\u06ff]|\b(mera|meri|mujhe|kaise|kya|batao|samjhao|hain|matlab|nahi|abhi)\b',text):
+        return 'language'
+    if re.search(r'\b(time|plan|schedule|minutes?|hours?|divide|calculate|budget|steps?)\b',text):
+        return 'planning'
+    if d.get('style')=='listen' or re.search(r'\b(feel|scared|lonely|exhausted|proud|excited|sad|anxious|worried)\b',text):
+        return 'support'
+    if re.search(r'\b(explain|teach|understand|learn|summarize)\b',text):return 'learning'
+    if len(text)<100 and re.search(r'\b(that|this|it|instead|again|shorter|more|same|continue)\b',text) and d.get('context'):
+        for h in reversed(d.get('history',[])):
+            if h.get('role')=='user':return task_for({'text':h['content']})
+    return 'general'
+
+def direct_answer(d,task):
+    """Reserve extended reasoning for nontrivial work. No smaller model substitution."""
+    if task in ('code','reasoning') or d.get('depth')=='deep' or d.get('review'):return False
+    text=d['text'].lower()
+    if len(text)>400 or len(d.get('facts',[]))>4:return False
+    if re.search(r'\b(?:symptoms?|treatment|chest pain|hurt myself|kill myself|emergency|insulin|medication|prescription|loans?|lawyer|taxes|wiring|voltage|battery|diagnosis|contract)\b',text):return False
+    if len(text)<90 and d.get('context') and re.search(r'\b(it|same|that|this|why|again|instead)\b',text):
+        prev=next((h['content'] for h in reversed(d.get('history',[])) if h.get('role')=='user'),'')
+        if prev and not direct_answer({'text':prev},task_for({'text':prev})):return False
+    if re.search(r'\b(prove|tradeoffs?|verify|diagnos\w*|medical|legal|invest\w*|safety|dose|contraindications|debug|optimi[sz]\w*|derive|calculate|step.by.step|compare|constraints?|complex|analy[sz]\w*|independent|double.check|cross.check)\b',text):return False
+    if len(re.findall(r'\d+(?:\.\d+)?',text))>=3:return False
+    return True
+
+def ranking(task,nim=False):
+    probes={r['model']:r for r in results() if r['task']==task}
+    candidates=[r['id'] for r in catalog.rows if r['route']=='free' or
+                (r['route']=='developer' and nim)]
+    if not candidates:candidates=[cloud.MODELS[1],cloud.MODELS[0],*cloud.PLAIN]
+    affinity={'code':['glm','qwen','kimi','ultra','super'],'reasoning':['ultra','glm','super'],
+              'writing':['kimi','gemma-4-31','glm','super'],'language':['glm','qwen','super'],
+              'learning':['super','glm','gemma-4-31'],'support':['super','gemma-4-31'],
+              'planning':['super','lightning'],'general':['super','lightning','glm']}[task]
+    def priority(model):
+        row=probes.get(model)
+        if not row:
+            rank=next((i for i,k in enumerate(affinity) if k in model),20)
+            return (1,rank,observations.get((task,model),60))
+        if row['error']:return (3,0,0)
+        return (0 if row['score']==2 else 1,-row['score'],first_words.get((task,model),row['first'] or row['seconds']))
+    with lock:
+        return [m for m in sorted(candidates,key=priority) if cooldown.get(m,0)<=time.monotonic()]
+
+def call(d,key,model,emit=None):
+    start=time.monotonic()
+    if model in cloud.PUBLIC:
+        with lock:
+            recent=[t for t in public_requests.get(model,[]) if t>start-60]
+            if len(recent)>=2:return {'problem':'Anonymous model cooling down.'}
+            public_requests[model]=recent+[start]
+    response=cloud.reply(dict(d,model=model),key,emit)
+    if response.get('scope')=='account':
+        quota.remember(key,response)
+        response.update(quota.status(key))
+    elif response.get('problem'):
+        delay=max(1,response['reset']-time.time()) if response.get('reset') else 120
+        with lock:cooldown[model]=time.monotonic()+delay
+    else:
+        pair=task_for(d),model
+        elapsed=time.monotonic()-start
+        with lock:observations[pair]=.7*observations.get(pair,elapsed)+.3*elapsed
+    return response
+
+def routes(d,key,task):
+    nim=bool(d.get('_nim') or cloud.NVIDIA_KEY)
+    blocked=quota.status(key) or not key
+    candidates=ranking(task,nim)
+    direct=[m for m in candidates if m.startswith(catalog.NIM)]
+    normal=[m for m in candidates if not m.startswith(catalog.NIM)]
+    public=available_public() if d.get('public') is True else []
+    if blocked:
+        if not d.get('fallback'):return public[:1] if not key else []
+        return direct[:1]+public+direct[1:]
+    if d.get('_quick') and task!='writing':
+        with lock:
+            fast=sorted([m for m in normal if m in (cloud.MODELS[1],cloud.PLAIN[1])],
+                        key=lambda m:first_words.get((task,m),1.15 if m==cloud.MODELS[1] else 1.25))
+        normal=fast+[m for m in normal if m not in fast]
+    with lock:
+        if cooldown.get('openrouter/free',0)<=time.monotonic():normal.append('openrouter/free')
+    if normal:
+        family=normal[0].split('/')[0]
+        others=[m for m in normal[1:] if m.split('/')[0]!=family]
+        others.sort(key=lambda m:(m.startswith('liquid/'),m=='openrouter/free',not (catalog.eligible(m) or {}).get('schema')))
+        if others:normal.insert(1,normal.pop(normal.index(others[0])))
+    return normal+(direct+public if d.get('fallback') else [])
+
+def live_answer(d,key,emit,task,models):
+    # One request in flight. Never replay a second voice after any partial text.
+    attempted=[]
+    sent=False
+    def progress(event):
+        nonlocal sent
+        if not sent:
+            with lock:first_words[task,model]=time.monotonic()-start
+        sent=True
+        emit(event)
+    answer=quota.status(key) or {'problem':'Free routes are cooling down. Local tools still work.'}
+    for model in models:
+        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC and quota.status(key):continue
+        start=time.monotonic()
+        attempted.append(model)
+        answer=call(d,key,model,progress if emit else None)
+        if sent or 'problem' not in answer or len(attempted)>=2 or 'key' in answer['problem'].lower():break
+    return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))
+
+def reply(d,key,emit=None):
+    if not d.get('cloud') or (not key and d.get('public') is not True):
+        return {'problem':'Connect a free key first.'}
+    if d.get('model') in cloud.PUBLIC:return live_answer(d,key,emit,task_for(d),[d['model']])
+    if d.get('model') not in (AUTO,COMPARE):
+        if not d['model'].startswith(catalog.NIM) and quota.status(key):return quota.status(key)
+        return call(d,key,d['model'],emit)
+    task=task_for(d)
+    deep=bool(re.search(r'\b(?:cross[- ]?check|double[- ]?check|independently verify|compare (?:these|both)|weigh (?:the )?tradeoffs)\b',d['text'],re.I))
+    d=dict(d,_quick=not deep and d['model']==AUTO and direct_answer(d,task))
+    models=routes(d,key,task)
+    if d['model']==AUTO or len(models)<2 or any(m in cloud.PUBLIC for m in models[:2]):
+        return live_answer(d,key,emit,task,models if d.get('fallback') else models[:1])
+    # Compare is deliberately opt-in. Never speak a draft before review.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        drafts=list(pool.map(lambda m:call(d,key,m),models[:2]))
+    valid=[a for a in drafts if 'problem' not in a]
+    if quota.status(key) and not models[0].startswith(catalog.NIM):return dict(valid[0],task=task,compared=False) if valid else quota.status(key)
+    if not valid:return {'problem':'Both free models are unavailable. Try again later.'}
+    if len(valid)==1:return dict(valid[0],task=task,compared=False)
+    request=dict(d)
+    request['review']=[{'spoken':a['spoken'][:500],'details':a['details'][:2500]} for a in valid]
+    try:
+        reviewed=call(request,key,models[0],emit)
+    except ValueError:
+        reviewed={'problem':'Context too large for review.'}
+    if 'problem' in reviewed:return dict(valid[0],task=task,compared=False)
+    return dict(reviewed,task=task,compared=True,drafts=valid)

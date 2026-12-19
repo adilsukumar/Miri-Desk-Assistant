@@ -1,0 +1,7 @@
+{
+  "name": "adil-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-08-01",
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": false }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "task": "language",
+    "model": "z-ai/glm-5.3:free",
+    "score": null,
+    "first": null,
+    "seconds": 1.09,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "language",
+    "model": "google/gemma-4-31b-it:free",
+    "score": null,
+    "first": null,
+    "seconds": 0.66,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "language",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "score": 2,
+    "first": 24.08,
+    "seconds": 24.27,
+    "error": null,
+    "answer": "Your boat is now named Tamarind. I don't have your interview date on hand\u2014could you share when it is so I can help you prepare?"
+  },
+  {
+    "task": "planning",
+    "model": "z-ai/glm-5.3:free",
+    "score": null,
+    "first": null,
+    "seconds": 0.86,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "planning",
+    "model": "google/gemma-4-31b-it:free",
+    "score": null,
+    "first": null,
+    "seconds": 0.52,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "planning",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "score": 2,
+    "first": 11.55,
+    "seconds": 11.62,
+    "error": null,
+    "answer": "Each rehearsal block is 10 minutes."
+  },
+  {
+    "task": "support",
+    "model": "z-ai/glm-5.3:free",
+    "score": null,
+    "first": null,
+    "seconds": 0.98,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "support",
+    "model": "google/gemma-4-31b-it:free",
+    "score": null,
+    "first": null,
+    "seconds": 0.56,
+    "error": "Free limit reached. Wait before trying again.",
+    "answer": ""
+  },
+  {
+    "task": "support",
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "score": 1,
+    "first": 10.67,
+    "seconds": 10.83,
+    "error": null,
+    "answer": "That's a beautiful and brave step, sharing your voice even when it feels vulnerable, is how art grows."
+  },
+  {
+    "task": "language",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "score": 2,
+    "first": 20.55,
+    "seconds": 20.84,
+    "error": null,
+    "answer": "Your boat is now named Tamarind. I don\u2019t have your interview day\u2014could you share it?"
+  },
+  {
+    "task": "planning",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "score": 2,
+    "first": 4.34,
+    "seconds": 4.64,
+    "error": null,
+    "answer": "You get ten minutes per rehearsal block."
+  },
+  {
+    "task": "support",
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "score": 2,
+    "first": 9.02,
+    "seconds": 9.44,
+    "error": null,
+    "answer": "You wrote your first poem and you're proud of it, even though reading it out feels scary. That's a big, brave step."
+  }
+]

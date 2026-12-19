@@ -1,0 +1,60 @@
+# Miri Plus | Start here
+
+## No-login cloud fallback
+
+In Tools, enable **Allow anonymous OVHcloud chat in this tab**. Use it for standalone questions. Without an OpenRouter key, this enables cloud mode and keeps the outgoing preview on. With OpenRouter connected, leave **Allow one automatic backup** on. When a shared account cap is known, Miri skips OpenRouter until the reported reset. A separate direct NVIDIA key, if supplied, takes priority over anonymous routes.
+
+The anonymous route sends the current question and fixed Miri instructions only. Any personal details you put directly in the question are sent too. It excludes past messages, vault entries, audio and credentials. It can miss references like “make that shorter”. Lock or refresh clears permission. Busy models cool down. An answer that has already started never switches voices to a different model midstream.
+
+## Continuous voice
+
+Open Room, check consent and choose Listen for Miri. The microphone starts off. Say “Miri” followed by your request in the same breath. Start each follow-up with her name. While she talks, try “Miri, stop” or ask another question. The mic stays on until “Miri, stop listening”, the mic button, lock, sleep, page exit or inactivity timeout. Stop cancels local speech and display. It cannot reverse actions already performed.
+
+Balanced waits about 0.42 seconds after speech. Quick waits 0.29 seconds and More thinking time waits 0.81 seconds. Short clips allow extra time for a pause after the name. A turn over 30 seconds may be discarded. Speech detection is sensitive to noise. Use headphones to reduce echo. Neural playback gets quieter as soon as voice activity is detected, including other people speaking. Recognition can mistake a word for the wake name or miss it. Anyone nearby can address Miri. Leave the mic off for private conversations.
+
+Recognition runs on this PC and can begin during a pause. Interim transcripts are never submitted to cloud chat. The final addressed request follows your cloud, context and vault settings. Room notes are optional. The English setting uses a name hint. Select the appropriate language or Automatic for other languages.
+
+The normal launcher reuses a running server from this folder. Tabs have separate conversation state. Quit ends the shared server. Quit and reopen after Python updates.
+
+## Chat and voice
+
+Use Start Miri Plus.cmd. Type normally in Talk. Only hands-free speech needs the name Miri at the beginning. Microphones start off. With a connected key, free online chat and recent chat context start on. Each chat turn goes to OpenRouter and the selected provider. Switch on outgoing preview if you want to check each request. Vault sharing stays off by default. Lock and Private reset turn off cloud for the current page. Refresh re-enables chat with a loaded key and clears unsaved turns.
+
+Tools accepts a free [OpenRouter key](https://openrouter.ai/keys). Remember on this PC saves an encrypted copy under %LOCALAPPDATA%/MiriPlus/openrouter.dpapi. Programs running as your signed-in Windows account can decrypt it. Forget key removes the saved copy and clears the current server key. Quit older instances separately. A separately configured OPENROUTER_API_KEY remains independent.
+
+**Adil API chooses the model automatically.** See Tools for a read-only directory, task checks and sample responses. The service classifies each request into planning, emotional support, language, writing, coding, learning, reasoning or general conversation using text patterns. Some short follow-ups inherit the previous task. It ranks available candidates by sample checks and speed, or uses hand-set priorities for untested tasks. Failed routes cool down for two minutes. Time observations stay in process memory. A rate limit does not mean an answer was wrong. Disable retry in Tools to stop automatic second attempts on single-answer requests. Chat comparisons use one model. The separate adil/compare API mode can use two drafts and a review. This shares approved context with multiple providers and can take substantially longer. Agreement cannot prove accuracy.
+
+Tools shows the last reported OpenRouter account limit and local reset time. On account exhaustion, Adil skips all shared routes until reset. When no reset is supplied, a short local pause applies. Route-specific errors leave alternative families available. No messages queue for automatic replay. If you have an eligible free developer account, Tools accepts a direct NVIDIA key for this tab. It stays out of the vault and is cleared on lock or refresh. Direct usage has its own terms and limits. Disconnect it or disable backup to avoid sending requests to this additional service.
+
+The bundled directory is a snapshot. Run python -B catalog.py in Plus and restart to refresh it. Only free candidates or the free fallback can be routed through OpenRouter. Price ceilings are zero. The directory also contains excluded paid or incompatible entries. NVIDIA Nemotron already works through OpenRouter. Only for an eligible free NVIDIA developer prototype account, the optional MIRI_NVIDIA_FREE_DEV_KEY environment variable enables a separate direct route. Never use a paid key. Direct NVIDIA usage has its own terms and no OpenRouter price filter. No direct key is required for normal use.
+
+Lessac is the default local neural voice. It warms up when the app starts. In Talk expand Voice settings to audition Kokoro voices including Heart. Keep the voice folder and Lessac model card in place.
+
+Early speech reads an opening phrase while the screen fills in. Turn it off to wait for the complete reply. For hands-free turns, timing starts at the last detected speech frame and includes recognition. Preview approval resets the clock. The voice timestamp is the browser playback call. Stop cancels local playback and display. It cannot undo a transmission. With retry enabled, a second free route can receive the same approved context after failure before any speech text arrives. This can consume extra quota. See [Latency tests](Latency%20tests.md).
+
+- Under Talk, choose Adaptive, Brief or In depth. Shorter and Explain more prepare editable follow-ups. Save reply style prepares a preference for your review in an unlocked vault. Enable memory search and vault sharing to apply that preference to later Adaptive requests. Direct preferences may conflict, so correct outdated entries.
+- Talk it through runs a guided local check-in. Start each reply with Miri. Say “Miri, end check-in” to leave. You can interrupt with a local timer or calculator command. Archiving can still save your check-in and saved material can become future context under your sharing choices.
+
+## What leaves the computer
+
+A cloud turn sends the addressed transcript or typed message, its mode, language, style, estimated feeling and late-night flag. The request includes fixed instructions and an answer format. Local microphone audio, passive room notes, passwords and task databases are excluded. A user message can itself contain private information. Enabling additional context can send sensitive material. Cancelling a preview prevents transmission but does not undo optional local archiving. Stopping after Send cannot recall a request.
+
+OpenRouter and the chosen model provider receive the submitted content. Free providers may retain or use it for training. Review [provider policies](https://openrouter.ai/docs/guides/privacy/data-collection) and avoid sensitive details. Keep the computer and browser profile private.
+
+## Learning from your conversations
+
+1. Enable recent cloud turns under Tools for follow-ups from that point forward. This uses up to 48 recent message and reply entries within a shared 48,000-byte prompt budget. Changes in sharing controls reset continuity. Prior model output can still be wrong.
+2. For later sessions, create or unlock the encrypted vault in Memory. Select Archive to save addressed messages and replies. For selective storage, use Save memory on individual messages instead. Check the saved text before relying on speech recognition.
+3. Pin specific cards or allow automatic search across enabled memories. In Tools separately enable sharing vault passages if you want the cloud model to use them. Miri includes pinned cards first, up to six short preference statements and relevant matches as space allows. Up to 24 source passages can be sent. Long passages may be excerpted. Original records stay intact. Inspect the preview. A pinned card may be skipped if it does not fit.
+4. Correct, disable or delete outdated entries in Memory. Clear chat to remove current session copies. Retained replies, backups and separate task records may contain older information. Exact recall and Records only search local sources without calling the model. Use quoted words for precise lookup. Some common Indian-language family, exam and preference terms match across scripts. Name questions use direct statements. Search can miss paraphrases or transcription errors.
+5. This adaptation uses retrieval. It does not change model weights. For personal facts, read the original passage and its date. Neither perfect memory nor zero factual errors is guaranteed.
+
+## Round hardware display
+
+For the first physical build, use a round display with an HDMI controller that presents a square desktop to Windows. Connect touch via USB if supported. Choose Extend in Windows display settings and map touch to the second screen. Power the display using its controller instructions. A raw SPI panel needs a different driver and cannot plug straight into this browser window.
+
+In Tools open Robot screen, drag the new window to that monitor and double-tap the top to enter full screen. Enable Hide Talk messages if desired. This hides the laptop transcript visually. It does not erase the underlying chat or hide approval dialogs. The transcript returns when the robot window closes. Use left and right taps or arrow keys to page, centre or Space for the face. Try “Miri, next page”, “Miri, previous page”, “Miri, show face” and “Miri, show answer”. The latest answer remains until replaced or cleared. Voice reads the short introduction by default. Use Read aloud for the whole answer.
+
+Test first on the laptop. Confirm the final line fits on a physical panel, microphone pickup while the speaker plays, correct touch mapping, sleep and lock. The laptop still hosts the service and display. This build does not include an independent robot computer, motor firmware or a physical display.
+
+See Assistant guide.md for hands-free, reminders and device permissions.
