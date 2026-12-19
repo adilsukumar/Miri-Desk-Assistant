@@ -31,7 +31,10 @@ def bundle(path):
         raise ValueError('Adapter does not match the Qwen3 4B MiriLM training recipe')
     # Qwen3 4B has 36 attention layers. A and B are saved without the PEFT adapter name.
     expected={}
-    for i in range(36):
+    layers=c.get("layers_to_transform")
+    if layers is not None and layers != list(range(24,36)):
+        raise ValueError("Unrecognized layer selection")
+    for i in layers or range(36):
         for target,width in (('q_proj',4096),('v_proj',1024)):
             for suffix,shape in [('A',[8,2560]),('B',[width,8])]:
                 key=f"base_model.model.model.layers.{i}.self_attn.{target}.lora_{suffix}.weight"

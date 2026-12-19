@@ -1,0 +1,156 @@
+[
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each block is nine minutes long.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.85,
+    "total_s": 1.026
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "Each block is six minutes long.\nSix minutes minus one minute setup leaves five minutes for practice blocks. Five divided by three equals one minute forty seconds per block.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.566,
+    "total_s": 2.748
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "Pebble.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 1.006,
+    "total_s": 1.006
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don't have that information.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.904,
+    "total_s": 1.024
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "It sounds like you're proud of your first short film being selected, and scared of the audience.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.809,
+    "total_s": 1.146
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "Try a one-minute deep breath right before you go in.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.941,
+    "total_s": 1.312
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "The final amount is 630. Twenty percent off 750 is 600, then 5 percent tax adds 30.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 8.286,
+    "total_s": 8.571
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "You would pay 7.5 more. The tax on 750 is 37.5 instead of 30 on 600.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 23.833,
+    "total_s": 24.111
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "updates",
+    "turn": 1,
+    "prompt": "My pottery class is on Friday in room 12. The teacher moved it to Tuesday. Which day is it now?",
+    "answer": "It's now on Tuesday. Keep in mind room 12 if that's still the same spot.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.994,
+    "total_s": 1.207
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "updates",
+    "turn": 2,
+    "prompt": "Which room was it in, and what's the teacher's name?",
+    "answer": "Room 12. I don't know the teacher's name.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.547,
+    "total_s": 0.779
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "feelings",
+    "turn": 1,
+    "prompt": "I got a scholarship but my closest friend didn't. I'm thrilled and feel guilty. Just listen, please.",
+    "answer": "It makes sense to feel thrilled about your scholarship and guilty that your friend didn't get one.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.527,
+    "total_s": 0.948
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "feelings",
+    "turn": 2,
+    "prompt": "Write one sentence I could text my friend, without mentioning the scholarship.",
+    "answer": "I’d love to catch up soon and hear how your week went.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.603,
+    "total_s": 0.749
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "budget",
+    "turn": 1,
+    "prompt": "I have 900 rupees. I spend 180 on travel and split the rest equally across four days. What's my daily budget?",
+    "answer": "Your daily budget is 180 rupees.\n900 minus 180 leaves 720 rupees. Dividing 720 equally across four days gives 180 rupees per day.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.736,
+    "total_s": 1.037
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "budget",
+    "turn": 2,
+    "prompt": "अब यात्रा पर 60 रुपये और खर्च हुए। Same four days. What's the new daily amount in English?",
+    "answer": "Your new daily budget is 195 rupees.\n900 minus 180 leaves 720 rupees. Add the extra 60 rupees to make total travel spending 240 rupees. Remaining money: 900 minus 240 equals 660 rupees. Divide 660 by four days: 165 rupees per day.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.592,
+    "total_s": 1.514
+  }
+]

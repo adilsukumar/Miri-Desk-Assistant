@@ -54,6 +54,9 @@ def direct_answer(d,task):
     text=d['text'].lower()
     if len(text)>400 or len(d.get('facts',[]))>4:return False
     if re.search(r'\b(?:symptoms?|treatment|chest pain|hurt myself|kill myself|emergency|insulin|medication|prescription|loans?|lawyer|taxes|wiring|voltage|battery|diagnosis|contract)\b',text):return False
+    if d.get('context') and d.get('history') and re.search(r'\d', text):
+        if re.search(r'\b(?:more|less|fewer|extra|instead|same|increase|decrease|kam|zyada)\b|कम|अधिक|और खर्च', text):
+            return False
     if len(text)<90 and d.get('context') and re.search(r'\b(it|same|that|this|why|again|instead)\b',text):
         prev=next((h['content'] for h in reversed(d.get('history',[])) if h.get('role')=='user'),'')
         if prev and not direct_answer({'text':prev},task_for({'text':prev})):return False

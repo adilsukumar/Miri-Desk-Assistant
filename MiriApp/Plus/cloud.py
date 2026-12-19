@@ -82,6 +82,13 @@ def payload(d):
         response_format=dict(type='json_schema',json_schema=dict(name='miri',strict=True,schema=SCHEMA)))
     if d.get('_quick') and d['model'] in (MODELS[1],PLAIN[1]) and not d.get('review'):
         body['reasoning']={'enabled':False}
+    if item.get("history"):
+        body["messages"][0]["content"] += (
+            "\nRead earlier user messages for relevant facts even if the previous reply omitted them. "
+            "Apply corrections in order. Answer known parts separately from anything unknown. "
+            "For changed quantities, recompute from the user's original values, preserving all "
+            "unchanged constraints. Check that spoken and displayed results agree. "
+            "Respect the latest request to switch between listening and practical help.")
     if d.get('style')=='listen' or re.search(r'\b(?:just listen|no advice)\b',d['text'],re.I):
         body['messages'][0]['content']+='\nFor this turn, listening takes precedence over brevity. If the user describes two feelings, acknowledge BOTH explicitly in the spoken part, tied to their event. No advice, no questions, no extra details.'
     if 'candidate_answers' in item:

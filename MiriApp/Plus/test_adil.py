@@ -5,6 +5,12 @@ import cloud
 import json
 
 class Adil(unittest.TestCase):
+    def test_followup_changes(self):
+        for text in ["7 fewer minutes", "Ab 5 kam hain", "अब ३ अधिक हैं"]:
+            data = dict(text=text, context=True, history=[dict(role="user",content="I have 32.")])
+            self.assertFalse(adil.direct_answer(data, adil.task_for(data)))
+            self.assertTrue(adil.direct_answer(dict(data,context=False), "general"))
+
     def test_direct(self):
         self.assertTrue(adil.direct_answer(dict(text="Why does the Moon have phases?"),"learning"))
         for extra in [dict(depth="deep"),dict(text="Calculate 2 plus 3"),dict(context=True,history=[dict(role="user",content="Prove a theorem")])]:

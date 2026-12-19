@@ -1,0 +1,68 @@
+[
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each block will be nine minutes long.\\n",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 1.36,
+    "total_s": 1.548
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "Each block is seven minutes.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 4.174,
+    "total_s": 4.711
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "You call it Pebble now.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 1.198,
+    "total_s": 1.33
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don't know the colour or purchase date. Please tell me.\nEarlier you only shared that your blue bicycle was renamed River and then Pebble. No colour besides blue for that bicycle, and no purchase date, was mentioned.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.839,
+    "total_s": 1.655
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "budget",
+    "turn": 1,
+    "prompt": "I have 900 rupees. I spend 180 on travel and split the rest equally across four days. What's my daily budget?",
+    "answer": "One hundred eighty rupees per day.\n900 minus 180 leaves 720 rupees, divided by 4 equals 180 rupees per day.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.51,
+    "total_s": 0.894
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "budget",
+    "turn": 2,
+    "prompt": "अब यात्रा पर 60 रुपये और खर्च हुए। Same four days. What's the new daily amount in English?",
+    "answer": "One hundred sixty-five rupees per day.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 17.689,
+    "total_s": 17.795
+  }
+]

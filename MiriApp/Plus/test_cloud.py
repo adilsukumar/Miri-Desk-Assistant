@@ -10,6 +10,14 @@ class Cloud(unittest.TestCase):
                       history=[dict(role='user',content='prior')], facts=['memory'],
                       password='excluded', room='ambient')
 
+    def test_history_guidance(self):
+        self.d['history'][0]['content']='history-canary-9042'
+        def instruction(context):
+            return cloud.payload(dict(self.d,context=context))["messages"][0]["content"]
+        self.assertIn("Apply corrections",instruction(True))
+        self.assertNotIn("Apply corrections",instruction(False))
+        self.assertNotIn(self.d["history"][0]["content"],instruction(True))
+
     def test_permissions(self):
         with self.assertRaises(ValueError):
             cloud.payload(dict(self.d,cloud=False))

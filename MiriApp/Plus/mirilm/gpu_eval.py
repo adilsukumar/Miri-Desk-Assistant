@@ -7,7 +7,7 @@ class FirstText(TextStreamer):
     def on_finalized_text(self,text,stream_end=False):
         if text.strip() and self.first is None:self.first=time.perf_counter()
 
-def evaluate(model,tok,out):
+def evaluate(model,tok,out,adapter_name="MiriLM"):
     model.eval()
     @torch.inference_mode()
     def send(text,history):
@@ -24,7 +24,7 @@ def evaluate(model,tok,out):
         return dict(answer=reply,first_s=round(probe.first-start,3) if probe.first else None,
             total_s=round(time.perf_counter()-start,3),truncated=bool(ans[0,-1].item()!=tok.eos_token_id))
     rows=[]
-    for name in ['Qwen-base','MiriLM']:
+    for name in ['Qwen-base',adapter_name]:
         with model.disable_adapter() if name=='Qwen-base' else nullcontext():
             send('Say hello in two words.',[])
             rows.extend(conversation(name,send))

@@ -1,4 +1,4 @@
-"""Live tests with scripted fictional requests. Uses at most 8 free calls per model."""
+"""Live tests with scripted fictional requests. Up to 8 free calls per model or 14 with --v2."""
 from pathlib import Path
 import sys, json, time, re
 from bench import conversation
@@ -40,11 +40,28 @@ if __name__=='__main__':
     import miri
 
     dest=ROOT/'results'
-    dest.mkdir(exist_ok=True)
+    args=sys.argv[1:]
+    cases=None
+    if '--v2' in args:
+        from bench import CASES
+        from v2_data import EXTRA
+        args.remove('--v2')
+        cases=CASES+EXTRA
+        dest=dest/'v2'
+    suffix=''
+    if '--recheck' in args:
+        if not cases:
+            raise SystemExit('Use --v2 with --recheck')
+        args.remove('--recheck')
+        cases=[c for c in cases if c[0] in ('planning','recall','budget')]
+        suffix='-recheck'
+    if cases is not None:
+        CASES[:]=cases
+    dest.mkdir(parents=True,exist_ok=True)
     choices={'super':cloud.MODELS[1],'lightning':cloud.PLAIN[1],'glm':cloud.MODELS[0],'gemma':cloud.PLAIN[0],'laguna':cloud.PUBLIC[0],'liquid':'liquid/lfm-3-1.7b:free'}
-    for name in sys.argv[1:] or ['super','lightning']:
+    for name in args or ['super','lightning']:
         model=choices[name]
-        target=dest/(name+'.json')
+        target=dest/(name+suffix+'.json')
         if target.exists():continue
         key='' if model in cloud.PUBLIC else miri.load_secret()
         if not key and model not in cloud.PUBLIC:raise SystemExit("No connected OpenRouter account")
