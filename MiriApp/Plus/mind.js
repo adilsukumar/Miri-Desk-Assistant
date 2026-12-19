@@ -313,6 +313,35 @@ const Mind=(()=>{
    const keys=new Set(changes.map(r=>key(r.text)));
    return [...changes,...rows.filter(r=>!(r.type==='Feedback'&&r.text.endsWith(' · automatic')&&keys.has(key(r.text))))]
   }
+  // Learn topic-specific depth from repeated requests, without scoring silence as approval.
+  function requestedDepth(s){
+   if(/\b(?:do not|don't|not|never|avoid|without)\b/i.test(s))return null;
+   const brief=/\b(?:briefly|one sentence|short answer|short mein|short me)\b|संक्षेप में|ചുരുക്കത്തിൽ/i.test(s);
+   const deep=/\b(?:in detail|in depth|detailed explanation|detail mein|detail me)\b|विस्तार से|വിശദമായി/i.test(s);
+   return brief===deep?null:brief?'brief':'deep'
+  }
+  function topicDepth(rows,text,area){
+   const ignore=new Set('explain teach learn study help make write plan samjhao briefly short answer sentence one detail deep depth detailed explanation mein give please'.split(' '));
+   const topic=terms(text).filter(t=>t.length>=4&&!ignore.has(t));
+   if(!topic.length)return null;
+   const votes=new Map();
+   for(const r of rows){
+    if(!r.enabled||r.type!=='You'||r.text.length>2000||situation(r.text)!==area)continue;
+    const depth=requestedDepth(r.text);
+    if(!depth)continue;
+    const tokens=terms(r.text);
+    for(const t of topic)if(tokens.includes(t)){
+     if(!votes.has(t))votes.set(t,new Map());
+     votes.get(t).set(norm(r.text).trim(),depth)
+    }
+   }
+   const results=new Set();
+   for(const examples of votes.values()){
+    if(examples.size<2)continue;
+    for(const d of examples.values())results.add(d)
+   }
+   return results.size===1?[...results][0]:null
+  }
   function profile(rows,context,text,area=situation(text),tag=cue(text)){
    const samples=new Map();
    const scores={},signals=[];
@@ -342,6 +371,10 @@ const Mind=(()=>{
    }
    const predictions=train([...samples.values()],tag);
    for(const prediction of predictions)vote(prediction.label,1+prediction.score/2);
+   if(!scores.depth){
+    const depth=topicDepth(rows,text,area);
+    if(depth)vote(depth==='brief'?'Keep it short':'More detail',1)
+   }
    const settings={};
    for(const [field,group] of Object.entries(scores)){
     const sorted=Object.entries(group).sort((a,b)=>b[1]-a[1]);
@@ -350,8 +383,8 @@ const Mind=(()=>{
    // Explicit requests in this turn and manual controls outrank learned defaults.
    const override=explicit(text);
    if(override){const [field,value]=options[override];settings[field]=value}
-   if(/\b(?:briefly|one sentence|short answer)\b/i.test(text))settings.depth='brief';
-   if(/\b(?:in detail|in depth|detailed explanation)\b/i.test(text))settings.depth='deep';
+   const depth=requestedDepth(text);
+   if(depth)settings.depth=depth;
    if(/\b(?:just listen|no advice|too much advice|wanted to vent|stop giving me advice|(?:don't|didn't) (?:need|want|ask for) advice)\b/i.test(text.replace(/’/g,"'")))settings.style='listen';
    else if(/\b(?:advice|what should i|give me steps|practical steps|help me plan)\b/i.test(text.replace(/’/g,"'")))settings.style='help';
    for(const [field,value] of Object.entries(settings)){
@@ -402,7 +435,51 @@ const Mind=(()=>{
    }
    return result
   }
-  return {options,situation,profile,trends,reaction,merge,cue,interpret,train,candidates}
+  // Rebuild from permitted user turns so edits and deletions take effect immediately.
+  // A link is evidence of conversational adjacency, never proof of a fact.
+  function continuity(rows){
+   const turns=new Map(),links=new Map(),fixes=new Map();
+   const key=s=>norm(s).trim().replace(/[?!.।？]+$/u,'').replace(/\s+/g,' ');
+   for(const r of rows){
+    if(!r.enabled||r.type!=='You'||!r.text)continue;
+    const m=/^lm:([\da-f-]{36}):q:([\da-f-]{36})?$/.exec(r.id);
+    if(m)turns.set(m[1],{row:r,prev:m[2]})
+   }
+   for(const {row,prev} of turns.values()){
+    const parent=turns.get(prev)?.row;
+    if(!parent||parent===row)continue;
+    const link=(a,b)=>{if(!links.has(a))links.set(a,[]);links.get(a).push(b)};
+    if(/^(?:correction:|the correct answer is |सही जवाब है |ശരിയായ ഉത്തരം )/iu.test(row.text.trim())){
+     if(!isQuestion(parent.text)||isQuestion(row.text))continue;
+     const q=key(parent.text);
+     if(!fixes.has(q))fixes.set(q,[]);
+     fixes.get(q).push(row);
+     continue
+    }
+    if(/^(?:it|its|that|this|they|their|he|she|we|also|and|actually|uska|uski|woh|वह|उसका|उसकी|അത്|അതിന്റേ)(?:\s|[’',.])/iu.test(row.text.trim())
+       &&!isQuestion(row.text)&&!isQuestion(parent.text)){
+     link(parent,row);link(row,parent)
+    }
+   }
+   return {
+    count:turns.size,
+    correction(text){
+     const matches=fixes.get(key(text));
+     if(!matches||!isQuestion(text))return null;
+     const unique=new Set(matches.map(r=>key(r.text)));
+     return {matches,answer:unique.size>1?'I found conflicting corrections. Which should I use?':
+      'Your earlier correction was “'+matches[0].text+'”'}
+    },
+    related(ranked){
+     const extra=new Set();
+     for(const row of ranked.slice(0,3))for(const r of links.get(row)||[]){
+      if(!ranked.includes(r)&&extra.size<2)extra.add(r)
+     }
+     return [...ranked.slice(0,3),...extra,...ranked.slice(3)]
+    }
+   }
+  }
+  return {options,situation,profile,trends,reaction,merge,cue,interpret,train,candidates,continuity}
  })();
  return {Dialogue,search,asks,moods,feel,prompt,important,preferences,learning}
 })();

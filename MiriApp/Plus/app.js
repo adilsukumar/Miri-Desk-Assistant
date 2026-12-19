@@ -695,7 +695,7 @@ function reviewExamples(){
  const recent=$('recent').checked?historyTurns.map(h=>({id:h.id,text:h.content,type:h.role==='user'?'You':'Miri',enabled:true})).reverse():[];
  const saved=password&&$('persistLearning').checked?cards:[];
  const items=on?Mind.learning.candidates([...recent,...saved]):[];
- $('lmCount').textContent=on?items.length+' candidates · review before exporting':'Learning paused';
+ $('lmCount').textContent=on?Mind.learning.continuity(sourceRows()).count+' searchable chat turns · '+items.length+' training candidates · review before exporting':'Learning paused';
  $('lmExport').disabled=!items.length;
  if(!$('lmReview').open)return;
  function page(offset){
@@ -1016,7 +1016,9 @@ function personalCommand(t){
 }
 function sourceRows(){
  const rows=cards.filter(r=>r.enabled&&!['Miri','Feedback'].includes(r.type)&&($('auto').checked||selected.has(r.id)));
+ // An archived message can be disabled while its original is still in this tab.
  const seen=new Set(rows.map(r=>r.id));
+ for(const r of cards)if(!r.enabled)seen.add(r.id);
  if($('recent').checked)for(const h of historyTurns)if(h.role==='user'&&!seen.has(h.id))rows.push({id:h.id,type:'You',date:h.date,enabled:true,text:h.content});
  return rows
 }
@@ -1224,7 +1226,9 @@ async function submitTurn(original,handsFree,ended=null){
  const mode=$('mode').value,kind=Routine.intent(text);
  const command=!exact&&!!kind&&!['working','resting'].includes(kind);
  const declarative=!exact&&$('textActions').checked&&['working','resting'].includes(kind);
- const known=!exact&&mode!=='strict'&&!action&&!command&&Dialogue.lookup(text,rows);
+ const continuity=$('adaptReplies').checked;
+ const known=!exact&&mode!=='strict'&&!action&&!command&&
+  (Dialogue.lookup(text,rows)||(continuity&&Mind.learning.continuity(rows).correction(text)));
  const guided=checkIn.active&&!action&&!command&&!declarative&&!exact&&mode!=='strict'&&!known;
  const online=(ready||$('publicRoute').checked)&&$('cloudOn').checked;
  const explicitRecall=/^(?:\/recall\b|recall\b|quote my\b|search (?:my )?(?:memory|memories|archive)\b|what(?:'s| is) my name[?.! ]*$)/i.test(text);
@@ -1243,7 +1247,9 @@ async function submitTurn(original,handsFree,ended=null){
  const vaultRows=memory?cards.filter(r=>r.enabled&&!['Miri','Feedback'].includes(r.type)&&($('auto').checked||selected.has(r.id))):[];
  const preferences=Mind.preferences(vaultRows);
  const corrected=new Set(preferences.filter(r=>/^(?:actually|correction|no[ ,])/i.test(r.text)).map(r=>Dialogue.fact(r.text)?.key).filter(Boolean));
- const relevant=Mind.search(text,vaultRows).filter(r=>preferences.includes(r)||!corrected.has(Dialogue.fact(r.text)?.key));
+ const eligible=vaultRows.filter(r=>preferences.includes(r)||!corrected.has(Dialogue.fact(r.text)?.key));
+ const hits=Mind.search(text,eligible);
+ const relevant=continuity&&memory?Mind.learning.continuity(eligible).related(hits):hits;
  const plan=Mind.prompt(text,context?historyTurns.filter(h=>h.shared):[],relevant,
   memory?[...pinned,...preferences]:[],$('tone').value,$('style').value,feeling[0],48000);
  if(plan){
