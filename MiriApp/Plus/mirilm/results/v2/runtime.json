@@ -1,0 +1,18 @@
+{
+  "base": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "gpu": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "peft": "0.18.0",
+  "transformers": "4.57.3",
+  "data_sha256": "77e8af7112c130db760ebc609f9b8d545c6c5da250e23fd745e9fc23dda6ecd3",
+  "training": 2048,
+  "held_out": 64,
+  "base_loss": 4.616181880235672,
+  "adapter_loss": 0.7464665025472641,
+  "steps": 128,
+  "trainable": 983040,
+  "seconds": 238.79,
+  "peak_bytes": 11112503808
+}

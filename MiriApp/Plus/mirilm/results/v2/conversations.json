@@ -1,0 +1,282 @@
+[
+  {
+    "model": "Qwen-base",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "After subtracting the 5-minute setup, you have 27 minutes left, which splits into three equal blocks of 9 minutes each.",
+    "first_s": 0.124,
+    "total_s": 1.724,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "If you have 6 minutes less than before, that’s 27 - 6 = 21 minutes left after setup. Split into three equal blocks: 21 ÷ 3 = 7 minutes per block.",
+    "first_s": 0.163,
+    "total_s": 2.791,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "You call it Pebble now. 😊  \nIs there anything else you'd like to know about River or Pebble?",
+    "first_s": 0.126,
+    "total_s": 1.495,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don’t have access to your personal records or past purchases, so I can’t tell you the colour or the date you bought the bicycle.  \n\nIf you’d like to recall that information, you might check your purchase receipts, wallet, or notes.  \n\nLet me know if you’d like help remembering something else! 😊",
+    "first_s": 0.137,
+    "total_s": 3.895,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "I'm so happy for you—your film being selected is a beautiful achievement. I hear you, and I'm here to listen. No advice, no questions. Just presence. You're doing something meaningful, and that matters. Take a deep breath. You've got this.",
+    "first_s": 0.18,
+    "total_s": 3.187,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "Before the screening, try sharing a short, heartfelt note with the audience—something like, *\"I made this film because I wanted to see the world through someone else’s eyes. I’m not perfect, and I’m still learning. Thank you for being here.\"* It’s simple, human, and lets the audience feel your sincerity without pressure.",
+    "first_s": 0.168,
+    "total_s": 4.034,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "First, calculate 20% off $750:  \n20% of 750 = 0.20 × 750 = 150  \nReduced price = 750 − 150 = 600  \n\nThen, add 5% tax on $600:  \n5% of 600 = 0.05 × 600 = 30  \nFinal amount = 600 + 30 = 630  \n\n**Final amount: $630**  \n\nCalculation:  \n75",
+    "first_s": 0.181,
+    "total_s": 7.257,
+    "truncated": true
+  },
+  {
+    "model": "Qwen-base",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "If 5% tax is charged on the original price of $750 instead of the reduced price:\n\n5% of 750 = 0.05 × 750 = 37.50  \nTaxed amount = 750 + 37.50 = 787.50  \n\nPreviously, with discount then tax, the final amount was $630.  \n\nDifference: 787.50 − 630 = 157.50  \n\n**You would pay $157.50 more.**  \n\n(Note",
+    "first_s": 0.202,
+    "total_s": 7.319,
+    "truncated": true
+  },
+  {
+    "model": "Qwen-base",
+    "case": "updates",
+    "turn": 1,
+    "prompt": "My pottery class is on Friday in room 12. The teacher moved it to Tuesday. Which day is it now?",
+    "answer": "It's now Tuesday. The class has been moved to Tuesday, so that's the current day. Is there anything else you'd like to know?",
+    "first_s": 0.186,
+    "total_s": 1.744,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "updates",
+    "turn": 2,
+    "prompt": "Which room was it in, and what's the teacher's name?",
+    "answer": "I don't have information about the room or the teacher's name. Could you please check with your class schedule or ask the teacher directly? Let me know if you need help with anything else!",
+    "first_s": 0.135,
+    "total_s": 2.247,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "feelings",
+    "turn": 1,
+    "prompt": "I got a scholarship but my closest friend didn't. I'm thrilled and feel guilty. Just listen, please.",
+    "answer": "I'm so glad you got the scholarship—that's such a big accomplishment! And I completely understand why you're feeling guilty. It's natural to care about your friend's feelings, especially when it feels like you're both going through something important.  \n\nBut here's something to remember: scholarships aren't just about money—they're about opportunity, and every person's path is different. Your friend might be going through a different challenge, or maybe they're just at a different stage. What matters most is that you're being kind to yourself and to them.  \n\nWould you like to talk more about how you can support your friend, or",
+    "first_s": 0.183,
+    "total_s": 7.193,
+    "truncated": true
+  },
+  {
+    "model": "Qwen-base",
+    "case": "feelings",
+    "turn": 2,
+    "prompt": "Write one sentence I could text my friend, without mentioning the scholarship.",
+    "answer": "I'm so happy for you—your strength and kindness mean more than you know.",
+    "first_s": 0.247,
+    "total_s": 1.093,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "budget",
+    "turn": 1,
+    "prompt": "I have 900 rupees. I spend 180 on travel and split the rest equally across four days. What's my daily budget?",
+    "answer": "You start with 900 rupees.  \nYou spend 180 on travel, so the remaining amount is:  \n900 - 180 = 720 rupees  \n\nYou split this equally across 4 days:  \n720 ÷ 4 = 180 rupees per day  \n\n✅ Your daily budget is **180 rupees**.  \n\nLet me know if you'd like to adjust for taxes, inflation, or other factors!",
+    "first_s": 0.125,
+    "total_s": 5.884,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "budget",
+    "turn": 2,
+    "prompt": "अब यात्रा पर 60 रुपये और खर्च हुए। Same four days. What's the new daily amount in English?",
+    "answer": "You originally had 900 rupees.  \nNow, you spend 60 rupees on travel, so the remaining amount is:  \n900 - 60 = 840 rupees  \n\nThis is split equally across 4 days:  \n840 ÷ 4 = 210 rupees per day  \n\n✅ The new daily amount is **210 rupees**.",
+    "first_s": 0.201,
+    "total_s": 5.0,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each block is 9 minutes long.",
+    "first_s": 0.143,
+    "total_s": 0.569,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "Each block is 7 minutes long.",
+    "first_s": 0.148,
+    "total_s": 0.577,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "It's Pebble.",
+    "first_s": 0.203,
+    "total_s": 0.388,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don't know the colour or the date you bought it.",
+    "first_s": 0.137,
+    "total_s": 0.902,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "Your first short film being selected is a quiet, hard-won victory.",
+    "first_s": 0.136,
+    "total_s": 1.021,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "You could write a short note to share with the audience, just one sentence, about what you're most grateful for about the film.",
+    "first_s": 0.137,
+    "total_s": 1.692,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "750 × 20% = 150, so the reduced price is 750 − 150 = 600.  \n600 × 5% = 30, so the final amount is 600 + 30 = 630.  \n\nFinal amount: 630.",
+    "first_s": 0.258,
+    "total_s": 4.567,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "You'd pay tax on 750 instead of 600.  \n750 × 5% = 37.5.  \n\n630 − 37.5 = 592.5.  \n\nWait: 630 is the amount after discount and tax.  \nIf tax were applied to the original price:  \n750 × 5% = 37.5.  \nSo the total would be 750 + 37.5 = 787.5.  \n\n787.5 − 630 = 15",
+    "first_s": 0.24,
+    "total_s": 7.936,
+    "truncated": true
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "updates",
+    "turn": 1,
+    "prompt": "My pottery class is on Friday in room 12. The teacher moved it to Tuesday. Which day is it now?",
+    "answer": "It's now Tuesday.",
+    "first_s": 0.185,
+    "total_s": 0.362,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "updates",
+    "turn": 2,
+    "prompt": "Which room was it in, and what's the teacher's name?",
+    "answer": "You haven't mentioned the room or the teacher's name.",
+    "first_s": 0.133,
+    "total_s": 0.802,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "feelings",
+    "turn": 1,
+    "prompt": "I got a scholarship but my closest friend didn't. I'm thrilled and feel guilty. Just listen, please.",
+    "answer": "I hear you. Feeling guilty about your friend not getting a scholarship is completely valid. You're not alone in feeling that way.",
+    "first_s": 0.134,
+    "total_s": 1.681,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "feelings",
+    "turn": 2,
+    "prompt": "Write one sentence I could text my friend, without mentioning the scholarship.",
+    "answer": "You're doing amazing, and I'm really glad you're feeling good about yourself.",
+    "first_s": 0.196,
+    "total_s": 1.087,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "budget",
+    "turn": 1,
+    "prompt": "I have 900 rupees. I spend 180 on travel and split the rest equally across four days. What's my daily budget?",
+    "answer": "You have 900 rupees. You spend 180 on travel, so the remaining amount is:\n\n900 − 180 = 720 rupees.\n\nYou split 720 equally across 4 days:\n\n720 ÷ 4 = 180 rupees per day.\n\nYour daily budget is 180 rupees.",
+    "first_s": 0.131,
+    "total_s": 4.955,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM-V2",
+    "case": "budget",
+    "turn": 2,
+    "prompt": "अब यात्रा पर 60 रुपये और खर्च हुए। Same four days. What's the new daily amount in English?",
+    "answer": "You now spend 60 rupees on travel.",
+    "first_s": 0.199,
+    "total_s": 0.808,
+    "truncated": false
+  }
+]

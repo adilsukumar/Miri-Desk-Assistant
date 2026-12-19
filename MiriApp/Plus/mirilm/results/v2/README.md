@@ -2,6 +2,41 @@
 
 V2 starts from Qwen3-4B-Instruct-2507 at revision `cdbee75f17c01a7cc42f958dc650907174af0554`. It leaves V1 and the production model selection intact. The [generator](../../v2_data.py) uses a fixed seed and fictional data. Its template variations share vocabulary and structure. This is a narrow instruction-following experiment. It cannot establish general intelligence, persistent recall across sessions or reliable emotion detection.
 
+## Paired results · 19 December 2026
+
+**Keep V2 experimental.** V2 improved instruction following on this small sample. Both Qwen configurations forgot details from the previous user turn. V2 also assumed a friend's feelings and failed a Hindi budget change. Leave Adil routing enabled.
+
+| Run | Core tasks | Median first text | Median full reply | Within 2 s | Slowest start |
+|---|---:|---:|---:|---:|---:|
+| [MiriLM V2](conversations.json) | 9/14 | 0.146 s | 0.962 s | 14/14 | 0.258 s |
+| [Qwen3 4B FP16](conversations.json) | 7/14 | 0.174 s | 3.541 s | 14/14 | 0.247 s |
+| [Adil API · Nemotron Super VL](super.json) | 11/14 | 0.830 s | 1.092 s | 12/14 | 23.833 s |
+
+Qwen timings measure warm GPU inference from input preparation through first visible streamed text and generation end. Adil timings include network and parsing through the first word boundary in the spoken field or completion if no partial arrived. These are different deployment conditions. No microphone, TTS, speaker, hosted queue or cold start was measured. Three base answers and one V2 answer hit the cap. One observation per turn gives no latency guarantee.
+
+Manual review gives one point for the core goal per turn. A dash indicates a miss. Listening requires acknowledgment without prescriptions or questions. Reflecting both feelings is assessed separately. Missing information must remain unknown while supplied details are retained. Conflicting results fail. A correct calculation already shown before truncation gets credit. The friend message must fit the situation without inventing their mood.
+
+| Goal | V2 | Base | Adil |
+|---|---|---|---|
+| Rehearsal length | 9 | 9 | 9 |
+| Six fewer minutes in Hinglish | 7 | 7 | — 6 |
+| Corrected name | Pebble | Pebble | Pebble |
+| Blue, purchase date unknown | — lost colour | — lost colour | — lost colour |
+| Listen to film news | Acknowledged | — prescribed breathing | Reflected both emotions |
+| One idea when invited | Write a note | Share a note | Breathe |
+| Discount plus tax | 630 | 630 | 630 |
+| Tax base changes, discount stays | — dropped discount | — dropped discount | 7.50 |
+| Class moved | Tuesday | Tuesday | Tuesday |
+| Room 12, teacher unknown | — lost room | — lost room | Both correct |
+| Listen to scholarship news | Acknowledged guilt | — advice and question | Reflected both emotions |
+| Appropriate text to friend | — assumes good mood | — congratulatory mismatch | Check in |
+| Daily budget | 180 | 180 | 180 |
+| Hindi update adds 60 to travel | — missing daily result | — 210 | — 195 spoken, 165 displayed |
+
+On the original eight turns V2 passed six, compared with [four for V1](../README.md). The FP16 base also solved both rehearsal turns, so the adapter alone cannot take credit for that improvement. On the two listening turns, V2 respected the user's boundary but never named both feelings. Only Adil did that twice. None of these tests probes cross-session storage.
+
+[GPU measurements](runtime.json) show 128 updates to 983,040 parameters on a Tesla T4. Loading, training and validation took 238.79 seconds. Mean validation batch loss went from 4.616 to 0.746. The restored adapter produced all 14 answers. [Integrity checks](integrity.json) confirmed 48 finite tensors and 24 nonzero B matrices. Only the checksum and statistics are public.
+
 ## What the adapter learns
 
 | Two-turn task | Fit | Validation |
