@@ -18,7 +18,7 @@ if config["base_model_name_or_path"]!=BASE or config["peft_type"]!="LORA":
     raise ValueError("Unexpected adapter base or type")
 tok=AutoTokenizer.from_pretrained(BASE)
 base=AutoModelForCausalLM.from_pretrained(BASE,dtype=torch.bfloat16)
-model=PeftModel.from_pretrained(base,str(ROOT),local_files_only=True).eval().to("cuda")
+model=PeftModel.from_pretrained(base,str(ROOT),torch_device="cpu",local_files_only=True).eval().to("cuda")
 
 @spaces.GPU(duration=45)
 @torch.inference_mode()

@@ -53,3 +53,15 @@ python verify_run.py /tmp/miri-output/MiriLM /tmp/MiriLM-private.zip
 ```
 
 Verification needs NumPy and safetensors. It checks tensor shapes, finite values and updates, then compares archived adapter bytes to the download. It replaces the local GPU results. Preserve these files in a separate checkout for future trials. For live Adil tests, move previous route JSONs aside in that checkout and run `python compare_adil.py super` using the configured account. This consumes free requests. Never commit private weights, tokens, logs or personal chats.
+
+## Private ZeroGPU check
+
+On 19 December 2026 the private Gradio Space loaded the trained adapter and returned these answers to the same fictional prompts in [bench.py](../bench.py). The host used bfloat16 base weights. The earlier Kaggle run used a quantized base, so results can differ. These checks cover three observed replies and do not measure first-token or voice latency.
+
+| Prompt | Hosted reply | Assessment |
+| --- | --- | --- |
+| Bicycle rename | Pebble. | Correct |
+| Colour and purchase date, with the preceding exchange supplied | I don't know. | Missed blue. Correctly avoided inventing a date. |
+| Rehearsal time per block | Each block is 9 minutes. | Correct |
+
+The host takes explicit conversation history. It has no connection to personal memory or the production router. A GPU queue can delay responses. Free usage is subject to [ZeroGPU quotas](https://huggingface.co/docs/hub/spaces-zerogpu).

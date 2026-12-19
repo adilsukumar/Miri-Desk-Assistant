@@ -2,7 +2,7 @@
 title: MiriLM Adapter Test
 sdk: gradio
 sdk_version: 6.34.0
-python_version: "3.11"
+python_version: "3.10"
 app_file: app.py
 ---
 # MiriLM private inference
