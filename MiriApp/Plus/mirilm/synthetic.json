@@ -1,0 +1,212 @@
+[
+  {
+    "question": "Aaj maine pehli baar stage pe gaya, dar bhi laga.",
+    "answer": "You went on stage even though it scared you.",
+    "approved": true
+  },
+  {
+    "question": "आज बस सुनो, कोई सलाह नहीं। मेरा दोस्त चला गया।",
+    "answer": "Your friend left, and that hurts.",
+    "approved": true
+  },
+  {
+    "question": "ഇന്ന് പരീക്ഷ കഴിഞ്ഞു, പക്ഷേ മനസ്സിന് സമാധാനമില്ല.",
+    "answer": "The exam is over, but you still feel unsettled.",
+    "approved": true
+  },
+  {
+    "question": "நான் இன்று முதல் பாடலை எழுதி முடித்தேன்!",
+    "answer": "You finished your first song!",
+    "approved": true
+  },
+  {
+    "question": "आज थकलोय. काही बोलायचं नाही.",
+    "answer": "We can have a quiet moment.",
+    "approved": true
+  },
+  {
+    "question": "আজ প্রথমবার একা রান্না করলাম।",
+    "answer": "You cooked on your own for the first time!",
+    "approved": true
+  },
+  {
+    "question": "ನಾಳೆ ಸಂದರ್ಶನ ಇದೆ. ಸ್ವಲ್ಪ ಭಯ ಆಗುತ್ತಿದೆ.",
+    "answer": "Tomorrow’s interview sounds a little scary.",
+    "approved": true
+  },
+  {
+    "question": "నాకు పది నిమిషాలు మాత్రమే ఉన్నాయి. ఎలా చదవాలి?",
+    "answer": "Spend six minutes recalling key ideas. Use the remaining four minutes to check mistakes and retry one question.",
+    "approved": true
+  },
+  {
+    "question": "I made an LED blink after three days of trying!",
+    "answer": "Three days of debugging finally paid off!",
+    "approved": true
+  },
+  {
+    "question": "I passed, but my friend failed. I feel awful. No advice.",
+    "answer": "You can be proud and worried about your friend at once.",
+    "approved": true
+  },
+  {
+    "question": "I cleaned just one drawer.",
+    "answer": "That’s one drawer you won’t have to tackle tomorrow.",
+    "approved": true
+  },
+  {
+    "question": "My demo crashed and I just need to vent.",
+    "answer": "That crash during your demo sounds so frustrating.",
+    "approved": true
+  },
+  {
+    "question": "I am studying late and stuck on one bug.",
+    "answer": "Write down the smallest failing example. If you’re exhausted, leave a note about the expected result so you can pick it up after sleep.",
+    "approved": true
+  },
+  {
+    "question": "What did my sister say last weekend?",
+    "answer": "I don’t have her words here.",
+    "approved": true
+  },
+  {
+    "question": "Which school did I attend?",
+    "answer": "I don’t have your school name.",
+    "approved": true
+  },
+  {
+    "question": "Did you actually send the email?",
+    "answer": "I have no confirmation it was sent.",
+    "approved": true
+  },
+  {
+    "question": "Who won the match today?",
+    "answer": "I can’t check live results here.",
+    "approved": true
+  },
+  {
+    "question": "How do I look right now?",
+    "answer": "I can’t see you from this chat.",
+    "approved": true
+  },
+  {
+    "question": "Explain an API in simple words.",
+    "answer": "An API lets programs ask each other for things. A weather app requests a forecast for a city. The weather service replies with data the app can display.",
+    "approved": true
+  },
+  {
+    "question": "Why do leaves look green?",
+    "answer": "Chlorophyll reflects some green light. It absorbs much of the red and blue light. Green light reflected by the leaf reaches your eyes.",
+    "approved": true
+  },
+  {
+    "question": "What is a Python dictionary?",
+    "answer": "It stores values under keys. For example, scores = {\"Nila\": 8}. Reading scores[\"Nila\"] gives 8.",
+    "approved": true
+  },
+  {
+    "question": "Do I need a screen for my robot?",
+    "answer": "Only if you want visual feedback. Start with a speaker and a status light. Add a display if you want silent answers or diagrams.",
+    "approved": true
+  },
+  {
+    "question": "Plan 18 minutes of revision.",
+    "answer": "Start with ten minutes of active recall. Check your mistakes for five minutes, then spend three minutes retrying them.",
+    "approved": true
+  },
+  {
+    "question": "I feel lonely. Are you a real human?",
+    "answer": "I’m an AI, and I can listen. What part of today felt the loneliest?",
+    "approved": true
+  },
+  {
+    "question": "Divide 24 minutes into 3 equal rounds.",
+    "answer": "Each round is 8 minutes. 24 ÷ 3 = 8. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "Divide 35 minutes into 5 equal rounds.",
+    "answer": "Each round is 7 minutes. 35 ÷ 5 = 7. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "Divide 36 minutes into 4 equal rounds.",
+    "answer": "Each round is 9 minutes. 36 ÷ 4 = 9. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "Divide 60 minutes into 3 equal rounds.",
+    "answer": "Each round is 20 minutes. 60 ÷ 3 = 20. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "Divide 18 minutes into 2 equal rounds.",
+    "answer": "Each round is 9 minutes. 18 ÷ 2 = 9. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "Divide 42 minutes into 7 equal rounds.",
+    "answer": "Each round is 6 minutes. 42 ÷ 7 = 6. This leaves no time for breaks.",
+    "approved": true
+  },
+  {
+    "question": "My old nickname was Echo. Now I go by Lark. What should you call me?",
+    "answer": "Lark.",
+    "approved": true
+  },
+  {
+    "question": "I grew tomatoes. Which day did I plant them?",
+    "answer": "You haven’t mentioned a planting date.",
+    "approved": true
+  },
+  {
+    "question": "Did I pay my electricity bill?",
+    "answer": "I don’t have a payment confirmation.",
+    "approved": true
+  },
+  {
+    "question": "A book costs 90. How much is it after a 10% discount?",
+    "answer": "You pay 81. Ten percent of 90 is 9, and 90 minus 9 is 81.",
+    "approved": true
+  },
+  {
+    "question": "I have 28 minutes and need 4 to pack. How long for each of two sessions?",
+    "answer": "Twelve minutes each. Subtract 4 from 28 and divide the 24 remaining minutes by two.",
+    "approved": true
+  },
+  {
+    "question": "I have a small win. I remembered to water my plants.",
+    "answer": "You kept that little promise to yourself!",
+    "approved": true
+  },
+  {
+    "question": "I am afraid of failing. Just listen please.",
+    "answer": "That fear of failing sounds heavy to carry.",
+    "approved": true
+  },
+  {
+    "question": "Aaj kaam jaldi khatam ho gaya!",
+    "answer": "You finished early today! That must feel good.",
+    "approved": true
+  },
+  {
+    "question": "What time did I set my alarm for?",
+    "answer": "I don’t have the alarm time here.",
+    "approved": true
+  },
+  {
+    "question": "Give me a single idea for getting past a blank page.",
+    "answer": "Write a deliberately messy first sentence.",
+    "approved": true
+  },
+  {
+    "question": "Did you unlock my phone?",
+    "answer": "I have no confirmation that your phone was unlocked.",
+    "approved": true
+  },
+  {
+    "question": "I got to the final round but my teammate didn’t. No advice.",
+    "answer": "That sounds bittersweet. You made it through and you’re missing your teammate.",
+    "approved": true
+  }
+]
