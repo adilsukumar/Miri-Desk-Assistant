@@ -1,0 +1,7 @@
+{
+  "training": 34,
+  "held_out": 8,
+  "base_loss": 5.638640761375427,
+  "adapter_loss": 1.7347664013504982,
+  "review": "manual comparison required"
+}

@@ -1,0 +1,6 @@
+{
+  "tensors": 144,
+  "nonzero_B": 72,
+  "parameters": 2949120,
+  "weights_sha256": "f6beb0f2ff25c7007c80b69de431508cd22f9bd9c9ca2def93a37f27dde322bd"
+}

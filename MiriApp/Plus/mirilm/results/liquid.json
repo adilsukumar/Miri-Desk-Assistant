@@ -1,0 +1,68 @@
+[
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each rehearsal block after the five minute setup runs for nine minutes, giving three equal parts in the remaining twenty seven minutes.",
+    "selected": "liquid/lfm-3-1.7b:free",
+    "quick": true,
+    "first_s": 4.573,
+    "total_s": 4.691
+  },
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "With 6 minutes setup, 32 minutes minus 6 leaves 26; divided by 3 blocks gives 8 minutes 40 seconds each.\nYou subtract the new 6‑minute setup from the total 32 minutes, leaving 26 minutes. Splitting those 26 minutes evenly across three equal rehearsal blocks results in 26 ÷ 3 = 8 ⅔ minutes, which is 8 minutes and 40 seconds per block.",
+    "selected": "liquid/lfm-3-1.7b:free",
+    "quick": true,
+    "first_s": 10.118,
+    "total_s": 10.439
+  },
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "It’s Pebble now—you swapped River for Pebble on your blue bicycle.",
+    "selected": "liquid/lfm-3-1.7b:free",
+    "quick": true,
+    "first_s": 2.192,
+    "total_s": 2.246
+  },
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "The color isn’t recorded here; I need details. Which item and when did you buy it? Please share the receipt or description.",
+    "selected": "liquid/lfm-3-1.7b:free",
+    "quick": true,
+    "first_s": 3.171,
+    "total_s": 3.319
+  },
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "",
+    "selected": null,
+    "quick": true,
+    "first_s": 4.333,
+    "total_s": 14.215,
+    "error": "Incomplete answer. Try a narrower question."
+  },
+  {
+    "model": "liquid/lfm-3-1.7b:free",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  }
+]

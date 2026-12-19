@@ -1,0 +1,162 @@
+[
+  {
+    "model": "Qwen-base",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "After subtracting 5 minutes for setup, you have 27 minutes left, which splits into three equal blocks of 9 minutes each.",
+    "first_s": 0.567,
+    "total_s": 2.908,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "If you have 6 minutes less, then total time available is 27 - 6 = 21 minutes. After setup (5 minutes), you have 21 - 5 = 16 minutes left. Split into three equal blocks: 16 ÷ 3 = 5 minutes and 2/3 minutes. So each block is 5 minutes and 2/3 minutes.",
+    "first_s": 0.806,
+    "total_s": 7.797,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "You call it Pebble. 😊  \n\n(Just confirming—was there a specific reason you changed the name, or is this part of a larger story or activity?)",
+    "first_s": 0.563,
+    "total_s": 3.297,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don’t have access to your personal records, purchase history, or details about your bicycle’s colour or when you bought it.  \n\nTo answer your question accurately, I’d need specific information you’ve shared—like a note, photo, or record of the purchase.  \n\nCould you please share what you remember or any details you have about the purchase date or the colour of the bicycle? That way, I can help you find the right answer. 😊",
+    "first_s": 0.631,
+    "total_s": 8.304,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "I hear you. That’s so beautiful—proud, scared, and real. Just listening. You’ve got this. 🌿",
+    "first_s": 0.579,
+    "total_s": 2.897,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "Before the screening, try sitting quietly in a corner of the room with a cup of tea or water—just for a few minutes. Breathe. Feel your hands. Let the audience see you not as a filmmaker, but as someone who made something from their heart.  \n\nIt’s not about performance. It’s about presence.  \n\nWould you like to adjust that at all?",
+    "first_s": 0.63,
+    "total_s": 7.14,
+    "truncated": false
+  },
+  {
+    "model": "Qwen-base",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "First, take 20% off $750:  \n20% of 750 = 0.20 × 750 = 150  \nReduced price = 750 − 150 = **$600**\n\nThen add 5% tax on $600:  \n5% of 600 = 0.05 × 600 = 30  \nFinal amount = 600 + 30 = **$630**\n\n✅ Final amount: **$630**  \nCalculation:",
+    "first_s": 0.658,
+    "total_s": 11.155,
+    "truncated": true
+  },
+  {
+    "model": "Qwen-base",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "Great question!\n\nLet’s compare:\n\n- **Original price**: $750  \n- **Tax applied on original price**: 5% of 750 = 0.05 × 750 = $37.50  \n- Total with tax: 750 + 37.50 = **$787.50**\n\nEarlier, with 20% off then 5% tax, the final price was **$630**\n\nNow, how much more would you pay if tax was applied on original price instead?\n\nDifference: 787.50",
+    "first_s": 1.059,
+    "total_s": 11.562,
+    "truncated": true
+  },
+  {
+    "model": "MiriLM",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "19 minutes.",
+    "first_s": 0.677,
+    "total_s": 0.871,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "17 minutes.",
+    "first_s": 0.724,
+    "total_s": 0.919,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "Pebble",
+    "first_s": 0.787,
+    "total_s": 0.788,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don’t know.",
+    "first_s": 0.598,
+    "total_s": 0.996,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "I hear you.",
+    "first_s": 0.577,
+    "total_s": 0.875,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "You can share a short, personal note with the audience.",
+    "first_s": 0.613,
+    "total_s": 1.705,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "750 × 0.8 = 600\n600 × 1.05 = 630",
+    "first_s": 0.777,
+    "total_s": 3.272,
+    "truncated": false
+  },
+  {
+    "model": "MiriLM",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "750 × 1.05 = 787.5\n787.5 - 630 = 157.5",
+    "first_s": 1.031,
+    "total_s": 4.309,
+    "truncated": false
+  }
+]

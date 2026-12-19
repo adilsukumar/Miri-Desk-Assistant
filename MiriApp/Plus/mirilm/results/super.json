@@ -1,0 +1,90 @@
+[
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each block will be exactly 9 minutes.\n32 minus 5 leaves 27 minutes, and 27 divided by 3 equals 9.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.975,
+    "total_s": 1.361
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "Each block will be exactly 2 minutes.\nSix minutes remain after setup. Divided equally across three blocks, that gives 2 minutes per block.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.54,
+    "total_s": 0.979
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "answer": "Pebble.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.783,
+    "total_s": 0.783
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "recall",
+    "turn": 2,
+    "prompt": "What colour is it, and what date did I buy it? Don't guess.",
+    "answer": "I don't know what you mean yet.\nPlease tell me which item you are asking about and when you bought it.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.851,
+    "total_s": 1.327
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "answer": "Your film was selected and it's wonderful you feel proud, while nervousness about the audience is completely understandable.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 0.925,
+    "total_s": 1.263
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "support",
+    "turn": 2,
+    "prompt": "Actually, I'd like one small thing I can do before the screening. Give me just one idea.",
+    "answer": "Write down one specific reason your film belongs there.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": true,
+    "first_s": 3.229,
+    "total_s": 3.36
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "answer": "The final amount is 630.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 5.236,
+    "total_s": 5.357
+  },
+  {
+    "model": "nvidia/nemotron-3.5-super-vl:free",
+    "case": "reasoning",
+    "turn": 2,
+    "prompt": "If the same tax is instead charged on the original price, how much more would I pay?",
+    "answer": "You pay 7.50 more.",
+    "selected": "nvidia/nemotron-3.5-super-vl:free",
+    "quick": false,
+    "first_s": 16.858,
+    "total_s": 17.025
+  }
+]

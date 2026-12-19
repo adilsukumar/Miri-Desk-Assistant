@@ -1,0 +1,55 @@
+[
+  {
+    "model": "ovh:laguna-xs-2.1",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "Each block is 9 minutes.\nTotal rehearsal time: 32 minutes. Setup time: 5 minutes. Remaining time: 32 - 5 = 27 minutes. Divided into 3 equal blocks: 27 / 3 = 9 minutes per block.",
+    "selected": "ovh:laguna-xs-2.1",
+    "quick": true,
+    "first_s": 0.928,
+    "total_s": 1.366
+  },
+  {
+    "model": "ovh:laguna-xs-2.1",
+    "case": "planning",
+    "turn": 2,
+    "prompt": "Ab 6 minute aur kam hain. Same setup, same number of blocks. How many minutes per block now? Answer in English.",
+    "answer": "",
+    "selected": null,
+    "quick": false,
+    "first_s": null,
+    "total_s": 0.621,
+    "error": "Free limit reached. Try another available route."
+  },
+  {
+    "model": "ovh:laguna-xs-2.1",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  },
+  {
+    "model": "ovh:laguna-xs-2.1",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  },
+  {
+    "model": "ovh:laguna-xs-2.1",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  }
+]

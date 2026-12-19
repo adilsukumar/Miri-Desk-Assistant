@@ -30,6 +30,7 @@ Use **Start Miri Plus.cmd** for subsequent launches. Quit from the header to shu
 - [Voice, storage and controls](MiriApp/Plus/Assistant%20guide.md) · [Voice test report](MiriApp/Plus/Hands-free%20tests.md) · [Synthetic audio demo](MiriApp/Plus/Miri%20voice%20test.wav)
 - [Feedback and memory](MiriApp/Plus/Learning.md) · [Adil API and robot hardware](MiriApp/Plus/Adil%20API.md) · [Movement design](MiriApp/Moving%20body.md)
 - [Miri QLoRA notebook](MiriApp/Plus/Miri-Qwen-QLoRA.ipynb) uses fictional conversations to train the structured voice and display reply format. [MiriLM](MiriApp/Plus/mirilm) is a separate adapter experiment with approved examples. Never publish personal training exports. Free GPU availability and permanent model hosting are separate issues.
+- [MiriLM GPU trial and live Adil API comparison](MiriApp/Plus/mirilm/results) includes transcripts, timing checks and a reproduction guide. This experimental adapter remains private and is disabled in the assistant.
 
 ## Verify changes
 

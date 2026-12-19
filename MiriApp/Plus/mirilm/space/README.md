@@ -1,8 +1,12 @@
 ---
 title: MiriLM Adapter Test
 sdk: gradio
+sdk_version: 6.34.0
+python_version: "3.11"
 app_file: app.py
 ---
-# MiriLM adapter check
+# MiriLM private inference
 
-Use only in a private ZeroGPU Space. Upload the two adapter files from the notebook under adapter/. This is a standalone evaluation interface. It does not connect to the vault or run tools. Never commit actual adapters or private data to a public repository.
+This Gradio app loads a Qwen3 4B LoRA adapter on ZeroGPU. It runs one request at a time. The optional history input takes a JSON array of up to four user and assistant pairs. Responses are plain text. Keep personal information out of evaluation prompts.
+
+The Space serves the adapter only. No vault access, device tools, automatic training or fallback providers are included. Keep the repository private. The hosting provider processes the supplied messages and model files.

@@ -1,0 +1,16 @@
+{
+  "gpu": "Tesla T4",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "4.57.3",
+  "peft": "0.18.0",
+  "bnb": "0.51.0",
+  "train_valid": [
+    34,
+    8
+  ],
+  "base": "Qwen/Qwen3-4B-Instruct-2507",
+  "load_train_validation_s": 140.4,
+  "commit": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "peak_allocated_bytes": 4223285760
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "model": "z-ai/glm-5.3:free",
+    "case": "planning",
+    "turn": 1,
+    "prompt": "I have 32 minutes for a rehearsal. Setup takes 5 minutes. Split the rest into three equal blocks. How long is each? One sentence.",
+    "answer": "",
+    "selected": null,
+    "quick": true,
+    "first_s": null,
+    "total_s": 0.958,
+    "error": "Free limit reached. Try another available route."
+  },
+  {
+    "model": "z-ai/glm-5.3:free",
+    "case": "recall",
+    "turn": 1,
+    "prompt": "I named my blue bicycle River, then changed its name to Pebble. What do I call it now?",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  },
+  {
+    "model": "z-ai/glm-5.3:free",
+    "case": "support",
+    "turn": 1,
+    "prompt": "My first short film was selected. I'm proud but scared of the audience. Please just listen, no advice or questions.",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  },
+  {
+    "model": "z-ai/glm-5.3:free",
+    "case": "reasoning",
+    "turn": 1,
+    "prompt": "A shop takes 20 percent off 750, then adds 5 percent tax on the reduced price. Give the final amount and a short calculation.",
+    "error": "quota or route paused",
+    "answer": "",
+    "first_s": null,
+    "total_s": null
+  }
+]
