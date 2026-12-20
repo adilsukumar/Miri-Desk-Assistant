@@ -1,0 +1,77 @@
+"""Keyless, opt-in BlockRun. No wallet, redirects, router key or stored notes."""
+import json
+import re
+
+HOST = "blockrun.ai"
+MODELS = tuple("block:" + m for m in (
+    "nvidia/nemotron-3-super-120b", "nvidia/nemotron-3.5-lightning",
+    "nvidia/nemotron-3-ultra-550b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
+SECRET = re.compile(r"(?i)(?:sk-or-|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
+SYSTEM = """You are Miri, a kind, precise desk companion. Answer directly in natural English.
+Start with a short, useful answer sentence of at most twelve words. No preamble.
+Then explain with specific reasoning and examples in readable paragraphs. Respect requests
+for brevity or a single sentence. For emotional topics acknowledge both sides with warmth.
+Use previous turns only when relevant. Never invent memories or claim to perform actions.
+Use plain text for speech. Never output hidden reasoning, JSON or thought tags."""
+
+
+def payload(d):
+    if d.get("cloud") is not True or d.get("block") is not True or d.get("model") not in MODELS:
+        raise ValueError("BlockRun permission or model missing")
+    guidance = SYSTEM
+    if d.get("depth") == "brief":
+        guidance += " Keep the entire answer short."
+    elif d.get("depth") == "deep":
+        guidance += " Develop the explanation in depth."
+    if d.get("style") == "listen":
+        guidance += " Listen without giving unsolicited advice."
+    messages = [dict(role="system", content=guidance)]
+    if d.get("blockHistory") is True and d.get("context") is True:
+        for turn in d.get("history", [])[-6:]:
+            if turn.get("role") in ("user", "assistant"):
+                messages.append(dict(role=turn["role"], content=turn["content"]))
+    messages.append(dict(role="user", content=d["text"]))
+    if any(not isinstance(m["content"], str) or SECRET.search(m["content"]) for m in messages):
+        raise ValueError("Unsafe content")
+    if not d["text"].strip() or len(json.dumps(messages, ensure_ascii=False).encode()) > 48000:
+        raise ValueError("Invalid message length")
+    return dict(model=d["model"][6:], messages=messages, stream=True, max_tokens=2048,
+                reasoning={"enabled": False})
+
+
+def read(response, emit, requested):
+    raw = ""
+    model = requested[6:]
+    spoken = ""
+    finish = None
+    for line in response:
+        if not line.startswith(b"data:"):
+            continue
+        event = line[5:].strip()
+        if event == b"[DONE]":
+            break
+        chunk = json.loads(event)
+        if chunk.get("error"):
+            raise ValueError("Provider error")
+        if not chunk.get("choices"):
+            continue
+        if isinstance(chunk.get("model"), str) and re.fullmatch(r"[\w./:-]{1,150}",chunk["model"]):
+            model = chunk["model"]
+        choice = chunk["choices"][0]
+        finish = choice.get("finish_reason") or finish
+        token = choice.get("delta", {}).get("content")
+        if not token:
+            continue
+        raw += token
+        if len(raw) > 48000 or re.search(r"<(?:think|analysis|reasoning)\b",raw,re.I):
+            raise ValueError("Invalid stream")
+        if not spoken:
+            boundary = re.search(r"(?<=[.!?])\s+|\n\n",raw)
+            if boundary and raw[:boundary.start()].strip():
+                spoken = raw[:boundary.start()].strip()
+                if emit:
+                    emit({"partial":dict(spoken=spoken, details="", introComplete=True)})
+    if finish != "stop" or not raw.strip():
+        raise ValueError("Incomplete stream")
+    return dict(spoken=spoken or raw.strip(), details=raw.lstrip()[len(spoken):].strip() if spoken else "",
+                model="block:"+model, face="Gentle", requested=requested)
