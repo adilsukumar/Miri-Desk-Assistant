@@ -80,8 +80,96 @@ def normalize_time(s):
     return s
 
 
+# Ratios are measured in seconds, millimetres, milligrams or millilitres.
+UNITS = {
+    "time": {"second":1, "minute":60, "hour":3600, "day":86400, "week":604800},
+    "distance": {"millimeter":1, "centimeter":10, "meter":1000, "kilometer":1000000},
+    "mass": {"milligram":1, "gram":1000, "kilogram":1000000},
+    "capacity": {"milliliter":1, "liter":1000},
+}
+
+
+ALIASES = {"km":"kilometers", "m":"meters", "mm":"millimeters", "cm":"centimeters",
+           "kg":"kilograms", "g":"grams", "mg":"milligrams", "ml":"milliliters",
+           "hr":"hours", "hrs":"hours", "min":"minutes", "mins":"minutes",
+           "sec":"seconds", "secs":"seconds"}
+
+
+def expand_units(q):
+    q=q.replace("km/h","kilometers per hour").replace("m/s","meters per second")
+    q=re.sub(r"(?<=\d)(?=[a-z])"," ",q)
+    return re.sub(r"\b[a-z]+\b",lambda m:ALIASES.get(m[0],m[0]),q)
+
+
+def convert(q):
+    q=q.replace("metre","meter").replace("litre","liter")
+    m=re.fullmatch(r"how many ([a-z]+?)(?:s)? (?:are |are there )?in (a|an|\d{1,9}(?:\.\d{1,5})?) ([a-z]+?)s?",q)
+    if m:
+        dest,amount,unit=m.groups()
+    else:
+        m=re.fullmatch(r"(?:convert )?(\d{1,9}(?:\.\d{1,5})?) ([a-z]+?)s? (?:in|to|into) ([a-z]+?)s?",q)
+        if not m:
+            return None
+        amount,unit,dest=m.groups()
+    for group in UNITS.values():
+        if unit in group and dest in group:
+            n=Decimal(1 if amount in ("a","an") else amount)
+            value=n*group[unit]/group[dest]
+            shown=value.quantize(Decimal("0.000001"),rounding=ROUND_HALF_UP)
+            if value and not shown:
+                return None
+            approx="About " if shown!=value else ""
+            result=format(shown.normalize(),"f")
+            label=dest if shown==1 else dest+"s"
+            return calculation(f"{approx}{result} {label}.",
+                               f"{n} × {group[unit]} ÷ {group[dest]} {'≈' if approx else '='} {result}")
+
+
+def compare_mass(q):
+    part=r"(a|an|\d{1,9}(?:\.\d{1,5})?) (kilogram|gram|milligram)s?(?: of [a-z]{1,30})?"
+    m=re.fullmatch(r"(?:which|what) (?:is heavier|weighs more)[,.]? "+part+r",? or "+part,q)
+    if not m:
+        return None
+    def grams(n,unit):
+        return Decimal(1 if n in ("a","an") else n)*UNITS["mass"][unit]/1000
+    left,right=grams(m[1],m[2]),grams(m[3],m[4])
+    if left==right:
+        answer="They have the same mass."
+    else:
+        answer="The first is heavier." if left>right else "The second is heavier."
+    return calculation(answer,f"First mass {left} g. Second mass {right} g.")
+
+
+def average_speed(q):
+    q=q.replace("metre","meter").replace("km/h","kilometers per hour")
+    m=re.fullmatch(
+        r"(?:if )?(?:(?:a|the) (?:train|bus|cyclist|car|runner) (?:travels|covers)|i (?:travel|walk|run|drive)) "
+        r"(\d{1,8}(?:\.\d{1,4})?) (kilometer|meter)s? in (\d{1,7}(?:\.\d{1,3})?) (hour|minute|second)s?"
+        r"[,.?]? what(?:'s| is) (?:its|my|the) (?:average )?speed in (kilometer|meter)s per (hour|second)",q)
+    if not m:
+        return None
+    distance,unit,duration,period,target,interval=m.groups()
+    if not Decimal(duration):
+        return None
+    length=Decimal(distance)*UNITS["distance"][unit]/UNITS["distance"][target]
+    seconds=Decimal(duration)*UNITS["time"][period]
+    scale=UNITS["time"][interval]
+    value=length*scale/seconds
+    rounded=value.quantize(Decimal("0.001"),rounding=ROUND_HALF_UP)
+    if value and not rounded:
+        return None
+    result=format(rounded.normalize(),"f")
+    phrase="About " if rounded!=value else ""
+    return calculation(f"{phrase}{result} {target}{'' if rounded==1 else 's'} per {interval}.",
+                       f"{length} × {scale} ÷ {seconds} {'≈' if phrase else '='} {result}")
+
+
 def calculate(text, previous=""):
     q, prev = normalize_time(clean(text)), normalize_time(clean(previous))
+    expanded=expand_units(q)
+    converted=convert(expanded) or average_speed(expanded) or compare_mass(expanded)
+    if converted:
+        return converted
     for pattern, solve in [(TIME,split_time), (BUDGET,split_budget), (PRICE,discount)]:
         match = pattern.fullmatch(q)
         if match:

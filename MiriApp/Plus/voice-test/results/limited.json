@@ -1,0 +1,384 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        1451,
+        "Where do penguins live?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "Where do penguins live?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        898,
+        "Miri, what is 15% of 360?"
+      ],
+      [
+        "tts",
+        933,
+        "15 percent of 360 is 54."
+      ],
+      [
+        "audio",
+        1414,
+        null
+      ]
+    ],
+    "reply": [
+      "15 percent of 360 is 54."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · Local voice 1.36s",
+    "notice": "",
+    "question": "Miri, what is fifteen percent of three hundred and sixty?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        795,
+        "Miri, how many seconds are in seven minutes?"
+      ],
+      [
+        "tts",
+        843,
+        "420 seconds."
+      ],
+      [
+        "audio",
+        1093,
+        null
+      ]
+    ],
+    "reply": [
+      "420 seconds.\n\n7 × 60 ÷ 1 = 420"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.79s · Local voice 1.07s",
+    "notice": "",
+    "question": "Miri, how many seconds are in seven minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        769,
+        "Miri, why do we see lightning before we hear thunder?"
+      ],
+      [
+        "cloud",
+        788,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Miri, why do we see lightning before we hear thunder?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1087,
+        "Miri, my umbrella is purple."
+      ],
+      [
+        "stt",
+        853,
+        "Miri, my umbrella is purple. What color is my umbrella?"
+      ],
+      [
+        "tts",
+        874,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        1077,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.84s · Local voice 1.03s",
+    "notice": "",
+    "question": "Miri, my umbrella is purple. What color is my umbrella?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        809,
+        "Miri, what color is it?"
+      ],
+      [
+        "tts",
+        827,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        1002,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.79s · Local voice 0.96s",
+    "notice": "",
+    "question": "Miri, what color is it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        878,
+        "Miri, why does a metal spoon feel colder than a wooden one?"
+      ],
+      [
+        "cloud",
+        902,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Miri, why does a metal spoon feel colder than a wooden one?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        882,
+        "Miri, how many meters are in two kilometers?"
+      ],
+      [
+        "tts",
+        903,
+        "2000 meters."
+      ],
+      [
+        "audio",
+        1130,
+        null
+      ]
+    ],
+    "reply": [
+      "2000 meters.\n\n2 × 1000000 ÷ 1000 = 2000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.87s · Local voice 1.09s",
+    "notice": "",
+    "question": "Miri, how many meters are in two kilometers?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -143,
+        "Miri, I feel happy and nervous."
+      ],
+      [
+        "stt",
+        1120,
+        "Miri, I feel happy and nervous. Just listen."
+      ],
+      [
+        "tts",
+        1142,
+        "You're feeling happy and nervous at the same time."
+      ],
+      [
+        "tts",
+        1462,
+        "There's room for both feelings here."
+      ],
+      [
+        "audio",
+        1488,
+        null
+      ]
+    ],
+    "reply": [
+      "You're feeling happy and nervous at the same time. There's room for both feelings here."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.10s · Local voice 1.44s",
+    "notice": "",
+    "question": "Miri, I feel happy and nervous. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        880,
+        "Miri, what is the difference between a comet and an asteroid?"
+      ],
+      [
+        "cloud",
+        894,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Miri, what is the difference between a comet and an asteroid?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        956,
+        "Can you tell me how magnets work?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Can you tell me how magnets work?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        1046,
+        "Miri, how many grams are there in 3 kilograms?"
+      ],
+      [
+        "tts",
+        1066,
+        "3000 grams."
+      ],
+      [
+        "audio",
+        1306,
+        null
+      ]
+    ],
+    "reply": [
+      "3000 grams.\n\n3 × 1000000 ÷ 1000 = 3000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.03s · Local voice 1.28s",
+    "notice": "",
+    "question": "Miri, how many grams are there in three kilograms?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        1115,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        1134,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1459,
+        "Miri, which is heavier."
+      ],
+      [
+        "stt",
+        950,
+        "Miri, which is heavier, a kilogram of feathers or a kilogram of lead."
+      ],
+      [
+        "tts",
+        973,
+        "They have the same mass."
+      ],
+      [
+        "audio",
+        1180,
+        null
+      ]
+    ],
+    "reply": [
+      "They have the same mass.\n\nFirst mass 1000 g. Second mass 1000 g."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.94s · Local voice 1.13s",
+    "notice": "",
+    "question": "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1844,
+        "Miri, if a train travels 60 kilometers in 40 minutes."
+      ],
+      [
+        "stt",
+        975,
+        "Miri, if a train travels 60 km in 40 minutes, what is its average speed in kilometers per hour?"
+      ],
+      [
+        "tts",
+        996,
+        "90 kilometers per hour."
+      ],
+      [
+        "audio",
+        1238,
+        null
+      ]
+    ],
+    "reply": [
+      "90 kilometers per hour.\n\n60 × 3600 ÷ 2400 = 90"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.95s · Local voice 1.19s",
+    "notice": "",
+    "question": "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        867,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        888,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 05:30:00 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

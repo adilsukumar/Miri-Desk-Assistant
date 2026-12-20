@@ -26,3 +26,16 @@ a.equal(events.at(-1).id,2);
 play(30500,.1);
 a.ok(events.some(e=>e.limit));
 console.log('PASS · audio boundaries, wake gap, draft invalidation, fresh turns and time limit');
+
+const balanced=new Capture();
+balanced.port.onmessage({data:{pause:512}});
+events.length=0;
+function segment(ms,level){
+ for(let i=0;i<ms;i+=8)balanced.process([[new Float32Array(128).fill(level)]])
+}
+segment(1600,.08);segment(416,0);
+a.deepEqual(events.map(e=>e.kind),['start','draft']);
+segment(1500,.09);segment(512,0);
+a.deepEqual(events.map(e=>e.kind),['start','draft','draft','end']);
+a.equal(events.at(-1).serial,2);
+console.log('PASS 416 ms intra-question pause preserved, stale transcript replaced');

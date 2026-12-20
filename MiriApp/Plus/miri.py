@@ -126,6 +126,11 @@ class Handler(BaseHTTPRequestHandler):
             raw=self.rfile.read(n)
             if self.path in ('/room-pcm','/notes-pcm','/warm-ear'):
                 from acoustic import room
+                if self.path=='/warm-ear' and (ROOT/'voice/lessac.onnx').is_file():
+                    # An optional voice issue must not block the microphone.
+                    with contextlib.suppress(Exception):
+                        from neural_voice import warm_fast
+                        warm_fast()
                 result=room(raw,self.headers.get('X-Lang','auto'),self.path)
             elif self.path in ('/listen','/ambient'): result=transcribe(raw,self.path=='/ambient',self.headers.get('X-Lang','auto'))
             else:

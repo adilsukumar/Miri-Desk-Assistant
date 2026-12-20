@@ -1,0 +1,176 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        621,
+        "Can you tell me how magnets work?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "Can you tell me how magnets work?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        666,
+        "Miri, how many grams are there in three kilograms?"
+      ],
+      [
+        "tts",
+        707,
+        "3000 grams."
+      ],
+      [
+        "audio",
+        878,
+        null
+      ]
+    ],
+    "reply": [
+      "3000 grams.\n\n3 × 1000000 ÷ 1000 = 3000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.64s · Local voice 0.84s",
+    "notice": "",
+    "question": "Miri, how many grams are there in three kilograms?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        765,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        779,
+        null
+      ],
+      [
+        "tts",
+        1764,
+        "The Moon has no atmosphere to scatter sunlight."
+      ],
+      [
+        "audio",
+        2022,
+        null
+      ]
+    ],
+    "reply": [
+      "The Moon has no atmosphere to scatter sunlight.\n\nEarth's sky looks blue because air molecules scatter sunlight in all directions. The Moon lacks a substantial atmosphere, so there is nothing to scatter the light, and the sky stays black even when the Sun is shining."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.66s · AI voice 1.99s · Answer ready 2.12s",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1888,
+        "Miri, which is heavier."
+      ],
+      [
+        "stt",
+        679,
+        "Miri, which is heavier, a kilogram of feathers or a kilogram of lead."
+      ],
+      [
+        "cloud",
+        692,
+        null
+      ],
+      [
+        "tts",
+        1233,
+        "They weigh exactly the same."
+      ],
+      [
+        "audio",
+        1377,
+        null
+      ]
+    ],
+    "reply": [
+      "They weigh exactly the same.\n\nOne kilogram is one kilogram, no matter what material it is. Lead feels denser because it packs more mass into a smaller space, while feathers take up much more room to reach the same weight."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.67s · First text 1.10s · AI voice 1.35s · Answer ready 1.83s",
+    "notice": "",
+    "question": "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2099,
+        "Miri, if a train travels 60 kilometers in 40 minutes."
+      ],
+      [
+        "stt",
+        729,
+        "Miri, if a train travels 60 kilometers in 40 minutes, what is its average speed in kilometers per hour?"
+      ],
+      [
+        "cloud",
+        747,
+        null
+      ],
+      [
+        "tts",
+        1306,
+        "Its average speed is 90 kilometers per hour."
+      ]
+    ],
+    "reply": [
+      "Its average speed is 90 kilometers per hour.\n\nSpeed equals distance divided by time. Forty minutes is two-thirds of an hour. So 60 kilometers divided by 2/3 hour equals 90 kilometers per hour."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.72s · First text 1.16s · Answer ready 1.72s",
+    "notice": "Voice unavailable. Try Test voice or select a Windows voice.",
+    "question": "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        665,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        683,
+        null
+      ],
+      [
+        "tts",
+        1273,
+        "Weather is today’s conditions;"
+      ],
+      [
+        "tts",
+        1381,
+        "climate is the long‑term average over years."
+      ],
+      [
+        "audio",
+        1414,
+        null
+      ]
+    ],
+    "reply": [
+      "Weather is today’s conditions; climate is the long‑term average over years."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.65s · First text 1.12s · AI voice 1.35s · Answer ready 1.55s",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

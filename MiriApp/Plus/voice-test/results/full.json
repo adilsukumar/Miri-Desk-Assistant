@@ -1,0 +1,474 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        605,
+        "Where do penguins live?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "Where do penguins live?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        638,
+        "Miri, what is 15% of 360?"
+      ],
+      [
+        "tts",
+        661,
+        "15 percent of 360 is 54."
+      ],
+      [
+        "audio",
+        956,
+        null
+      ]
+    ],
+    "reply": [
+      "15 percent of 360 is 54."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.62s · Local voice 0.91s",
+    "notice": "",
+    "question": "Miri, what is fifteen percent of three hundred and sixty?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        648,
+        "Miri, how many seconds are in seven minutes?"
+      ],
+      [
+        "tts",
+        674,
+        "420 seconds."
+      ],
+      [
+        "audio",
+        817,
+        null
+      ]
+    ],
+    "reply": [
+      "420 seconds.\n\n7 × 60 ÷ 1 = 420"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.64s · Local voice 0.78s",
+    "notice": "",
+    "question": "Miri, how many seconds are in seven minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        661,
+        "Miri, why do we see lightning before we hear thunder?"
+      ],
+      [
+        "cloud",
+        670,
+        null
+      ],
+      [
+        "tts",
+        1702,
+        "Light reaches your eyes faster than sound reaches your ears."
+      ],
+      [
+        "audio",
+        1957,
+        null
+      ]
+    ],
+    "reply": [
+      "Light reaches your eyes faster than sound reaches your ears.\n\nBoth lightning and thunder happen at roughly the same time, but light travels much faster than sound. That gap lets your eyes register the flash well before the rumble arrives. You can even count the seconds between flash and sound to estimate how far away the strike occurred: every three seconds is about one kilometre."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.66s · First text 1.58s · AI voice 1.93s · Answer ready 7.07s",
+    "notice": "",
+    "question": "Miri, why do we see lightning before we hear thunder?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1218,
+        "Miri, my umbrella is purple."
+      ],
+      [
+        "stt",
+        646,
+        "Miri, my umbrella is purple. What color is my umbrella?"
+      ],
+      [
+        "tts",
+        662,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        767,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.65s · Local voice 0.75s",
+    "notice": "",
+    "question": "Miri, my umbrella is purple. What color is my umbrella?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        659,
+        "Miri, what color is it?"
+      ],
+      [
+        "tts",
+        667,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        799,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.64s · Local voice 0.74s",
+    "notice": "",
+    "question": "Miri, what color is it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        649,
+        "Miri, why does a metal spoon feel colder than a wooden one?"
+      ],
+      [
+        "cloud",
+        661,
+        null
+      ],
+      [
+        "tts",
+        1351,
+        "Metal pulls heat from your hand faster."
+      ],
+      [
+        "audio",
+        1523,
+        null
+      ]
+    ],
+    "reply": [
+      "Metal pulls heat from your hand faster.\n\nMetal is a good conductor of heat, so it quickly draws warmth away from your skin. Wood conducts heat poorly, so it feels closer to room temperature. Both spoons are actually at the same temperature; your hand only senses how fast heat leaves it."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.62s · First text 1.20s · AI voice 1.47s · Answer ready 1.90s",
+    "notice": "",
+    "question": "Miri, why does a metal spoon feel colder than a wooden one?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        626,
+        "Miri, how many meters are in two kilometers?"
+      ],
+      [
+        "tts",
+        634,
+        "2000 meters."
+      ],
+      [
+        "audio",
+        748,
+        null
+      ]
+    ],
+    "reply": [
+      "2000 meters.\n\n2 × 1000000 ÷ 1000 = 2000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.61s · Local voice 0.73s",
+    "notice": "",
+    "question": "Miri, how many meters are in two kilometers?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -357,
+        "Miri, I feel happy and nervous."
+      ],
+      [
+        "stt",
+        873,
+        "Miri, I feel happy and nervous. Just listen."
+      ],
+      [
+        "tts",
+        892,
+        "You're feeling happy and nervous at the same time."
+      ],
+      [
+        "tts",
+        1100,
+        "There's room for both feelings here."
+      ],
+      [
+        "audio",
+        1126,
+        null
+      ]
+    ],
+    "reply": [
+      "You're feeling happy and nervous at the same time. There's room for both feelings here."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.86s · Local voice 1.09s",
+    "notice": "",
+    "question": "Miri, I feel happy and nervous. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        714,
+        "Miri, what is the difference between a comet and an asteroid?"
+      ],
+      [
+        "cloud",
+        726,
+        null
+      ],
+      [
+        "tts",
+        1304,
+        "Comets are icy,"
+      ],
+      [
+        "tts",
+        1388,
+        "asteroids are rocky."
+      ],
+      [
+        "audio",
+        1403,
+        null
+      ]
+    ],
+    "reply": [
+      "Comets are icy, asteroids are rocky.\n\nComets are made of ice, dust, and rock and often grow a fuzzy coma or tail when they near the Sun. Asteroids are mostly rock and metal and usually stay airless. Both orbit the Sun, mostly as leftovers from the early solar system."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.70s · First text 1.16s · AI voice 1.37s · Answer ready 1.84s",
+    "notice": "",
+    "question": "Miri, what is the difference between a comet and an asteroid?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        510,
+        "Can you tell me how magnets work?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.70s · First text 1.16s · AI voice 1.37s · Answer ready 1.84s",
+    "notice": "",
+    "question": "Can you tell me how magnets work?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        522,
+        "Miri, how many grams are there in three kilograms?"
+      ],
+      [
+        "tts",
+        549,
+        "3000 grams."
+      ],
+      [
+        "audio",
+        655,
+        null
+      ]
+    ],
+    "reply": [
+      "3000 grams.\n\n3 × 1000000 ÷ 1000 = 3000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.51s · Local voice 0.60s",
+    "notice": "",
+    "question": "Miri, how many grams are there in three kilograms?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        589,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        597,
+        null
+      ],
+      [
+        "tts",
+        2298,
+        "The Moon has no atmosphere to scatter sunlight."
+      ],
+      [
+        "audio",
+        2456,
+        null
+      ]
+    ],
+    "reply": [
+      "The Moon has no atmosphere to scatter sunlight.\n\nOn Earth, air molecules scatter sunlight in all directions, which makes the sky look bright blue during the day. The Moon lacks a substantial atmosphere, so there are almost no particles to scatter the light. Direct sunlight still illuminates the surface, but looking away from the Sun means looking into empty space, so the sky appears black even in lunar daytime."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.58s · First text 2.03s · AI voice 2.42s · Answer ready 3.21s",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1961,
+        "Miri, which is heavier."
+      ],
+      [
+        "stt",
+        572,
+        "Miri, which is heavier, a kilogram of feathers or a kilogram of lead."
+      ],
+      [
+        "cloud",
+        585,
+        null
+      ],
+      [
+        "tts",
+        19218,
+        "They weigh exactly the same."
+      ],
+      [
+        "tts",
+        19290,
+        "A kilogram is a kilogram, no matter the material."
+      ],
+      [
+        "audio",
+        19309,
+        null
+      ],
+      [
+        "tts",
+        20934,
+        "Lead only feels heavier because it is denser,"
+      ],
+      [
+        "tts",
+        23954,
+        "so the same mass packs into a far smaller space."
+      ]
+    ],
+    "reply": [
+      "They weigh exactly the same. A kilogram is a kilogram, no matter the material. Lead only feels heavier because it is denser, so the same mass packs into a far smaller space.\n\nMass vs density\n• Mass is the amount of matter; both piles have exactly 1 kg.\n• Density is mass per volume. Lead (~11.3 g/cm³) squeezes that kilogram into about 90 cm³, a cube under 5 cm per side.\n• Feathers are mostly trapped air, so a kilogram could fill a large bag.\n\nWhy our intuition trips: we feel weight through effort or size, and small, heavy objects read as \"heavier\" than big fluffy ones.\n\nFun twist: strictly, if both show 1 kg on a scale in air, the feathers' true mass is a hair more, since their bigger volume displaces more air. Utterly negligible, but a nice party fact."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.57s · First text 19.05s · AI voice 19.29s · Answer ready 22.29s",
+    "notice": "",
+    "question": "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2194,
+        "Miri, if a train travels 60 kilometers in 40 minutes."
+      ],
+      [
+        "stt",
+        586,
+        "Miri, if a train travels 60 km in 40 minutes, what is its average speed in kilometers per hour?"
+      ],
+      [
+        "tts",
+        597,
+        "90 kilometers per hour."
+      ],
+      [
+        "audio",
+        740,
+        null
+      ]
+    ],
+    "reply": [
+      "90 kilometers per hour.\n\n60 × 3600 ÷ 2400 = 90"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.57s · Local voice 0.70s",
+    "notice": "",
+    "question": "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        389,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        538,
+        null
+      ],
+      [
+        "tts",
+        1263,
+        "Weather is short-term;"
+      ],
+      [
+        "audio",
+        1366,
+        null
+      ],
+      [
+        "tts",
+        1820,
+        "climate is long-term."
+      ]
+    ],
+    "reply": [
+      "Weather is short-term; climate is long-term.\n\nWeather describes day-to-day conditions like rain, heat, or wind in a specific place and time. Climate refers to the average weather patterns over decades or longer. Think of weather as today’s mood and climate as a region’s personality. For example, a rainy day is weather, but a place being generally rainy year-round is climate."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.51s · First text 0.94s · AI voice 1.29s · Answer ready 3.64s",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

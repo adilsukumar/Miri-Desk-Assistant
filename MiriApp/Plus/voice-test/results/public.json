@@ -1,0 +1,107 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        1119,
+        "Miri, why do we see lightning before we hear thunder?"
+      ],
+      [
+        "cloud",
+        1210,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free limit reached. Try another available route.",
+    "notice": "",
+    "question": "Miri, why do we see lightning before we hear thunder?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        902,
+        "Miri, why does a metal spoon feel colder than a wooden one?"
+      ],
+      [
+        "cloud",
+        911,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free limit reached. Try another available route.",
+    "notice": "",
+    "question": "Miri, why does a metal spoon feel colder than a wooden one?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        932,
+        "Miri, what is the difference between a comet and an asteroid?"
+      ],
+      [
+        "cloud",
+        951,
+        null
+      ],
+      [
+        "tts",
+        2630,
+        "Asteroids are rocky; comets are icy."
+      ],
+      [
+        "audio",
+        3104,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "I could not verify the answer format. Try a different free model.",
+    "notice": "",
+    "question": "Miri, what is the difference between a comet and an asteroid?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        916,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        945,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        901,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        919,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

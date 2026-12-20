@@ -198,6 +198,9 @@ def reply(d, key,emit=None):
         body.pop('provider')
         body.update(model=mid[4:],max_tokens=3072)
         host=OVH_HOST
+        # These routes do not enforce our response schema. Never speak a
+        # partial that could fail validation and then be replaced by a retry.
+        emit=None
     else:
         if direct:key=d.get('_nim') or NVIDIA_KEY
         if not key:return {'problem':'No free key connected. Open Tools to connect OpenRouter.'}

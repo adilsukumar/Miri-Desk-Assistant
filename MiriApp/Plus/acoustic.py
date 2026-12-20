@@ -49,7 +49,13 @@ def load_ear():
 def room(raw,language,path):
     if path=='/warm-ear':
         with guard:
+            cold = stt is None
             load_ear()
+            if cold:
+                # Compile the first inference before listening starts. No microphone input.
+                segments,_=stt.transcribe(np.zeros(8000,dtype=np.float32),language='en',
+                    beam_size=1,temperature=0,condition_on_previous_text=False)
+                list(segments)
             return {'ready':True}
     if len(raw)>32*32000 or len(raw)%2:raise ValueError
     samples=np.frombuffer(raw,dtype='<i2').astype(np.float32)/32768
@@ -58,11 +64,17 @@ def room(raw,language,path):
     with guard:
         load_ear()
         # The worklet already segmented the utterance. Avoid a second VAD and translation pass.
-        segments,meta=stt.transcribe(samples,language=None if language=='auto' else language,
-            beam_size=3,temperature=0,condition_on_previous_text=False,
-            initial_prompt='Miri, hello. Good morning. Thanks for asking. How are you?' if language=='en' else None,
-            hotwords=None if language=='en' else 'Miri')
-        parts=list(segments)
+        def decode(width):
+            segments,meta=stt.transcribe(samples,language=None if language=='auto' else language,
+                beam_size=width,temperature=0,condition_on_previous_text=False,
+                initial_prompt='Miri, hello. Good morning. Thanks for asking. How are you?' if language=='en' else None,
+                hotwords=None if language=='en' else 'Miri')
+            return list(segments),meta
+        # Keep the wider decode for uncertain, long and multilingual speech.
+        fast=language=='en' and len(samples)<=16000*10
+        parts,meta=decode(1 if fast else 3)
+        if fast and (not parts or any(s.avg_logprob < -.45 or s.no_speech_prob>.35 for s in parts)):
+            parts,meta=decode(3)
         if not parts or parts[0].avg_logprob < -1 or parts[0].no_speech_prob>=.55:
             return {'text':''}
         return {'text':' '.join(p.text.strip() for p in parts).strip(),'language':meta.language}

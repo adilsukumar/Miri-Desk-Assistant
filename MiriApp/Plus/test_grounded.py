@@ -70,3 +70,32 @@ class Grounding(TestCase):
             self.assertIn(answer,resolve(q,prior)["answer"])
         self.assertFalse(resolve("She feels lonely and sad. Just listen."))
         self.assertFalse(resolve("Which room is my class in?", "I never said where it was."))
+
+class VoiceConversions(TestCase):
+    def test_mass(self):
+        self.assertIn("same mass",resolve("Which weighs more, a kilogram of sand or 1000 g of rice?")["answer"])
+        self.assertIn("second",resolve("What is heavier, 800mg or 0.9 grams?")["answer"])
+        self.assertFalse(resolve("Which is heavier, a liter of water or a kilogram of lead?"))
+        self.assertFalse(resolve("Which weighs more, a kg of wet wool or 2 kg of rice after drying?"))
+
+    def test_speed(self):
+        for unit in ["km","kilometers","kilometres"]:
+            q=f"If a train travels 60 {unit} in 40 minutes, what is its average speed in kilometers per hour?"
+            self.assertEqual(resolve(q)["answer"],"90 kilometers per hour.")
+        self.assertEqual(resolve("I walk 1km in 20 mins. What is my speed in km/h?")["answer"],"3 kilometers per hour.")
+        self.assertEqual(resolve("If a bus covers 12 kilometres in 8 minutes, what is its average speed in meters per second?")["answer"],"25 meters per second.")
+        self.assertEqual(resolve("I run 2 kilometers in 12 minutes. What's my speed in km/h?")["answer"],"10 kilometers per hour.")
+        self.assertFalse(resolve("I drive 8 kilometers in 0 minutes. What's my speed in km/h?"))
+        self.assertFalse(resolve("I run 2 kilometers in 12 minutes. What's my speed in km/h if I rest?"))
+
+    def test_units(self):
+        for text, result in [
+            ("How many seconds are in seven minutes?", "420 seconds."),
+            ("Convert 1.25 kilometres into centimetres.", "125000 centimeters."),
+            ("How many millilitres are there in a litre?", "1000 milliliters."),
+            ("1000 grams in kilograms", "1 kilogram."),
+            ("1 minute to hours", "About 0.016667 hours.")]:
+            self.assertEqual(resolve(text)["answer"], result)
+        for text in ["Convert grams to hours", "Convert 35 grams to seconds",
+                     "How many minutes in 1 month?", "2 hours in minutes minus 15"]:
+            self.assertFalse(resolve(text))

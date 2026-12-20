@@ -6,6 +6,13 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
+fresh='--fresh' in sys.argv
+if fresh:
+ from voice_probes import QUESTIONS
+ probes=['fresh'+str(n) for n in range(len(QUESTIONS))]
+ if '--only' in sys.argv:
+  probes=[probes[int(i)] for i in sys.argv[sys.argv.index('--only')+1].split(',')]
+ report=[]
 import miri,neural_voice,cloud
 original=cloud.reply
 def debug(d,k,emit):
@@ -17,7 +24,7 @@ cloud.reply=debug
 server=miri.ThreadingHTTPServer(('127.0.0.1',0),miri.Handler)
 server.api_key=miri.load_secret() if live else ''
 threading.Thread(target=server.serve_forever,daemon=True).start()
-neural_voice.synthesize('Ready.','lessac')
+if not fresh:neural_voice.synthesize('Ready.','lessac')
 with sync_playwright() as pw:
  b=pw.chromium.launch(channel='msedge',headless=True,args=['--mute-audio','--autoplay-policy=no-user-gesture-required'])
  p=b.new_page()
@@ -30,6 +37,13 @@ with sync_playwright() as pw:
    p.wait_for_timeout(40)
  p.goto(f'http://127.0.0.1:{server.server_port}')
  wait("neural")
+ if '--public' in sys.argv:
+  if live or not fresh:raise ValueError('Public test is separate from --live')
+  p.evaluate('''()=>{
+   $('publicRoute').click();
+   $('cloudPreview').checked=false;
+   if(!$('freeFallback').checked)$('freeFallback').click()
+  }''')
  p.click('[data-tab=room]')
  p.check('#consent')
  p.evaluate("""async()=>{
@@ -72,16 +86,47 @@ with sync_playwright() as pw:
   window.events=[];window.t0=performance.now()+end*1000/buf.sampleRate;src.start();
  };
  }""")
+ if '--fail-once' in sys.argv:
+  p.evaluate('''()=>{
+   const normal=window.fetch;
+   let failed=false;
+   window.fetch=(url,options)=>{
+    if(!failed&&url==='/voice'){
+     failed=true;events.push(['injected',performance.now()]);
+     return Promise.resolve(new Response('',{status:503}))
+    }
+    return normal(url,options)
+   }
+  }''')
  p.click('#roomStart')
  wait("roomNode!==null||!$('roomStart').disabled&&!ambient",timeout=45000)
  print('start',p.evaluate("[$('roomState').textContent,$('notice').textContent,!!roomNode]"),errors,flush=True)
  assert p.evaluate('!!roomNode')
  p.wait_for_timeout(550)
- for i in (['0','5','1'] if live else ['9','8','!1','!7','6','2']):
+ for i in (probes if fresh else ['0','5','1'] if live else ['9','8','!1','!7','6','2']):
   if i.startswith('!'):
    p.evaluate("say('The first thing to remember is that the Moon goes around Earth once every month. Let us look at this a little more carefully. This is a long explanation that should get interrupted.',true)")
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
+  if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
+  if fresh:
+   try:
+    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=20000)
+    p.wait_for_timeout(250)
+    wait("!request&&!speaking",timeout=45000)
+   except TimeoutError as ex:
+    print("timeout",ex,flush=True)
+    p.evaluate("stop()")
+   row=p.evaluate("""()=>({events:events.map(([k,t,s])=>[k,Math.round(t-t0),s]),
+    reply:historyTurns.slice(beforeTurns).filter(h=>h.role==='assistant').map(h=>h.content),voice:$('voice').value,timing:$('timing').textContent,notice:$('notice').textContent})""")
+   row['question']=QUESTIONS[int(i[5:])]
+   print(i,json.dumps(row['events']),flush=True)
+   report.append(row)
+   if '--fail-once' in sys.argv and len(report)==1:
+    assert [e[0] for e in row['events'] if e[0] in ('injected','tts','audio')]==['injected','tts','audio']
+   if i in ('fresh0','fresh10'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
+   p.wait_for_timeout(380)
+   continue
   try:
    wait("performance.now()>t0&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=14000)
    p.wait_for_timeout(170)
@@ -96,8 +141,10 @@ with sync_playwright() as pw:
    assert p.evaluate("events.some(e=>e[0]==='audio')&&!events.some(e=>e[0]==='cloud')")
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
+ if fresh:
+  (fixtures/'fresh.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:
-  Path('voice-demo.webm').write_bytes(base64.b64decode(p.evaluate('finish()')))
+  (fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
  p.click('#live')
  assert p.evaluate('!ambient&&!roomNode') and not errors
  b.close()

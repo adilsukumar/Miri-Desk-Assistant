@@ -60,7 +60,7 @@ def respond(text, previous=""):
         if len(feelings) != 2 or re.search(r"\b(?:write|draft|explain|suggest|advise|then|instead)\b", current):
             return None
         a, b = feelings
-        answer = (f"I hear you. You're feeling {a} and {b} at the same time. "
+        answer = (f"You're feeling {a} and {b} at the same time. "
                   "There's room for both feelings here.")
         return dict(answer=answer, sources=[])
 

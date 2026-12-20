@@ -28,6 +28,8 @@ Local lookup uses bounded patterns, inputs up to 2,000 characters and up to 100 
 
 A separate 12-prompt wording check produced nine relevant local answers and three deferrals. Two were intentional for another person's emotions and an unspecified classroom. The third used a compact time split. Support for that form was added after the check, with regression tests. This was a developer check, not a blinded evaluation.
 
+- [x] [Test spoken questions with two virtual input voices](voice-test/results/README.md), real local recognition, the live Adil API and measured answer audio. Include missed answers and provider delays.
+
 ## Remaining checks
 
 - [ ] Run a blind set of unfamiliar conversations and paraphrases before claiming further model improvements.

@@ -520,17 +520,25 @@ async function pump(){
     const buffer=await audioContext.decodeAudioData(await r.arrayBuffer());
     await playing;
     if(epoch!==speechVersion)continue;
+    if(audioContext.state==='suspended')await audioContext.resume();
+    if(epoch!==speechVersion)continue;
     if(audioContext.state!=='running')throw Error();
     const src=audioContext.createBufferSource();soundSource=src;src.buffer=buffer;
     src.playbackRate.value=pitch;src.connect(voiceGain);
     voiceGain.gain.value=+$('volume').value/100;
     const ended=new Promise(done=>src.onended=done);
-    lastPlayed=part;lastPlayedAt=performance.now();src.start();queue?.started();
+    lastPlayed=part;lastPlayedAt=performance.now();src.start();item.started=true;
     playing=ended.then(()=>{
      lastPlayedAt=performance.now();src.disconnect();if(soundSource===src)soundSource=null;
      if(epoch===speechVersion)speaking=--queuedSpeech>0
     });
+    queue?.started();
    }catch{
+    if(epoch!==speechVersion||item.started)continue;
+    // Retry only the local synthesis request. Never repeat a provider call or a playing clip.
+    if(!item.retried&&!voiceFetch?.signal.aborted){
+     item.retried=true;playlist.unshift(item);continue
+    }
     if(epoch===speechVersion){speaking=--queuedSpeech>0;tell('Voice unavailable. Try Test voice or select a Windows voice.')}
    }
   }
@@ -1234,7 +1242,9 @@ async function submitTurn(original,handsFree,ended=null){
  if(ended!==null){job.recognized=performance.now()-ended;$('timing').textContent='End of speech → recognized '+(job.recognized/1000).toFixed(2)+'s'}
  const speakLocal=output=>{
   if(ended===null)return say(output);
+  let began=false;
   say(output,false,{epoch:speechVersion,started:()=>{
+   if(began)return;began=true;
    $('timing').textContent='End of speech → recognized '+(job.recognized/1000).toFixed(2)+'s · Local voice '+((performance.now()-ended)/1000).toFixed(2)+'s'
   }})
  };

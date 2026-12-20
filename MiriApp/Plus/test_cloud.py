@@ -68,6 +68,18 @@ class Cloud(unittest.TestCase):
         self.assertNotIn('secret-',raw)
         self.assertNotIn('provider',json.loads(raw))
 
+    @patch("cloud.http.client.HTTPSConnection")
+    def test_unvalidated_public_answer_stays_silent(self, connection):
+        response=connection.return_value.getresponse.return_value
+        response.status=200
+        response.read.return_value=json.dumps(dict(choices=[dict(finish_reason='stop',
+            message=dict(content='{"spoken":"a partial answer"}'))])).encode()
+        events=[]
+        result=cloud.reply(dict(self.d,model=cloud.PUBLIC[0],public=True),"",events.append)
+        self.assertIn("problem",result)
+        self.assertEqual(events,[])
+        self.assertNotIn("stream",json.loads(connection.return_value.request.call_args.args[2]))
+
     def test_reaction_scope(self):
         d=dict(self.d,adapt=True,context=True,history=[dict(role='assistant',content='Try this')])
         def fields(data):

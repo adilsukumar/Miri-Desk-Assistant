@@ -1,0 +1,29 @@
+"""Unseen spoken development probes. Generated locally, never from a user's mic."""
+from pathlib import Path
+QUESTIONS = [
+    "Where do penguins live?",
+    "Miri, what is fifteen percent of three hundred and sixty?",
+    "Miri, how many seconds are in seven minutes?",
+    "Miri, why do we see lightning before we hear thunder?",
+    "Miri, my umbrella is purple. What color is my umbrella?",
+    "Miri, what color is it?",
+    "Miri, why does a metal spoon feel colder than a wooden one?",
+    "Miri, how many meters are in two kilometers?",
+    "Miri, I feel happy and nervous. Just listen.",
+    "Miri, what is the difference between a comet and an asteroid?",
+    "Can you tell me how magnets work?",
+    "Miri, how many grams are there in three kilograms?",
+    "Miri, why does the sky on the moon look black even during the day?",
+    "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?",
+    "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?",
+    "Miri, explain the difference between weather and climate in one sentence.",
+]
+if __name__ == "__main__":
+    import neural_voice
+    dest=Path(__file__).parent/"voice-test"
+    dest.mkdir(exist_ok=True)
+    for i,text in enumerate(QUESTIONS):
+        path=dest/f"infresh{i}.wav"
+        if not path.exists():
+            path.write_bytes(neural_voice.synthesize(text,"af_bella" if i<10 else "bf_emma",1.0))
+        print(i,path.stat().st_size,flush=True)

@@ -36,9 +36,9 @@ class RoomCapture extends AudioWorkletProcessor {
   // A local draft can overlap the end pause. More speech invalidates that draft.
   if(voiced)this.preview=false;
   const final=this.tail>=pause||this.duration>30000;
-  if(!final&&!this.preview&&this.tail>=192&&speech>900&&this.duration>=this.nextTry){
+  if(!final&&!this.preview&&this.tail>=128&&speech>900&&this.duration>=this.nextTry){
    this.preview=true;this.serial++;this.nextTry=this.duration+1200;
-   const draft=new Int16Array(this.active.length*x.length+2048);
+   const draft=new Int16Array(this.active.length*x.length+3072);
    this.active.forEach((part,i)=>draft.set(part,i*x.length));
    this.port.postMessage({kind:'draft',id:this.id,serial:this.serial,audio:draft},[draft.buffer])
   }

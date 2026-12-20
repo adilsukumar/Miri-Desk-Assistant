@@ -1,0 +1,292 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        624,
+        "Where do penguins live?"
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "Where do penguins live?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        633,
+        "Miri, what is 15% of 360?"
+      ],
+      [
+        "tts",
+        648,
+        "15 percent of 360 is 54."
+      ],
+      [
+        "audio",
+        882,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.62s · Local voice 0.83s",
+    "notice": "",
+    "question": "Miri, what is fifteen percent of three hundred and sixty?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        571,
+        "Miri, how many seconds are in 7 minutes?"
+      ],
+      [
+        "cloud",
+        596,
+        null
+      ],
+      [
+        "tts",
+        1741,
+        "There are 420 seconds in 7 minutes."
+      ],
+      [
+        "audio",
+        2004,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.55s · First text 1.58s · AI voice 1.94s · Answer ready 1.97s",
+    "notice": "",
+    "question": "Miri, how many seconds are in seven minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        747,
+        "Miri, why do we see lightning before we hear thunder?"
+      ],
+      [
+        "cloud",
+        756,
+        null
+      ],
+      [
+        "tts",
+        2037,
+        "Light travels faster than sound."
+      ],
+      [
+        "audio",
+        2255,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.74s · First text 1.92s · AI voice 2.22s · Answer ready 3.81s",
+    "notice": "",
+    "question": "Miri, why do we see lightning before we hear thunder?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -848,
+        "Miri, my umbrella is purple."
+      ],
+      [
+        "stt",
+        717,
+        "What color is my umbrella?"
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.74s · First text 1.92s · AI voice 2.22s · Answer ready 3.81s",
+    "notice": "",
+    "question": "Miri, my umbrella is purple. What color is my umbrella?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        1037,
+        "Miri, what color is it?"
+      ],
+      [
+        "cloud",
+        1072,
+        null
+      ],
+      [
+        "tts",
+        2064,
+        "I'm not sure what you're referring to."
+      ],
+      [
+        "audio",
+        2239,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.03s · First text 1.95s · AI voice 2.21s · Answer ready 3.31s",
+    "notice": "",
+    "question": "Miri, what color is it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        915,
+        "Miri, why does a metal spoon feel colder than a wooden one?"
+      ],
+      [
+        "cloud",
+        933,
+        null
+      ],
+      [
+        "tts",
+        1599,
+        "It pulls heat away from your hand faster."
+      ],
+      [
+        "audio",
+        1852,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · First text 1.45s · AI voice 1.81s · Answer ready 2.21s",
+    "notice": "",
+    "question": "Miri, why does a metal spoon feel colder than a wooden one?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        907,
+        "Miri, how many meters are in two kilometers?"
+      ],
+      [
+        "cloud",
+        930,
+        null
+      ],
+      [
+        "tts",
+        1794,
+        "There are 2,000 meters in two kilometers."
+      ],
+      [
+        "tts",
+        2000,
+        "It’s a simple multiplication:"
+      ],
+      [
+        "audio",
+        2027,
+        null
+      ],
+      [
+        "tts",
+        4377,
+        "2 × 1,000 = 2,000 meters."
+      ],
+      [
+        "tts",
+        5946,
+        "Let me know if you’d like to convert another distance!"
+      ],
+      [
+        "tts",
+        8636,
+        "What feels like it’s going well,"
+      ],
+      [
+        "tts",
+        11216,
+        "and what feels trickier?"
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · First text 1.57s · AI voice 1.99s · Answer ready 4.45s",
+    "notice": "",
+    "question": "Miri, how many meters are in two kilometers?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -208,
+        "Miri, I feel happy and nervous."
+      ],
+      [
+        "stt",
+        1068,
+        "Miri, I feel happy and nervous. Just listen."
+      ],
+      [
+        "tts",
+        1091,
+        "I hear you."
+      ],
+      [
+        "tts",
+        1206,
+        "You're feeling happy and nervous at the same time."
+      ],
+      [
+        "audio",
+        1224,
+        null
+      ],
+      [
+        "tts",
+        1903,
+        "There's room for both feelings here."
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.05s · Local voice 4.41s",
+    "notice": "",
+    "question": "Miri, I feel happy and nervous. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        781,
+        "Miri, what is the difference between a comet and an asteroid?"
+      ],
+      [
+        "cloud",
+        800,
+        null
+      ],
+      [
+        "tts",
+        1779,
+        "Comets have ice and tails;"
+      ],
+      [
+        "tts",
+        1907,
+        "asteroids are rocky."
+      ],
+      [
+        "audio",
+        1914,
+        null
+      ]
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.77s · First text 1.63s · AI voice 1.89s · Answer ready 2.41s",
+    "notice": "",
+    "question": "Miri, what is the difference between a comet and an asteroid?"
+  }
+]

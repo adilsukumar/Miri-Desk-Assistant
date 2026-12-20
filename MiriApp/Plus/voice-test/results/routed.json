@@ -1,0 +1,454 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        927,
+        "Where do penguins live?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "Where do penguins live?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        948,
+        "Miri, what is 15% of 360?"
+      ],
+      [
+        "tts",
+        984,
+        "15 percent of 360 is 54."
+      ],
+      [
+        "audio",
+        1527,
+        null
+      ]
+    ],
+    "reply": [
+      "15 percent of 360 is 54."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.94s · Local voice 1.47s",
+    "notice": "",
+    "question": "Miri, what is fifteen percent of three hundred and sixty?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        923,
+        "Miri, how many seconds are in seven minutes?"
+      ],
+      [
+        "tts",
+        987,
+        "420 seconds."
+      ],
+      [
+        "audio",
+        1320,
+        null
+      ]
+    ],
+    "reply": [
+      "420 seconds.\n\n7 × 60 ÷ 1 = 420"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · Local voice 1.26s",
+    "notice": "",
+    "question": "Miri, how many seconds are in seven minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        966,
+        "Miri, why do we see lightning before we hear thunder?"
+      ],
+      [
+        "cloud",
+        984,
+        null
+      ],
+      [
+        "tts",
+        2135,
+        "Light reaches your eyes much faster than sound reaches your ears."
+      ],
+      [
+        "audio",
+        2715,
+        null
+      ]
+    ],
+    "reply": [
+      "Light reaches your eyes much faster than sound reaches your ears.\n\nLightning and thunder happen at the same time, but light travels about 299,792 kilometres per second while sound travels only about 343 metres per second in air. Because light is roughly a million times faster, your eyes see the flash almost instantly, while your ears hear the rumble a few seconds later. You can even count the seconds between flash and bang to estimate how far away the storm is: every three seconds is about one kilometre."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.96s · First text 1.90s · AI voice 2.67s · Answer ready 3.60s",
+    "notice": "",
+    "question": "Miri, why do we see lightning before we hear thunder?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -809,
+        "Miri, my umbrella is purple."
+      ],
+      [
+        "stt",
+        982,
+        "Miri, my umbrella is purple. What color is my umbrella?"
+      ],
+      [
+        "tts",
+        1022,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        1251,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.98s · Local voice 1.22s",
+    "notice": "",
+    "question": "Miri, my umbrella is purple. What color is my umbrella?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        892,
+        "Miri, what color is it?"
+      ],
+      [
+        "tts",
+        905,
+        "The colour is purple."
+      ],
+      [
+        "audio",
+        1087,
+        null
+      ]
+    ],
+    "reply": [
+      "The colour is purple."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.87s · Local voice 1.05s",
+    "notice": "",
+    "question": "Miri, what color is it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        950,
+        "Miri, why does a metal spoon feel colder than a wooden one?"
+      ],
+      [
+        "cloud",
+        971,
+        null
+      ],
+      [
+        "tts",
+        1731,
+        "Metal pulls heat away from your hand faster than wood does."
+      ],
+      [
+        "audio",
+        2232,
+        null
+      ]
+    ],
+    "reply": [
+      "Metal pulls heat away from your hand faster than wood does.\n\nBoth spoons are likely at room temperature, but metal conducts heat well, so it draws warmth from your skin quickly and feels cold. Wood conducts heat poorly, so it takes heat more slowly and feels closer to skin temperature.\n\nTry this: touch both spoons at the same time. The metal one will draw heat from your fingertip much faster, creating that chilly sensation even though they started at the same temperature."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.93s · First text 1.55s · AI voice 2.18s · Answer ready 2.79s",
+    "notice": "",
+    "question": "Miri, why does a metal spoon feel colder than a wooden one?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        967,
+        "Miri, how many meters are in two kilometers?"
+      ],
+      [
+        "tts",
+        991,
+        "2000 meters."
+      ],
+      [
+        "audio",
+        1221,
+        null
+      ]
+    ],
+    "reply": [
+      "2000 meters.\n\n2 × 1000000 ÷ 1000 = 2000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.95s · Local voice 1.18s",
+    "notice": "",
+    "question": "Miri, how many meters are in two kilometers?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        3,
+        "Miri, I feel happy and nervous."
+      ],
+      [
+        "stt",
+        1207,
+        "Miri, I feel happy and nervous. Just listen."
+      ],
+      [
+        "tts",
+        1231,
+        "You're feeling happy and nervous at the same time."
+      ],
+      [
+        "tts",
+        1597,
+        "There's room for both feelings here."
+      ],
+      [
+        "audio",
+        1623,
+        null
+      ]
+    ],
+    "reply": [
+      "You're feeling happy and nervous at the same time. There's room for both feelings here."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.18s · Local voice 1.57s",
+    "notice": "",
+    "question": "Miri, I feel happy and nervous. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        942,
+        "Miri, what is the difference between a comet and an asteroid?"
+      ],
+      [
+        "cloud",
+        962,
+        null
+      ],
+      [
+        "tts",
+        2260,
+        "Comets are icy and grow tails near the Sun;"
+      ],
+      [
+        "audio",
+        2645,
+        null
+      ],
+      [
+        "tts",
+        2670,
+        "asteroids are rocky or metallic."
+      ]
+    ],
+    "reply": [
+      "Comets are icy and grow tails near the Sun; asteroids are rocky or metallic.\n\nComets are made mostly of ice, dust, and frozen gases. When they approach the Sun, warmth turns some ice directly into gas, releasing dust that forms a glowing coma and often a tail pointing away from the Sun.\n\nAsteroids are primarily rock or metal, often leftovers from the early solar system. Most orbit in the asteroid belt between Mars and Jupiter, and they do not develop tails.\n\nA small comet can look like an asteroid once its ice has disappeared, so the distinction is not always sharp."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.92s · First text 1.57s · AI voice 2.62s · Answer ready 4.06s",
+    "notice": "",
+    "question": "Miri, what is the difference between a comet and an asteroid?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        931,
+        "Can you tell me how magnets work?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.92s · First text 1.57s · AI voice 2.62s · Answer ready 4.06s",
+    "notice": "",
+    "question": "Can you tell me how magnets work?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        938,
+        "Miri, how many grams are there in three kilograms?"
+      ],
+      [
+        "tts",
+        963,
+        "3000 grams."
+      ],
+      [
+        "audio",
+        1147,
+        null
+      ]
+    ],
+    "reply": [
+      "3000 grams.\n\n3 × 1000000 ÷ 1000 = 3000"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.93s · Local voice 1.12s",
+    "notice": "",
+    "question": "Miri, how many grams are there in three kilograms?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        897,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        917,
+        null
+      ],
+      [
+        "tts",
+        1575,
+        "The Moon has no atmosphere to scatter sunlight."
+      ],
+      [
+        "audio",
+        1916,
+        null
+      ]
+    ],
+    "reply": [
+      "The Moon has no atmosphere to scatter sunlight.\n\nOn Earth, air molecules scatter sunlight in all directions, which makes the daytime sky look blue. The Moon lacks an atmosphere, so there is nothing to scatter the sunlight. Even during the lunar day, the sky remains black while the surface is brightly lit by direct sunlight. Stars are also hard to see from the Moon’s surface because the bright ground overwhelms the dim starlight, just as city lights wash out stars at night on Earth."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.87s · First text 1.41s · AI voice 1.86s · Answer ready 2.86s",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1629,
+        "Miri, which is heavier."
+      ],
+      [
+        "stt",
+        1085,
+        "Miri, which is heavier, a kilogram of feathers or a kilogram of lead."
+      ],
+      [
+        "tts",
+        1107,
+        "They have the same mass."
+      ],
+      [
+        "audio",
+        1310,
+        null
+      ]
+    ],
+    "reply": [
+      "They have the same mass.\n\nFirst mass 1000 g. Second mass 1000 g."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.07s · Local voice 1.27s",
+    "notice": "",
+    "question": "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1787,
+        "Miri, if a train travels 60 kilometers in 40 minutes."
+      ],
+      [
+        "stt",
+        919,
+        "Miri, if a train travels 60 km in 40 minutes, what is its average speed in kilometers per hour?"
+      ],
+      [
+        "tts",
+        937,
+        "90 kilometers per hour."
+      ],
+      [
+        "audio",
+        1167,
+        null
+      ]
+    ],
+    "reply": [
+      "90 kilometers per hour.\n\n60 × 3600 ÷ 2400 = 90"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · Local voice 1.11s",
+    "notice": "",
+    "question": "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        890,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        911,
+        null
+      ],
+      [
+        "tts",
+        1474,
+        "Weather is short-term,"
+      ],
+      [
+        "tts",
+        1642,
+        "while climate is long-term."
+      ],
+      [
+        "audio",
+        1692,
+        null
+      ]
+    ],
+    "reply": [
+      "Weather is short-term, while climate is long-term.\n\nWeather describes conditions like rain or sunshine over hours or days. Climate describes average patterns over decades or longer. Think of weather as what you wear today, and climate as what clothes you keep in your wardrobe."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.87s · First text 1.44s · AI voice 1.62s · Answer ready 2.35s",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

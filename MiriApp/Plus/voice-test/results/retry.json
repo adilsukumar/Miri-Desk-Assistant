@@ -1,0 +1,146 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -2078,
+        "Miri, if a train travels 60 kilometers in 40 minutes."
+      ],
+      [
+        "stt",
+        704,
+        "Miri, if a train travels 60 km in 40 minutes, what is its average speed in kilometers per hour?"
+      ],
+      [
+        "cloud",
+        738,
+        null
+      ],
+      [
+        "injected",
+        1798,
+        null
+      ],
+      [
+        "tts",
+        1798,
+        "The average speed is 90 kilometers per hour."
+      ],
+      [
+        "audio",
+        2029,
+        null
+      ]
+    ],
+    "reply": [
+      "The average speed is 90 kilometers per hour.\n\nTo convert minutes to hours, divide 40 by 60, which gives two-thirds of an hour. Then divide 60 km by two-thirds: 60 ÷ (2/3) = 90 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.69s · First text 1.76s · AI voice 1.99s · Answer ready 2.24s",
+    "notice": "",
+    "question": "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        690,
+        "Miri, why does the sky on the moon look black even during the day?"
+      ],
+      [
+        "cloud",
+        705,
+        null
+      ],
+      [
+        "tts",
+        1233,
+        "There is no atmosphere to scatter sunlight."
+      ],
+      [
+        "audio",
+        1389,
+        null
+      ]
+    ],
+    "reply": [
+      "There is no atmosphere to scatter sunlight.\n\nOn Earth, air molecules scatter sunlight in every direction, which makes the daytime sky look blue. The Moon has essentially no atmosphere, so sunlight travels straight without scattering. Even when the Sun is up, the sky remains black and stars can be visible if you look from a shaded area."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.67s · First text 1.11s · AI voice 1.34s · Answer ready 2.04s",
+    "notice": "",
+    "question": "Miri, why does the sky on the moon look black even during the day?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1826,
+        "Miri, which is heavier."
+      ],
+      [
+        "stt",
+        706,
+        "Miri, which is heavier, a kilogram of feathers or a kilogram of lead."
+      ],
+      [
+        "cloud",
+        724,
+        null
+      ],
+      [
+        "tts",
+        1281,
+        "Both weigh exactly one kilogram."
+      ],
+      [
+        "audio",
+        1471,
+        null
+      ]
+    ],
+    "reply": [
+      "Both weigh exactly one kilogram.\n\nA kilogram measures mass, so a kilogram of feathers and a kilogram of lead have the same mass. Lead just feels denser because it takes up far less space than feathers."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.69s · First text 1.17s · AI voice 1.43s · Answer ready 1.67s",
+    "notice": "",
+    "question": "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        604,
+        "Miri, explain the difference between weather and climate in one sentence."
+      ],
+      [
+        "cloud",
+        616,
+        null
+      ],
+      [
+        "tts",
+        1137,
+        "Weather is short term,"
+      ],
+      [
+        "tts",
+        1210,
+        "climate is long term."
+      ],
+      [
+        "audio",
+        1257,
+        null
+      ]
+    ],
+    "reply": [
+      "Weather is short term, climate is long term."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.59s · First text 1.03s · AI voice 1.20s · Answer ready 1.35s",
+    "notice": "",
+    "question": "Miri, explain the difference between weather and climate in one sentence."
+  }
+]

@@ -2,6 +2,8 @@
 
 The user side was synthetic speech from two voices. A virtual microphone fed real-time audio into Edge. Miri ran the production audio worklet, local Whisper model, wake check, conversation router and Lessac playback. The test measured from the scheduled last input sample above 0.009 amplitude to the first output above 0.008, sampled every 5 ms after the volume controls. Browser scheduling introduces some variation. Neither physical speaker echo nor a human accent was tested.
 
+See the [expanded Adil voice trial](voice-test/results/README.md) for the latest 16-clip evaluation and full traces.
+
 ## Recorded local run
 
 | Input | Observation |
