@@ -63,6 +63,50 @@ def run(live=False):
                 assert page.evaluate("historyTurns.at(-1).role==='assistant'"),page.inner_text('#notice')
                 return seen[-1]
             unlock(True)
+            if '--grounded' in __import__('sys').argv:
+                from mirilm.bench import CASES
+                from mirilm.v2_data import EXTRA
+                def local(text,expected):
+                    count=len(seen)
+                    page.fill('#message',text)
+                    page.click('#go')
+                    wait('request===null')
+                    reply=page.locator('#feed .bubble').last.inner_text()
+                    assert len(seen)==count and expected in reply,(text,reply,page.inner_text('#notice'))
+                    assert "LOCAL /" in reply,reply
+                tab('vault')
+                page.check('#journal')
+                page.check('#auto')
+                tab('chat')
+                assert not page.is_checked('#shareLocal')
+                local("I'm excited but anxious. Just listen.", "anxious")
+                assert not page.evaluate("historyTurns.some(h=>h.shared)")
+                page.evaluate("document.querySelector('#shareLocal').click()")
+                assert page.is_checked('#shareLocal')
+                for (_,pair),expected in zip(CASES+EXTRA,[('9 minutes','7 minutes'),('Pebble','blue'),
+                        ('proud',None),('630.00','7.50'),('Tuesday','Room 12'),('thrilled',None),('180.00','165.00')]):
+                    for text,word in zip(pair,expected):
+                        if word:
+                            local(text,word)
+                        else:
+                            data=send(text)
+                            assert data['history'][-2]['content']==pair[0],data
+                            assert not any('bicycle' in h['content'] or 'pottery' in h['content'] for h in data['history'])
+                page.evaluate("document.querySelector('#shareLocal').click()")
+                assert not page.evaluate("historyTurns.some(h=>h.shared)")
+                unlock()
+                tab('vault')
+                page.check('#auto')
+                tab('chat')
+                local("What colour is my bicycle?", "blue")
+                assert page.locator('#feed .bubble').last.locator('details').count()
+                tab('vault')
+                page.uncheck('#auto')
+                tab('chat')
+                send("What colour is my bicycle?")
+                assert not errors,errors
+                print('PASS local tools, consent, persisted evidence, provider handoff')
+                return
             if '--mirilm' in __import__('sys').argv:
                 tab('vault')
                 page.check('#journal')

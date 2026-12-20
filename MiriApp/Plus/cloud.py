@@ -82,6 +82,12 @@ def payload(d):
         response_format=dict(type='json_schema',json_schema=dict(name='miri',strict=True,schema=SCHEMA)))
     if d.get('_quick') and d['model'] in (MODELS[1],PLAIN[1]) and not d.get('review'):
         body['reasoning']={'enabled':False}
+    if re.search(r"\b(?:draft|write|compose|text|message|send)\b", d['text'], re.I) and re.search(
+            r"\b(?:friend|family|parent|partner|colleague|sister|brother|coworker|classmate|teammate)\b", d['text'], re.I):
+        body["messages"][0]["content"] += (
+            "\nFor a requested personal message, return only the ready-to-send wording. "
+            "Do not invent shared events, achievements, plans or feelings. If a topic must be omitted, "
+            "use a simple check-in or an invitation with no backstory. Respect the requested length.")
     if item.get("history"):
         body["messages"][0]["content"] += (
             "\nRead earlier user messages for relevant facts even if the previous reply omitted them. "

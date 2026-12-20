@@ -10,6 +10,11 @@ class Cloud(unittest.TestCase):
                       history=[dict(role='user',content='prior')], facts=['memory'],
                       password='excluded', room='ambient')
 
+    def test_drafting(self):
+        data=dict(self.d,text="Write a note to my sister without mentioning the event.")
+        self.assertIn("Do not invent shared events",cloud.payload(data)["messages"][0]["content"])
+        self.assertNotIn("Do not invent shared events",cloud.payload(self.d)["messages"][0]["content"])
+
     def test_history_guidance(self):
         self.d['history'][0]['content']='history-canary-9042'
         def instruction(context):

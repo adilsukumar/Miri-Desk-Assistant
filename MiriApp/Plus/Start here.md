@@ -1,5 +1,7 @@
 # Miri Plus | Start here
 
+See the [quality checklist and examples](Quality%20checklist.md) for local answers, memory controls and the round display.
+
 ## No-login cloud fallback
 
 In Tools, enable **Allow anonymous OVHcloud chat in this tab**. Use it for standalone questions. Without an OpenRouter key, this enables cloud mode and keeps the outgoing preview on. With OpenRouter connected, leave **Allow one automatic backup** on. When a shared account cap is known, Miri skips OpenRouter until the reported reset. A separate direct NVIDIA key, if supplied, takes priority over anonymous routes.

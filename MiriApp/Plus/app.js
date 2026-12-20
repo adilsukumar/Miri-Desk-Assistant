@@ -1014,6 +1014,23 @@ function personalCommand(t){
  }
  return ''
 }
+// All inputs stay on loopback. Never copy this evidence into a cloud prompt.
+async function checkLocal(text,rows,signal){
+ if(text.length>2000)return null;
+ const last=$('recent').checked?historyTurns.findLast(h=>h.role==='user'):null;
+ const previous=last&&rows.find(r=>r.id===last.id&&r.text===last.content);
+ const eligible=rows.filter(r=>['You','Preference','Plan','Person','Moment','Other'].includes(r.type)&&r.text.length<=2000);
+ // Include mixed statement/question turns that exact search normally excludes.
+ const words=new Set((text+' '+(previous?.text||'')).toLowerCase().match(/[a-z]{3,}/g)||[]);
+ const relevant=eligible.filter(r=>r===previous||r.text.toLowerCase().match(/[a-z]{3,}/g)?.some(w=>words.has(w)))
+  .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+ // Avoid choosing one side of an unseen conflict when too many notes match.
+ const records=relevant.length<=100?relevant.map(r=>r.text):[];
+ const result=await api('ground',{text,previous:previous?.text||'',records},signal);
+ if(!result.answer)return null;
+ const proof=result.sources.map(t=>t===text?'This message\n'+t:source(relevant.find(r=>r.text===t)));
+ return {...result,proof}
+}
 function sourceRows(){
  const rows=cards.filter(r=>r.enabled&&!['Miri','Feedback'].includes(r.type)&&($('auto').checked||selected.has(r.id)));
  // An archived message can be disabled while its original is still in this tab.
@@ -1285,7 +1302,10 @@ async function submitTurn(original,handsFree,ended=null){
   $('pending').textContent='Checking local memories…';
   const saved=await archive(text,'You',job);
   if(request!==job)return;
-  started=true;bubble(text,true,refs);if(!handsFree&&$('message').value===original)$('message').value='';remember('user',text,saved||job.lm?.You||crypto.randomUUID());
+  const local=exact||explicitRecall||mode==='strict'||known||guided||action||command||declarative?null:
+   await checkLocal(text,rows,job.signal).catch(()=>null);
+  if(request!==job)return;
+  started=true;bubble(text,true,local?[]:refs);if(!handsFree&&$('message').value===original)$('message').value='';remember('user',text,saved||job.lm?.You||crypto.randomUUID());
   if(action){
    let output;
    try{output=await perform(action)}catch{output='I couldn’t confirm that action. Check Tools before trying again.'}
@@ -1300,6 +1320,20 @@ async function submitTurn(original,handsFree,ended=null){
   if(known){
    const proof=known.matches.map(source);
    bubble(known.answer,false,proof);Round.show([known.answer,...proof].join('\n\n'));speakLocal(known.answer);
+   return
+  }
+  if(local){
+   const answer=[local.answer,local.details].filter(Boolean).join('\n\n');
+   bubble(answer,false,local.proof);
+   $('feed').lastChild.prepend(node('small','LOCAL / '+local.kind.toUpperCase()));
+   // Only self-contained conversational turns can be shared later. Never
+   // forward a vault lookup, derived follow-up, or its evidence.
+   const share=context&&$('shareLocal').checked&&policy===cloudVersion&&local.kind!=='Memory'&&!local.proof.length;
+   if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
+   remember('assistant',answer,crypto.randomUUID());
+   if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
+   speakLocal(local.answer);
+   try{await archive(answer,'Miri',job)}catch{tell('Local answer shown but not archived.')}
    return
   }
   if(recall){quoteMatches(ranked);return}
@@ -1595,10 +1629,12 @@ function syncCloud(){
  for(const id of ['shareHistory','shareMemory']){
   $(id).disabled=!enabled;if(!enabled)$(id).checked=false
  }
+ $('shareLocal').disabled=!enabled||!$('shareHistory').checked;
+ if($('shareLocal').disabled)$('shareLocal').checked=false;
  for(const h of historyTurns)delete h.shared;
  $('engine').textContent=enabled?'● '+'Adil API':ready?'Enable free AI':'Connect free AI'
 }
-for(const id of ['cloudOn','shareHistory','shareMemory'])$(id).onchange=syncCloud;
+for(const id of ['cloudOn','shareHistory','shareMemory','shareLocal'])$(id).onchange=syncCloud;
 on('engine',()=>{tab('tools');$('tools').scrollTop=0});
 async function connect(key){
  disableCloud();$('freeKey').value='';

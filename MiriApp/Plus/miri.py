@@ -150,6 +150,9 @@ class Handler(BaseHTTPRequestHandler):
                         if d.get('remember') is True or not secret:save_secret(secret)
                         self.server.api_key=secret
                         result=dict(ready=bool(secret),saved=KEYFILE.exists())
+                elif self.path=='/ground':
+                    from mirilm.grounded import resolve
+                    result=resolve(d['text'],d.get('previous',''),d.get('records',[]))
                 elif self.path=='/tasks':
                     from organizer import change
                     result=change(d)
