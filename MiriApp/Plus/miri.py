@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
                         if not re.fullmatch(r'nvapi-[A-Za-z0-9_-]{16,250}',direct):raise ValueError
                         d['_nim']=direct
                 if self.path=='/quota':result=adil.quota.status(self.server.api_key)
-                elif self.path=='/status': result=dict(quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
+                elif self.path=='/status': result=dict(quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':
                     from neural_voice import synthesize
                     self.send(synthesize(d['text'],d['voice'],float(d['rate'])),'audio/wav')
@@ -157,7 +157,21 @@ class Handler(BaseHTTPRequestHandler):
                         result=dict(ready=bool(secret),saved=KEYFILE.exists())
                 elif self.path=='/ground':
                     from mirilm.grounded import resolve
-                    result=resolve(d['text'],d.get('previous',''),d.get('records',[]))
+                    from companion import support
+                    previous=d.get('previous','')
+                    result=resolve(d['text'],previous,d.get('records',[]))
+                    if d.get('backup') is True or result.get('kind')=='Listening':
+                        extra=support(d['text'],previous,d.get('name',''),d.get('depth'),d.get('style'),d.get('tone'))
+                        if extra and result.get('kind')=='Listening':
+                            result['details']=extra['details']
+                        elif extra and not result:
+                            result=extra
+                        elif (result.get('kind')=='Listening' and not result.get('sources')
+                              and d.get('depth') in ('adaptive','deep') and ' and ' in result['answer']
+                              and not re.search(r'brief|short|one sentence',d['text'],re.I)):
+                            result['details']=("You don't have to sort out which feeling matters more before talking about it. "
+                                               "Some days the hardest part is trying to explain how two things can be true at once. "
+                                               "You can leave that part unfinished here. I’m listening.")
                 elif self.path=='/tasks':
                     from organizer import change
                     result=change(d)

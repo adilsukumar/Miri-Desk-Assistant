@@ -2,11 +2,21 @@
 
 See the [quality checklist and examples](Quality%20checklist.md) for local answers, memory controls and the round display.
 
+## Conversations and robot buttons
+
+Miri speaks the full conversational answer by default. Turn on **Speak only the introduction** for a short spoken opening while keeping the full text on the round display. **Mute** silences replies while the display keeps working. **Unmute** restores the previous volume and reads the latest completed reply from the beginning. F8 toggles mute and F9 reads the latest answer in the main app. Use **Stop speech** to interrupt playback without changing the volume. These controls affect speech output only. Room listening has its own switch.
+
+For a USB button prototype, flash [MiriButtons](hardware/MiriButtons/MiriButtons.ino) to an ESP32-C3 SuperMini with USB CDC on boot enabled. With the board unplugged, connect momentary switches from GPIO4 and GPIO5 to ground. GPIO4 toggles speech and GPIO5 replays. Connect the board using a data cable, open the assistant in Edge or Chrome and click **Connect robot buttons**. Select the board. The browser accepts only MUTE and READ lines at 115200 baud. Locking disconnects the buttons. The laptop still runs speech and conversation. The sketch does not drive a standalone screen.
+
 ## No-login cloud fallback
 
 In Tools, enable **Allow anonymous OVHcloud chat in this tab**. Use it for standalone questions. Without an OpenRouter key, this enables cloud mode and keeps the outgoing preview on. With OpenRouter connected, leave **Allow one automatic backup** on. When a shared account cap is known, Miri skips OpenRouter until the reported reset. A separate direct NVIDIA key, if supplied, takes priority over anonymous routes.
 
 The anonymous route sends the current question and fixed Miri instructions only. Any personal details you put directly in the question are sent too. It excludes past messages, vault entries, audio and credentials. It can miss references like “make that shorter”. Lock or refresh clears permission. Busy models cool down. An answer that has already started never switches voices to a different model midstream.
+
+For simple English definitions, turn on **Allow Wikipedia when AI is unavailable** and keep automatic backup enabled. The lookup sends the extracted topic to English Wikipedia, which may identify a person if you ask about them. It omits chat history and memory cards. Miri shows the article link and attribution. Ambiguous pages, redirects and failed lookups may return no answer. Lock or refresh clears this permission. Wikipedia is independent of OpenRouter and provides article excerpts only.
+
+During outages, local rules can respond to disappointment, fatigue, exclusion, loneliness, anxiety and wins. For example, say “Miri, my friends went out without me” followed by “Miri, what should I say to them?” with recent chat enabled. Say “just listen” for comfort without suggestions. Permitted, unambiguous name notes can personalize these responses when adaptation is enabled. Local rules have limited coverage. They do not replace a general language model. See the [voice measurements](voice-test/results/Companion.md).
 
 ## Continuous voice
 

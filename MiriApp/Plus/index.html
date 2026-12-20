@@ -41,6 +41,7 @@
 <label><input type="checkbox" id="freeFallback" checked> Allow one automatic backup after failure, before any answer starts. Both routes may receive your text and use quota.</label>
 <p id="quotaState" role="status"></p>
 <label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat in this tab</label>
+<label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia when AI is unavailable. Sends the topic of simple English questions in this tab.</label>
 <p>Works without a login or as a backup during an OpenRouter outage. OVHcloud receives your current message, including any personal information in it. Miri excludes chat history, vault records and API keys from this route. Use standalone questions. Availability varies.</p>
 <details><summary>Independent fallback · NVIDIA developer access</summary>
 <p>Only use an eligible free developer key from <a href="https://build.nvidia.com/" target="_blank" rel="noreferrer">NVIDIA Build</a>. Direct NVIDIA has separate limits. Miri cannot verify billing on a developer account. Approved requests and their selected context can go directly to NVIDIA when OpenRouter is limited.</p>
@@ -59,7 +60,7 @@
 <button id="popScreen">Open robot screen</button>
 <label><input id="robotOnly" type="checkbox" autocomplete="off"> Hide Talk messages on the laptop while the screen is connected</label>
 <p>Move this window to the robot’s extended display. Double-tap the top to fill the screen. Tap left or right for pages, or the middle for the face.</p>
-<label><input type="checkbox" id="shortVoice" checked> Speak only the introduction</label>
+<label><input type="checkbox" id="shortVoice"> Speak only the introduction</label>
 <label><input type="checkbox" id="earlyVoice" checked> Speak the first answer as it arrives</label>
 <p id="timing" aria-live="polite">Timing starts at the end of detected speech, Send or preview approval.</p>
 </div>
@@ -68,7 +69,7 @@
 <label>Voice volume <output id="volumeOut">65%</output><input id="volume" type="range" min="0" max="100" value="65"></label>
 <label>Speed <output id="rateOut">1×</output><input id="rate" type="range" min="0.6" max="1.5" step=".05" value="1"></label>
 <label>Pitch <output id="pitchOut">1×</output><input id="pitch" type="range" min=".6" max="1.5" step=".05" value="1"></label>
-<div class="row"><button id="previewSpeech">Preview</button><button id="muteSpeech">Mute</button><button id="silence">Stop speech</button></div>
+<div class="row"><button id="previewSpeech">Preview</button><button id="muteSpeech">Mute</button><button id="silence">Stop speech</button><button id="connectButtons">Connect robot buttons</button><small>F8 mute or resume · F9 read latest</small></div>
 <p>Choose the installed voice in Talk. Volume affects Miri only.</p></div>
 <h3>Reminders &amp; lists</h3>
 <p>Saved under your Windows account separately from chat. Reminders appear as a badge. Keep the app open and the computer awake.</p>

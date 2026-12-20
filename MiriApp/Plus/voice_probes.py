@@ -17,6 +17,14 @@ QUESTIONS = [
     "Miri, which is heavier, a kilogram of feathers or a kilogram of lead?",
     "Miri, if a train travels sixty kilometers in forty minutes, what is its average speed in kilometers per hour?",
     "Miri, explain the difference between weather and climate in one sentence.",
+    "I forgot to water the plants.",
+    "Miri, I feel left out. My friends went out without me.",
+    "Miri, what should I say to them?",
+    "Miri, I studied all week and still failed my exam. I just want some comfort.",
+    "Miri, what is photosynthesis?",
+    "Miri, how many hours are in three weeks?",
+    "Miri, I finally finished my painting. I am so proud of myself.",
+    "Miri, I feel exhausted and I still have so much work to do.",
 ]
 if __name__ == "__main__":
     import neural_voice
@@ -25,5 +33,5 @@ if __name__ == "__main__":
     for i,text in enumerate(QUESTIONS):
         path=dest/f"infresh{i}.wav"
         if not path.exists():
-            path.write_bytes(neural_voice.synthesize(text,"af_bella" if i<10 else "bf_emma",1.0))
+            path.write_bytes(neural_voice.synthesize(text,"af_bella" if i<10 or i>=16 and i%2 else "bf_emma",1.0))
         print(i,path.stat().st_size,flush=True)

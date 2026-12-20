@@ -147,6 +147,8 @@ def recall(text, previous, records):
     pronoun = re.search(r"\b(?:it|its)\b", question)
     if re.search(r"\b(?:his|her|their|your|another|somebody|someone)\b", question):
         return None
+    # Permit only the user's own object possessive, never someone else's.
+    question = re.sub(rf"\b(my {_OBJECT})'s (?=colou?r\b|name\b)", r"\1 ", question)
     if re.search(r"\w's\b", question.replace("what's", "what is").replace("teacher's name", "teacher name")):
         return None
     if pronoun and len(anchor) != 1:

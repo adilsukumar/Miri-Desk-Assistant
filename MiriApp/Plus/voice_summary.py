@@ -18,7 +18,7 @@ def summarize(rows):
         cloud=any(k=="cloud" for k,_,_ in events)
         speech=[s for k,_,s in events if k=="tts"]
         audio=[t for k,t,_ in events if k=="audio"]
-        if n in (0,10):
+        if n in (0,10,16):
             if cloud or speech or audio:
                 raise ValueError(f"Unexpected activation on clip {n}")
             controls.append(n)

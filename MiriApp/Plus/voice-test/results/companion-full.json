@@ -1,0 +1,58 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1083,
+        "Miri, I studied all week and still failed my exam."
+      ],
+      [
+        "stt",
+        567,
+        "Miri, I studied all week and still failed my exam. I just want some comfort."
+      ],
+      [
+        "tts",
+        619,
+        "It hurts to put in that work and still get a result like this."
+      ],
+      [
+        "tts",
+        891,
+        "The time you spent preparing still counts."
+      ],
+      [
+        "audio",
+        925,
+        null
+      ],
+      [
+        "tts",
+        4045,
+        "A disappointing result can't tell you what you learned along the way, or how much it took to keep showing up."
+      ],
+      [
+        "tts",
+        6205,
+        "It makes sense if you need a little time before you can even think about trying again."
+      ],
+      [
+        "tts",
+        11545,
+        "There’s room for the messy parts, too."
+      ],
+      [
+        "tts",
+        15525,
+        "I’m listening."
+      ]
+    ],
+    "reply": [
+      "It hurts to put in that work and still get a result like this.\n\nThe time you spent preparing still counts. A disappointing result can't tell you what you learned along the way, or how much it took to keep showing up. It makes sense if you need a little time before you can even think about trying again.\n\nThere’s room for the messy parts, too. I’m listening."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.57s · Local voice 0.89s",
+    "notice": "",
+    "question": "Miri, I studied all week and still failed my exam. I just want some comfort."
+  }
+]

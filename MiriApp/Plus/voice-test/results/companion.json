@@ -1,0 +1,253 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        548,
+        "I forgot to water the plants."
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Timing starts at the end of detected speech, Send or preview approval.",
+    "notice": "",
+    "question": "I forgot to water the plants."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1134,
+        "Miri, I feel left out."
+      ],
+      [
+        "stt",
+        516,
+        "Miri, I feel left out. My friends went out without me."
+      ],
+      [
+        "tts",
+        587,
+        "Being left out by friends can really sting."
+      ],
+      [
+        "audio",
+        816,
+        null
+      ]
+    ],
+    "reply": [
+      "Being left out by friends can really sting.\n\nPart of what hurts can be the moment you start wondering whether you matter as much to them as they do to you. You can want to be included without having to defend why it matters. And you don't have to decide what anyone meant while it still hurts.\n\nIf you want to talk to someone involved, you could start with what happened and how it felt, and leave space for their side."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.52s · Local voice 0.77s",
+    "notice": "",
+    "question": "Miri, I feel left out. My friends went out without me."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        532,
+        "Miri, what should I say to them?"
+      ],
+      [
+        "tts",
+        554,
+        "Hey, I felt a bit left out,"
+      ],
+      [
+        "tts",
+        692,
+        "and I’ve been unsure how to bring it up."
+      ],
+      [
+        "audio",
+        718,
+        null
+      ],
+      [
+        "tts",
+        2524,
+        "I care about us and I’d like to understand what happened."
+      ]
+    ],
+    "reply": [
+      "Hey, I felt a bit left out, and I’ve been unsure how to bring it up. I care about us and I’d like to understand what happened."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.53s · Local voice 0.69s",
+    "notice": "",
+    "question": "Miri, what should I say to them?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -968,
+        "Miri, I studied all week and still failed my exam."
+      ],
+      [
+        "stt",
+        545,
+        "Miri, I studied all week and still failed my exam. I just want some comfort."
+      ],
+      [
+        "tts",
+        559,
+        "It hurts to put in that work and still get a result like this."
+      ],
+      [
+        "audio",
+        857,
+        null
+      ]
+    ],
+    "reply": [
+      "It hurts to put in that work and still get a result like this.\n\nThe time you spent preparing still counts. A disappointing result can't tell you what you learned along the way, or how much it took to keep showing up. It makes sense if you need a little time before you can even think about trying again.\n\nThere’s room for the messy parts, too. I’m listening."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.53s · Local voice 0.82s",
+    "notice": "",
+    "question": "Miri, I studied all week and still failed my exam. I just want some comfort."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        493,
+        "Miri, what is photosynthesis?"
+      ],
+      [
+        "cloud",
+        549,
+        null
+      ],
+      [
+        "tts",
+        1469,
+        "[Wikipedia excerpt]"
+      ],
+      [
+        "tts",
+        1659,
+        "[Wikipedia excerpt]"
+      ],
+      [
+        "audio",
+        1690,
+        null
+      ],
+      [
+        "tts",
+        4606,
+        "[Wikipedia excerpt]"
+      ]
+    ],
+    "reply": [
+      "Excerpt from https://en.wikipedia.org/wiki/Photosynthesis (Wikipedia contributors, CC BY-SA)."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.51s · Answer ready 1.44s · AI voice 1.63s",
+    "notice": "",
+    "question": "Miri, what is photosynthesis?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        449,
+        "Miri, how many hours are in three weeks?"
+      ],
+      [
+        "tts",
+        539,
+        "504 hours."
+      ],
+      [
+        "audio",
+        669,
+        null
+      ]
+    ],
+    "reply": [
+      "504 hours.\n\n3 × 604800 ÷ 3600 = 504"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.51s · Local voice 0.63s",
+    "notice": "",
+    "question": "Miri, how many hours are in three weeks?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1320,
+        "Miri, I finally finished my painting."
+      ],
+      [
+        "stt",
+        529,
+        "Miri, I finally finished my painting. I am so proud of myself."
+      ],
+      [
+        "tts",
+        541,
+        "You finished your painting!"
+      ],
+      [
+        "tts",
+        653,
+        "What a lovely moment to get to share."
+      ],
+      [
+        "audio",
+        683,
+        null
+      ]
+    ],
+    "reply": [
+      "You finished your painting! What a lovely moment to get to share.\n\nThere's a lovely pause between finishing something and moving on to the next thing. You get to enjoy that pause. Even the parts nobody else saw count, especially the little decisions that got you here.\n\nWhat part would you want to remember when you look back on today?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.51s · Local voice 0.64s",
+    "notice": "",
+    "question": "Miri, I finally finished my painting. I am so proud of myself."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1304,
+        "Miri, I feel exhausted."
+      ],
+      [
+        "stt",
+        682,
+        "Miri, I feel exhausted and I still have so much work to do."
+      ],
+      [
+        "tts",
+        702,
+        "You sound worn out."
+      ],
+      [
+        "tts",
+        817,
+        "That deserves some care."
+      ],
+      [
+        "audio",
+        843,
+        null
+      ]
+    ],
+    "reply": [
+      "You sound worn out. That deserves some care.\n\nWhen you're running low on energy, even deciding what to do next can feel like another job. You can care deeply about what you're working toward and still need a break. You don't have to reach the end of the list to deserve one.\n\nTry separating the one thing that truly needs attention today from the things that can wait. If even that feels like too much, a few quiet minutes away from the work can be the whole next step."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.66s · Local voice 0.79s",
+    "notice": "",
+    "question": "Miri, I feel exhausted and I still have so much work to do."
+  }
+]

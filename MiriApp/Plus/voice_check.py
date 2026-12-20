@@ -37,6 +37,9 @@ with sync_playwright() as pw:
    p.wait_for_timeout(40)
  p.goto(f'http://127.0.0.1:{server.server_port}')
  wait("neural")
+ if '--reference' in sys.argv:
+  p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
+ if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
  if '--public' in sys.argv:
   if live or not fresh:raise ValueError('Public test is separate from --live')
   p.evaluate('''()=>{
@@ -113,7 +116,7 @@ with sync_playwright() as pw:
    try:
     wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=20000)
     p.wait_for_timeout(250)
-    wait("!request&&!speaking",timeout=45000)
+    wait("!request&&!speaking",timeout=95000)
    except TimeoutError as ex:
     print("timeout",ex,flush=True)
     p.evaluate("stop()")
@@ -124,7 +127,7 @@ with sync_playwright() as pw:
    report.append(row)
    if '--fail-once' in sys.argv and len(report)==1:
     assert [e[0] for e in row['events'] if e[0] in ('injected','tts','audio')]==['injected','tts','audio']
-   if i in ('fresh0','fresh10'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
+   if i in ('fresh0','fresh10','fresh16'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
    p.wait_for_timeout(380)
    continue
   try:

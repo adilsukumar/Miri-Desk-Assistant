@@ -43,7 +43,35 @@ def run(live):
             print(seen,ascii(result[:320]),errors,flush=True)
             assert not errors and seen and 'ovh:' in result
             if not live:assert len(seen)==2 and seen[0]!=seen[1]
+            if not live:
+                assert not p.is_checked('#shortVoice')
+                p.evaluate("""()=>{window.readBack=[];say=(text,force)=>{if(+$('volume').value)readBack.push(text)};}""")
+                p.fill('#message','My friends went out without me. Just listen.')
+                p.click('#go')
+                p.wait_for_function("!request && lastReadable.includes('left out')")
+                assert p.evaluate("!readBack.length && lastReadable.length>300")
+                p.keyboard.press("F8")
+                assert p.evaluate("readBack.length===1 && readBack[0]===lastReadable")
+                p.keyboard.press("F8")
+                p.keyboard.press("F9")
+                assert p.evaluate("!+$('volume').value && readBack.length===1")
+                p.evaluate(r"""async()=>{
+                    const stream=new ReadableStream({start(controller){window.serialTest=controller}});
+                    Object.defineProperty(navigator,'serial',{value:{requestPort:async()=>({
+                        open:async()=>{},readable:stream,close:async()=>{}
+                    })}});
+                    $('connectButtons').click();
+                    for(const line of ['UNKNOWN\nMU','TE\r\nMUTE\n'])serialTest.enqueue(new TextEncoder().encode(line));
+                }""")
+                p.wait_for_function("readBack.length===2")
+                p.wait_for_timeout(260)
+                p.evaluate("serialTest.enqueue(new TextEncoder().encode('READ\\n'))")
+                p.wait_for_function("readBack.length===3")
+                assert p.evaluate("readBack.length===3")
+                p.evaluate("$('reference').click()")
             p.evaluate('lock();true')
+            assert not p.is_checked('#reference') and not p.evaluate("lastReadable")
+            assert not errors, errors
             assert not p.is_checked('#publicRoute')
         finally:
             browser.close()

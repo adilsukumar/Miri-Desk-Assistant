@@ -8,6 +8,7 @@ import cloud
 import adil_dialogue
 import catalog
 import quota
+import free_reference
 from adil_benchmark import REPORT
 
 AUTO='adil/auto'
@@ -160,17 +161,32 @@ def live_answer(d,key,emit,task,models):
                 first_words[task,model]=0.7*previous+0.3*elapsed
         sent=True
         emit(event)
-    answer=quota.status(key) or {'problem':'Free routes are cooling down. Local tools still work.'}
+    limited=quota.status(key)
+    reference=d.get('reference') is True and d.get('fallback') is True
+    checked=False
+    if reference and (limited or not key) and not any(m.startswith(catalog.NIM) for m in models):
+        checked=True
+        article=free_reference.lookup(d['text'])
+        if article:return dict(article,attempted=[])
+    answer=limited or {'problem':'Free routes are cooling down. Local tools still work.'}
+    skip_router=False
     for model in models:
-        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC and quota.status(key):continue
+        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC and (skip_router or quota.status(key)):continue
         start=time.monotonic()
         attempted.append(model)
         answer=call(d,key,model,progress if emit else None)
-        if sent or 'problem' not in answer or len(attempted)>=2 or 'key' in answer['problem'].lower():break
+        if sent or 'problem' not in answer or len(attempted)>=2:break
+        if 'key' in answer['problem'].lower() or 'No free capacity' in answer['problem']:
+            skip_router=True
+    if 'problem' in answer and not sent and reference and not checked:
+        article=free_reference.lookup(d['text'])
+        if article:return dict(article,attempted=attempted)
+    if sent and 'problem' in answer:answer=dict(answer,partialSent=True)
     return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))
 
 def reply(d,key,emit=None):
-    if not d.get('cloud') or (not key and d.get('public') is not True):
+    independent=d.get('fallback') is True and (d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
+    if not d.get('cloud') or (not key and d.get('public') is not True and not independent):
         return {'problem':'Connect a free key first.'}
     if d.get('model') in cloud.PUBLIC:return live_answer(d,key,emit,task_for(d),[d['model']])
     if d.get('model') not in (AUTO,COMPARE):

@@ -144,7 +144,7 @@ def guidance(item,terms):
     elif listening(text):
         rules.append("Listen in this turn. Reflect both sides of mixed feelings in the spoken reply "
                      "using the concrete event. Distinguish fears from facts. No advice, questions, "
-                     "judgments, unsupported reassurance or display details.")
+                     "judgments or unsupported reassurance. Unless brevity is requested, use details for a gentle, specific reflection without suggestions.")
     elif _ACTION.search(text):
         rules.append("The user is asking for practical help now. This overrides an earlier listening "
                      "preference. Honor the number of ideas requested and the user's constraints.")

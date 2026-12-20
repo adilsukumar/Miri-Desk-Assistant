@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-let routeModel='adil/auto',nimKey='',limitState={};
+let routeModel='adil/auto',nimKey='',limitState={},nimAvailable=false,lastReadable='';
 const token=document.querySelector('meta[name=session]').content;
 const on=(id,fn)=>$(id).onclick=fn;
 const node=(name,text,cls='')=>{let el=document.createElement(name);el.textContent=text;el.className=cls;return el};
@@ -290,7 +290,7 @@ function lock(idle=false){
  resetLearning();
  stopTrial();$('results').replaceChildren();
  $('freeKey').value='';
- $('publicRoute').checked=false;clearNim();disableCloud();
+ $('publicRoute').checked=false;$('reference').checked=false;disconnectButtons();clearNim();disableCloud();
  $('robotOnly').checked=false;$('feed').hidden=false;
  resetDevices();$('ring').checked=false;$('keepRoom').checked=false;$('pc').checked=false;$('addTask').reset();
  if(idle!==true){$('watchApps').checked=false;$('appSettings').hidden=true;resetCategory()}
@@ -551,7 +551,52 @@ function stopSpeech(){
  speechVersion++;window.speechSynthesis?.cancel();speaking=false;
 }
 for(const id of ['quickVolume','volume'])$(id).oninput=()=>setVolume(+$(id).value);
-for(const id of ['quickMute','muteSpeech'])on(id,()=>setVolume(+$('volume').value?0:lastVolume));
+function robotButton(command){
+ if(command==='MUTE'){
+  if(+$('volume').value)return setVolume(0);
+  setVolume(lastVolume);command='READ'
+ }
+ if(command==='READ'&&lastReadable&&!request&&+$('volume').value)say(lastReadable,true)
+}
+for(const id of ['quickMute','muteSpeech'])on(id,()=>robotButton('MUTE'));
+window.addEventListener('keydown',e=>{
+ if(!e.repeat&&['F8','F9'].includes(e.key)){
+  e.preventDefault();robotButton(e.key==='F8'?'MUTE':'READ')
+ }
+});
+let buttonReader=null;
+function disconnectButtons(){lastReadable='';buttonReader?.cancel().catch(()=>{})}
+window.addEventListener('pagehide',disconnectButtons);
+on('connectButtons',async()=>{
+ if(buttonReader){await buttonReader.cancel();return}
+ if(!navigator.serial)return tell('USB buttons need Edge or Chrome. F8 and F9 also work.');
+ const button=$('connectButtons');
+ button.disabled=true;
+ let port;
+ try{
+  port=await navigator.serial.requestPort();
+  await port.open({baudRate:115200});
+  buttonReader=port.readable.getReader();
+  button.textContent='Disconnect buttons';button.disabled=false;
+  const decoder=new TextDecoder();
+  let buffer='',last=0;
+  while(true){
+   const {done,value}=await buttonReader.read();
+   if(done)break;
+   const lines=(buffer+decoder.decode(value,{stream:true})).split('\n');
+   buffer=lines.pop();if(buffer.length>32)buffer='!';
+   for(const line of lines){
+    const key=line.trim();
+    if(['MUTE','READ'].includes(key)&&Date.now()-last>220){last=Date.now();robotButton(key)}
+   }
+  }
+ }catch{tell('USB buttons disconnected. F8 and F9 still work.')}
+ finally{
+  buttonReader?.releaseLock();buttonReader=null;
+  if(port)await port.close().catch(()=>{});
+  button.textContent='Connect robot buttons';button.disabled=false
+ }
+});
 for(const id of ['pitch','rate'])$(id).oninput=()=>$(id+'Out').value=$(id).value+'×';
 on('silence',stopSpeech);
 on('previewSpeech',()=>$('testVoice').click());
@@ -584,6 +629,11 @@ function say(text,force=false,queue=null){
  if(natural){
   const pace=['Gentle','Calm','Reassuring'].includes(mood)?.94:['Delighted','Proud'].includes(mood)?1.03:1;
   const segments=(clean.startsWith('Hey, you. Tell me one tiny thing')?[clean]:clean.split(/(?<=[.!?])\s+(?=[A-Z“])/u)).flatMap(line=>{
+   // Start long reference sentences at a phrase boundary while the rest synthesizes.
+   if(line.length>125){
+    const phrase=line.match(/^(.{24,57}?)\s+((?:by|through|that|in|when|which|where|from|with|for|into|to)\s+.+)$/iu);
+    if(phrase)return [phrase[1],phrase[2]]
+   }
    const clause=line.match(/^(.{14,60}?[,:;])\s+(.{16,})$/u);
    return clause&&line.length>65?[clause[1],clause[2]]:[line]
   }).flatMap(line=>line.match(/.{1,160}(?:\s+|$)|.{1,160}/gu)||[]);
@@ -651,7 +701,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){brake();st
 window.addEventListener('pagehide',()=>{brake();lock()});
 function bubble(text,mine=false,refs=[],extended=false){
  $('feed').querySelector('.welcome')?.remove();
- if(!mine){if(extended)Round.extend(text);else Round.show(text)}
+ if(!mine){lastReadable=text;if(extended)Round.extend(text);else Round.show(text)}
  const b=node('div',text,'bubble'+(mine?' mine':''));
  if(!mine){const play=btn('Read aloud',()=>say(text,true));play.className='mini';b.append(play)}
  if(mine)b.append(btn('Save memory',()=>{
@@ -867,6 +917,7 @@ function teachControls(text,signals,area=Mind.learning.situation(text),reply=nul
  menu.append(result);return menu
 }
 function clearChat(){
+ lastReadable='';
  lastReply=null;
  temporaryLessons=[];
  checkIn.reset();checkLabel();
@@ -1023,20 +1074,23 @@ function personalCommand(t){
  return ''
 }
 // All inputs stay on loopback. Never copy this evidence into a cloud prompt.
-async function checkLocal(text,rows,signal){
+async function checkLocal(text,rows,signal,last,options){
  if(text.length>2000)return null;
- const last=$('recent').checked?historyTurns.findLast(h=>h.role==='user'):null;
  const previous=last&&rows.find(r=>r.id===last.id&&r.text===last.content);
  const eligible=rows.filter(r=>['You','Preference','Plan','Person','Moment','Other'].includes(r.type)&&r.text.length<=2000);
  // Include mixed statement/question turns that exact search normally excludes.
- const words=new Set((text+' '+(previous?.text||'')).toLowerCase().match(/[a-z]{3,}/g)||[]);
- const relevant=eligible.filter(r=>r===previous||r.text.toLowerCase().match(/[a-z]{3,}/g)?.some(w=>words.has(w)))
+ const relevant=Actions.memoryCandidates(text,previous,eligible)
   .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
  // Avoid choosing one side of an unseen conflict when too many notes match.
  const records=relevant.length<=100?relevant.map(r=>r.text):[];
- const result=await api('ground',{text,previous:previous?.text||'',records},signal);
+ const names=new Set(eligible.map(r=>Dialogue.fact(r.text)).filter(f=>f?.key==='name').map(f=>f.value));
+ const name=$('adaptReplies').checked&&names.size===1?[...names][0]:'';
+ const result=await api('ground',{...options,name,text,previous:previous?.text||'',records},signal);
  if(!result.answer)return null;
  const proof=result.sources.map(t=>t===text?'This message\n'+t:source(relevant.find(r=>r.text===t)));
+ if(name&&result.kind==='Companion'&&result.answer.startsWith(name+',')){
+  proof.push(source(eligible.find(r=>Dialogue.fact(r.text)?.key==='name')))
+ }
  return {...result,proof}
 }
 function sourceRows(){
@@ -1193,7 +1247,7 @@ async function streamReply(body,job,sent){
    }
   }
   if(final?.problem||final?.model?.startsWith('ovh:')||final?.model?.startsWith('nim:')||final?.attempted?.some(m=>m.startsWith('nim:')))refreshLimit();
-  if(!final||final.problem)return final||{problem:'Response interrupted. Only part of the answer arrived.'};
+  if(!final||final.problem)return {...(final||{problem:'Response interrupted. Only part of the answer arrived.'}),partialSent:!!(final?.partialSent||draft||spoken||calculation)};
   mark('Answer ready');
   const intro=validateReply(final.spoken.replace(/\s+/g,' ').trim());
   const details=final.details.trim()?validateReply(final.details.trim()):'';
@@ -1257,7 +1311,7 @@ async function submitTurn(original,handsFree,ended=null){
  const known=!exact&&mode!=='strict'&&!action&&!command&&
   (Dialogue.lookup(text,rows)||(continuity&&Mind.learning.continuity(rows).correction(text)));
  const guided=checkIn.active&&!action&&!command&&!declarative&&!exact&&mode!=='strict'&&!known;
- const online=(ready||$('publicRoute').checked)&&$('cloudOn').checked;
+ const online=canChat()&&$('cloudOn').checked;
  const explicitRecall=/^(?:\/recall\b|recall\b|quote my\b|search (?:my )?(?:memory|memories|archive)\b|what(?:'s| is) my name[?.! ]*$)/i.test(text);
  const recall=exact||(!action&&!command&&!declarative&&!guided&&(mode==='strict'||known||explicitRecall||(!online&&needsRecord(text))));
  const ranked=Mind.search(text,rows,recall);
@@ -1269,8 +1323,8 @@ async function submitTurn(original,handsFree,ended=null){
  const prior=lastReply&&Date.now()-lastReply.at<900000&&lastReply.policy===policy?lastReply:null;
  lastReply=null;
  const cloud=online&&!guided&&!recall&&!action&&!command&&!declarative;
- const context=cloud&&ready&&$('shareHistory').checked&&$('recent').checked;
- const memory=cloud&&ready&&$('shareMemory').checked;
+ const context=cloud&&(ready||!!nimKey||nimAvailable)&&$('shareHistory').checked&&$('recent').checked;
+ const memory=cloud&&(ready||!!nimKey||nimAvailable)&&$('shareMemory').checked;
  const vaultRows=memory?cards.filter(r=>r.enabled&&!['Miri','Feedback'].includes(r.type)&&($('auto').checked||selected.has(r.id))):[];
  const preferences=Mind.preferences(vaultRows);
  const corrected=new Set(preferences.filter(r=>/^(?:actually|correction|no[ ,])/i.test(r.text)).map(r=>Dialogue.fact(r.text)?.key).filter(Boolean));
@@ -1299,7 +1353,7 @@ async function submitTurn(original,handsFree,ended=null){
    Object.assign(plan.body,tuning.context);
    plan.applied=tuning.signals;
   }
-  plan.body.public=$('publicRoute').checked;plan.body.model=routeModel;plan.body.fallback=$('freeFallback').checked;
+  plan.body.reference=$('reference').checked;plan.body.public=$('publicRoute').checked;plan.body.model=routeModel;plan.body.fallback=$('freeFallback').checked;
   Object.assign(plan.body,{cloud,context,memory});
   plan.body.facts=plan.used.map(source);
  }
@@ -1312,8 +1366,10 @@ async function submitTurn(original,handsFree,ended=null){
   $('pending').textContent='Checking local memories…';
   const saved=await archive(text,'You',job);
   if(request!==job)return;
+  const priorTurn=$('recent').checked?historyTurns.findLast(h=>h.role==='user'):null;
+  const check=backup=>checkLocal(text,rows,job.signal,priorTurn,{backup,depth:plan?.body.depth||$('depth').value,style:plan?.body.style||$('style').value,tone:plan?.body.tone||$('tone').value}).catch(()=>null);
   const local=exact||explicitRecall||mode==='strict'||known||guided||action||command||declarative?null:
-   await checkLocal(text,rows,job.signal).catch(()=>null);
+   await check(!cloud||(!(nimAvailable||nimKey)&&(!ready||limitState.reset*1000>Date.now())));
   if(request!==job)return;
   started=true;bubble(text,true,local?[]:refs);if(!handsFree&&$('message').value===original)$('message').value='';remember('user',text,saved||job.lm?.You||crypto.randomUUID());
   if(action){
@@ -1332,20 +1388,21 @@ async function submitTurn(original,handsFree,ended=null){
    bubble(known.answer,false,proof);Round.show([known.answer,...proof].join('\n\n'));speakLocal(known.answer);
    return
   }
-  if(local){
+  async function deliverLocal(local){
    const answer=[local.answer,local.details].filter(Boolean).join('\n\n');
    bubble(answer,false,local.proof);
    $('feed').lastChild.prepend(node('small','LOCAL / '+local.kind.toUpperCase()));
    // Only self-contained conversational turns can be shared later. Never
    // forward a vault lookup, derived follow-up, or its evidence.
-   const share=context&&$('shareLocal').checked&&policy===cloudVersion&&local.kind!=='Memory'&&!local.proof.length;
+   const share=context&&$('shareLocal').checked&&policy===cloudVersion&&['Calculation','Listening'].includes(local.kind)&&!local.proof.length;
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
    remember('assistant',answer,crypto.randomUUID());
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
-   speakLocal(local.answer);
+   speakLocal(['Listening','Companion'].includes(local.kind)?answer:local.answer);
    try{await archive(answer,'Miri',job)}catch{tell('Local answer shown but not archived.')}
    return
   }
+  if(local){await deliverLocal(local);return}
   if(recall){quoteMatches(ranked);return}
   const direct=guided?checkIn.next(text):(command||declarative)?personalCommand(text):canned;
   checkLabel();
@@ -1384,6 +1441,11 @@ async function submitTurn(original,handsFree,ended=null){
   job.generating=false;
   if(request!==job)return;
   if(result.problem){
+   if(!result.partialSent&&policy===cloudVersion){
+    const backup=await check(true);
+    if(request!==job)return;
+    if(backup){await deliverLocal(backup);return}
+   }
    bubble(result.problem);
    $('feed').lastChild.append(btn('Restore draft',()=>{$('message').value='Miri, '+text;$('message').focus()}));
    return
@@ -1393,6 +1455,11 @@ async function submitTurn(original,handsFree,ended=null){
   const answer=[intro,details].filter(Boolean).join('\n\n');
   bubble(answer,false,[],result.extended);
   const controls=node('div','','refine');
+  if(result.source?.startsWith('https://en.wikipedia.org/wiki/')){
+   const link=node('a','Wikipedia contributors · CC BY-SA');
+   link.href=result.source;link.target='_blank';link.rel='noopener noreferrer';controls.append(link);
+   Round.show(answer+'\n\nWikipedia · CC BY-SA')
+  }
   for(const [label,depth,prompt] of [['Shorter','brief','Please shorten that answer.'],['Explain more','deep','Explain that with a concrete example.'],['Correction','adaptive','Correction: ']]){
    controls.append(btn(label,()=>{
     $('depth').value=depth;
@@ -1418,9 +1485,9 @@ async function submitTurn(original,handsFree,ended=null){
   $('feed').lastChild.append(teachControls(text,plan.applied||[],undefined,{style:plan.body.style,details:!!details}));
   $('feed').lastChild.prepend(node('small',(result.compared?'REVIEWED / ':result.compared===false?'SINGLE ANSWER / ':'')+(result.task?result.task+' / ':'')+(result.model||plan.body.model)+' · '+((performance.now()-sent)/1000).toFixed(1)+'s · MAY BE WRONG'));
   $('feed').lastChild.scrollIntoView({block:'start'});
-  if(context&&historyTurns.length)historyTurns.at(-1).shared=true;
+  if(context&&!result.source&&historyTurns.length)historyTurns.at(-1).shared=true;
   remember('assistant',answer,job.lm?.Miri||crypto.randomUUID());
-  if(context&&historyTurns.length)historyTurns.at(-1).shared=true;
+  if(context&&!result.source&&historyTurns.length)historyTurns.at(-1).shared=true;
   const face=Mind.moods[result.face]&&!manualFace?result.face:feeling[0];
   react(face,Mind.moods[face][0],6000);
   if(plan.area&&$('adaptReplies').checked){
@@ -1572,8 +1639,11 @@ $('consent').onchange=()=>{if(!$('consent').checked)quietRoom()};
 on('closeApp',async()=>{lock();brake();try{await api('quit')}finally{document.body.replaceChildren(node('h2','Miri has gone to sleep. You can close this tab.'))}});
 function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 tick();setInterval(tick,10000);clearChat();react('Curious','Type freely or say “Miri” to wake me.',10000);requestAnimationFrame(frame);
+function canChat(){
+ return ready||$('freeFallback').checked&&!!(nimAvailable||nimKey||$('reference').checked||$('publicRoute').checked)
+}
 function startChat(){
- $('cloudOn').disabled=!ready&&!$('publicRoute').checked;
+ $('cloudOn').disabled=!canChat();
  if(!ready)return disableCloud();
  $('cloudOn').checked=true;$('shareHistory').checked=true;
  $('cloudPreview').checked=false;$('shareMemory').checked=false;
@@ -1585,7 +1655,7 @@ function showLimit(info){
  const el=$('quotaState');
  if(left>0){
   const when=new Date(limitState.reset*1000).toLocaleString();
-  el.textContent='OpenRouter · '+(limitState.daily?'0 of '+limitState.daily+' left':'Rate limited')+' · Reset '+when+' · '+Math.ceil(left/60000)+' min left.'+($('publicRoute').checked&&$('freeFallback').checked?' Anonymous backup enabled.':nimKey&&$('freeFallback').checked?' Direct NVIDIA enabled.':' Local tools remain available.')
+  el.textContent='OpenRouter · '+(limitState.daily?'0 of '+limitState.daily+' left':'Rate limited')+' · Reset '+when+' · '+Math.ceil(left/60000)+' min left.'+($('publicRoute').checked&&$('freeFallback').checked?' Anonymous backup enabled.':(nimKey||nimAvailable)&&$('freeFallback').checked?' Direct NVIDIA enabled.':$('reference').checked&&$('freeFallback').checked?' Wikipedia and local tools available.':' Local tools remain available.')
  }else el.textContent=limitState.reset?'Reset time passed. Your next message will check availability.':(limitState.problem||'No active account limit reported. No quota spent checking.')
 }
 function refreshLimit(){api('quota').then(showLimit).catch(()=>{})}
@@ -1596,19 +1666,19 @@ function clearNim(){
 on('useNim',()=>{
  const value=$('nimKey').value.trim();$('nimKey').value='';
  if(!/^nvapi-[A-Za-z0-9_-]{16,250}$/.test(value))return tell('Expected an NVIDIA developer key starting with nvapi-.');
- syncCloud();nimKey=value;$('freeFallback').checked=true;
+ nimKey=value;$('freeFallback').checked=true;routeChanged();
  $('nimHint').textContent='Enabled in this tab. Key checked on first use.';showLimit(limitState)
 });
-on('forgetNim',()=>{syncCloud();clearNim()});
-$('publicRoute').onchange=()=>{
- const active=$('publicRoute').checked;
+on('forgetNim',()=>{clearNim();routeChanged()});
+function routeChanged(){
+ const active=canChat();
  $('cloudOn').disabled=!ready&&!active;
  if(!ready){$('cloudOn').checked=active;$('shareHistory').checked=false;$('shareMemory').checked=false}
  syncCloud();showLimit(limitState)
 };
-$('freeFallback').onchange=()=>{syncCloud();showLimit(limitState)};
+for(const id of ['publicRoute','reference','freeFallback'])$(id).onchange=routeChanged;
 api('status').then(data=>{
- showLimit(data.quota);
+ nimAvailable=!!data.nim;showLimit(data.quota);
  if(data.fastVoice)presets.unshift(['lessac','Lessac · real time']);
  neural=!!data.neural;listVoices();
  ready=data.ready;exists=data.exists;
@@ -1623,7 +1693,7 @@ api('status').then(data=>{
 }).catch(()=>tell('Reopen Miri with the launcher.'));
 function approveText(body){
  const dialog=$('outbound');
- $('outText').textContent=body.public&&!ready?JSON.stringify({provider:'OVHcloud',text:body.text},null,2):JSON.stringify(body,null,2);
+ $('outText').textContent=body.public&&!ready&&!nimKey&&!nimAvailable&&!body.reference?JSON.stringify({provider:'OVHcloud',text:body.text},null,2):JSON.stringify(body,null,2);
  dialog.returnValue='cancel';dialog.showModal();
  return new Promise(resolve=>dialog.onclose=()=>{$('outText').textContent='';resolve(dialog.returnValue==='send')})
 }
@@ -1635,7 +1705,7 @@ function syncCloud(){
  cloudVersion++;
  if($('outbound').open)$('outbound').close('cancel');
  if(request?.generating)stop();
- const enabled=(ready||$('publicRoute').checked)&&$('cloudOn').checked;
+ const enabled=canChat()&&$('cloudOn').checked;
  for(const id of ['shareHistory','shareMemory']){
   $(id).disabled=!enabled;if(!enabled)$(id).checked=false
  }
@@ -1652,7 +1722,7 @@ async function connect(key){
   const remember=$('rememberKey').checked;
   const state=await api('connect',{key,remember});
   ready=state.ready;refreshLimit();
-  $('cloudOn').disabled=!ready;
+  $('cloudOn').disabled=!canChat();
   $('keyHint').textContent=ready?(state.saved&&remember?'Saved for this Windows account.':'Using a session key.'+(state.saved?' The saved key returns on restart.':'')):'Key removed from this server and PC storage.';
   startChat();
   if(ready){tab('chat');$('message').focus()}
