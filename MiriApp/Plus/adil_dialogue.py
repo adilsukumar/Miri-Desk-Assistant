@@ -1,0 +1,163 @@
+"""Choose fixed turn guidance using only the already permitted conversation."""
+import re
+import unicodedata
+
+
+_LISTEN = re.compile(
+    r"\b(?:just listen|only listen|hear me out|no (?:advice|tips|solutions)|"
+    r"bas suno|sirf suno|advice mat do|salah mat do)\b|बस सुनो|सिर्फ सुनो|सलाह मत दो|"
+    r"വെറുതെ കേൾക്കൂ|சும்மா கேளு|కేవలం విను|ಸುಮ್ಮನೆ ಕೇಳು|শুধু শোন")
+_ACTION = re.compile(
+    r"\b(?:what (?:can|should|do) i (?:do|say|try)|give me (?:just )?(?:one|a|some|two|three)|"
+    r"help me (?:plan|decide|choose|solve|fix)|i (?:want|need|would like) (?:some )?advice|"
+    r"how (?:do|can|should) i|ab kya karu[nm]?|kya karna chahiye)\b|अब क्या करूँ|എന്ത് ചെയ്യണം")
+_DRAFT = re.compile(
+    r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
+    r"\b(?:message|email|note|reply|text|apology|dm|letter|response)\b|"
+    r"\b(?:what (?:should|can|do) i (?:text|tell|reply|say to)|how (?:do|can) i (?:reply|respond)|"
+    r"(?:message|reply|text) (?:likho|likh do)|kya bolu[nm]?)\b|क्या लिखूँ")
+_EDIT = re.compile(r"^(?:please )?(?:make (?:it|that)|rewrite (?:it|that)|shorter|warmer|less formal|try again|leave out|omit|don't mention|do not mention)\b")
+_REPAIR = re.compile(
+    r"\b(?:i meant|you misunderstood|you missed (?:my|the) point|you got (?:that|it) wrong|"
+    r"that's not (?:what|why)|stop assuming|you(?:'re| are) not listening|mera matlab)\b|मेरा मतलब")
+_SENSITIVE = re.compile(
+    r"\b(?:guilt\w*|rejected|lost|grief|passed away|failed|turned down|didn't get|did not get|"
+    r"left out|didn't make|wasn't selected|was not selected|heartbroken|breakup|nahi mila)\b|नहीं मिला")
+_OTHER = re.compile(r"\b(?:error message|exception|debug|regex|compiler|source code|translate|translation|lyrics)\b")
+_DECLINE = re.compile(r"\b(?:don't|do not|never|stop)\s+(?:write|send|draft|compose|writing|drafting|sending)\b")
+
+
+def _clean(value):
+    return " ".join(unicodedata.normalize("NFKC",value).casefold().replace("’", "'").replace("‘", "'").split())
+
+
+def _draft(text):
+    return _DRAFT.search(text) and not (_OTHER.search(text) or _DECLINE.search(text))
+
+
+def listening(text):
+    text = _clean(text)
+    return bool(_LISTEN.search(text) and not _OTHER.search(text))
+
+
+def _prior(request):
+    if request.get("context") is not True:
+        return []
+    return [_clean(r["content"]) for r in request.get("history", [])[-48:]
+            if r.get("role") == "user" and isinstance(r.get("content"), str)][-3:]
+
+
+def personal_turn(request):
+    """Identify short personal writing for routing, with no access to unshared turns."""
+    text = _clean(request.get("text",""))
+    if _OTHER.search(text) or _DECLINE.search(text):
+        return False
+    if _EDIT.search(text) and any(_draft(t) for t in _prior(request)):
+        return True
+    return bool(_draft(text) and re.search(
+        r"\b(?:friend|sister|brother|family|partner|coworker|parent|mum|dad|mom|classmate|"
+        r"teammate|her|him|them|apology)\b", text))
+
+
+_OMIT = re.compile(
+    r"\b(?:leave out|omit|without mentioning|avoid mentioning|don't mention|do not mention|"
+    r"don't include|do not include|remove)\s+(?:(?:the|my|our|any|your|a|an)\s+)?"
+    r"(?:[\"“']([^\"”']{1,100})[\"”']|([^.,!?;:\n]{1,100}))")
+
+
+def exclusions(text):
+    """Literal checks only. An instruction about output does not redact a cloud request."""
+    text = _clean(text)
+    if not (_draft(text) or _EDIT.search(text) or _OMIT.search(text) and
+            re.search(r"\b(?:draft|reply|message|note|text|email|letter|revision)\b",text)):
+        return ()
+    found = []
+    for quoted, topic in _OMIT.findall(text):
+        if quoted:
+            found.append(quoted.strip())
+            continue
+        for part in re.split(r"\s+(?:and|or|but|please|from|in the message)\s+",topic):
+            part = re.sub(r"^(?:the|my|our|your|any|a|an) ","",part).strip()
+            if not part or len(part.split())>5 or part.startswith(("make ","keep ","use ","add ")):
+                break
+            found.append(part)
+    return tuple(t for t in found if t)
+
+
+def violates(answer, terms):
+    output = _clean(answer["spoken"]+" "+answer["details"])
+    return any(re.search(r"(?<!\w)"+re.escape(term)+r"(?!\w)",output) for term in terms)
+
+
+def draft_limits(request):
+    """Carry omissions over consecutive edits, stopping at a different task."""
+    text = _clean(request["text"])
+    terms = list(exclusions(text))
+    if _EDIT.search(text) and not re.search(r"\b(?:now include|mention it|add back|put back)\b",text):
+        for prior in reversed(_prior(request)):
+            terms.extend(exclusions(prior))
+            if not _EDIT.search(prior):
+                break
+    return tuple(dict.fromkeys(terms))
+
+
+def prepare(item):
+    """Keep a requested omission out of the examples the model might imitate."""
+    terms = draft_limits(dict(item,context="history" in item))
+    rules = guidance(item,terms)
+    if terms:
+        def keep(value):
+            return isinstance(value,str) and not violates({"spoken":value,"details":""},terms)
+        if "history" in item:
+            # Drop old assistant drafts entirely. Never change stored history.
+            item["history"] = [r for r in item["history"] if r["role"]=="user" and keep(r["content"])]
+        if "notes" in item:
+            item["notes"] = [note for note in item["notes"] if keep(note)]
+        if item.get("style") == "listen":
+            item["style"]="auto"
+    return rules
+
+
+def guidance(item,terms):
+    """No raw prompt text is interpolated into system instructions or saved."""
+    text = _clean(item["text"])
+    past = [_clean(row["content"]) for row in item.get("history", ())
+            if row["role"] == "user" and isinstance(row["content"], str)][-3:]
+    draft = _draft(text) or (_EDIT.search(text) and not _OTHER.search(text) and any(_draft(t) for t in past))
+    repair = _REPAIR.search(text)
+    rules = []
+    if repair:
+        rules.append("Treat the user's clarification as authoritative about their own experience. "
+                     "Drop the mistaken inference. Respond to the correction specifically without "
+                     "defending yourself or inventing reasons. For a direct clarification, use one "
+                     "sentence and no details or advice unless requested.")
+    if draft:
+        rules.append("The current request is for wording. Override earlier listening or advice style. "
+                     "Give the ready-to-send message itself in spoken, without a preamble, labels or "
+                     "commentary. Leave details empty for a short message. Write from the sender's "
+                     "perspective. Track who experienced each outcome. Do not invent shared events, "
+                     "plans, achievements or feelings. Honor omissions even when revising a draft.")
+        if any(_SENSITIVE.search(s) for s in [text, *past]):
+            rules.append("For a setback or unequal outcome, avoid congratulations, comparison, "
+                         "silver linings, pity and pressure to respond. Offer connection in plain "
+                         "words without claiming to know the recipient's feelings.")
+    elif listening(text):
+        rules.append("Listen in this turn. Reflect both sides of mixed feelings in the spoken reply "
+                     "using the concrete event. Distinguish fears from facts. No advice, questions, "
+                     "judgments, unsupported reassurance or display details.")
+    elif _ACTION.search(text):
+        rules.append("The user is asking for practical help now. This overrides an earlier listening "
+                     "preference. Honor the number of ideas requested and the user's constraints.")
+    elif item.get("style") == "listen" and not repair and "?" not in text and not _OTHER.search(text):
+        rules.append("For a personal disclosure, reflect the specific experience without giving "
+                     "advice or asking questions. Answer a direct task normally.")
+    if item.get("history"):
+        rules.append("Use earlier user statements even when your last reply omitted a detail. "
+                     "Apply corrections in order. State each known answer and identify only the "
+                     "missing parts as unknown. For changed quantities preserve unchanged constraints "
+                     "and recalculate from the original numbers. Speech and display must agree.")
+    if terms:
+        rules.append("The latest omission request is mandatory. Replace the old draft completely. "
+                     "Avoid both the excluded words and references to that event, including in "
+                     "the opening. If necessary use a warm, neutral check-in. No explanation.")
+    return "".join("\n"+rule for rule in rules)

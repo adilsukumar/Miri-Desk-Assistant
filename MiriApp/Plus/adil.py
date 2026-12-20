@@ -5,6 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import cloud
+import adil_dialogue
 import catalog
 import quota
 from adil_benchmark import REPORT
@@ -34,6 +35,8 @@ def task_for(d):
     if re.search(r'\b(python|typescript|javascript|html|debug|algorithm|compiler|sql|unit test|firmware|arduino|code|esp32)\b',text):
         return 'code'
     if re.search(r'\b(prove|derive|equation|algebra|integral|probability|theorem|calculus)\b',text):return 'reasoning'
+    if adil_dialogue.personal_turn(d):return 'writing'
+    if adil_dialogue.listening(text):return 'support'
     if re.search(r'\b(write|compose|rewrite|draft)\b.*\b(story|email|poem|song|letter|message)\b',text):return 'writing'
     if d.get('style')=='listen' or re.search(r'\b(scared|lonely|exhausted|proud|sad|anxious|worried|heartbroken)\b',text):return 'support'
     if re.search(r'[\u0900-\u0dff\u0600-\u06ff]|\b(mera|meri|mujhe|kaise|kya|batao|samjhao|hain|matlab|nahi|abhi)\b',text):
@@ -90,7 +93,16 @@ def call(d,key,model,emit=None):
             recent=[t for t in public_requests.get(model,[]) if t>start-60]
             if len(recent)>=2:return {'problem':'Anonymous model cooling down.'}
             public_requests[model]=recent+[start]
-    response=cloud.reply(dict(d,model=model),key,emit)
+    # A streamed draft can reach speech before the final JSON is available.
+    # Hold just the omission-sensitive turns until both fields are checked.
+    terms=adil_dialogue.draft_limits(d)
+    forward=(lambda event: None) if terms and emit else emit
+    response=cloud.reply(dict(d,model=model),key,forward)
+    if terms and "problem" not in response:
+        if adil_dialogue.violates(response,terms):
+            return {"problem":"Draft withheld because it mentioned a topic you asked to omit."}
+        if emit:
+            emit({"partial":dict(spoken=response["spoken"],details=response["details"],introComplete=True)})
     if response.get('scope')=='account':
         quota.remember(key,response)
         response.update(quota.status(key))
@@ -113,7 +125,7 @@ def routes(d,key,task):
     if blocked:
         if not d.get('fallback'):return public[:1] if not key else []
         return direct[:1]+public+direct[1:]
-    if d.get('_quick') and task!='writing':
+    if d.get('_quick') and (task!='writing' or adil_dialogue.personal_turn(d)):
         with lock:
             # Prefer schema support until the plain route proves faster on this task.
             def estimate(model):
