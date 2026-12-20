@@ -11,6 +11,16 @@ class Adil(unittest.TestCase):
             self.assertFalse(adil.direct_answer(data, adil.task_for(data)))
             self.assertTrue(adil.direct_answer(dict(data,context=False), "general"))
 
+    @patch("adil.quota.status",return_value={})
+    def test_schema_before_unproven_speed(self,_):
+        normal,plain=cloud.MODELS[1],cloud.PLAIN[1]
+        with patch("adil.ranking", return_value=[plain,normal]), patch.dict(adil.first_words,{},clear=True), patch.dict(adil.observations,{},clear=True):
+            adil.first_words["general",normal]=1.8
+            self.assertEqual(adil.routes({"_quick":True},"key","general")[0],normal)
+            adil.first_words["general",plain]=0.6
+            adil.observations["general",plain]=1.1
+            self.assertEqual(adil.routes({"_quick":True},"key","general")[0],plain)
+
     def test_direct(self):
         self.assertTrue(adil.direct_answer(dict(text="Why does the Moon have phases?"),"learning"))
         for extra in [dict(depth="deep"),dict(text="Calculate 2 plus 3"),dict(context=True,history=[dict(role="user",content="Prove a theorem")])]:

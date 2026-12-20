@@ -10,6 +10,24 @@ class Cloud(unittest.TestCase):
                       history=[dict(role='user',content='prior')], facts=['memory'],
                       password='excluded', room='ambient')
 
+    @patch('cloud.http.client.HTTPSConnection')
+    @patch('cloud.select.select')
+    def test_reuse(self, ready, new):
+        from unittest.mock import Mock
+        with patch.dict(cloud._idle, {}, clear=True):
+            c=Mock()
+            c.sock.pending.return_value=0
+            ready.return_value=([],[],[])
+            cloud.recycle("example.test", c)
+            self.assertIsNot(cloud.checkout("other.test", 10), c)
+            self.assertIs(cloud.checkout("example.test", 18), c)
+            c.sock.settimeout.assert_called_once_with(18)
+            self.assertIsNot(cloud.checkout("example.test", 18), c)
+            cloud.recycle("example.test", c)
+            ready.return_value=([c.sock],[],[])
+            self.assertIsNot(cloud.checkout("example.test", 18), c)
+            c.close.assert_called_once()
+
     def test_drafting(self):
         data=dict(self.d,text="Write a note to my sister without mentioning the event.")
         self.assertIn("Do not invent shared events",cloud.payload(data)["messages"][0]["content"])

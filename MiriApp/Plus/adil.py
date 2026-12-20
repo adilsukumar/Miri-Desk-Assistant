@@ -115,8 +115,16 @@ def routes(d,key,task):
         return direct[:1]+public+direct[1:]
     if d.get('_quick') and task!='writing':
         with lock:
+            # Prefer schema support until the plain route proves faster on this task.
+            def estimate(model):
+                measured=first_words.get((task,model))
+                if model==cloud.MODELS[1]:
+                    return measured if measured is not None else 1.15
+                if measured is None or (task,model) not in observations:
+                    return float("inf")
+                return measured+0.25
             fast=sorted([m for m in normal if m in (cloud.MODELS[1],cloud.PLAIN[1])],
-                        key=lambda m:first_words.get((task,m),1.15 if m==cloud.MODELS[1] else 1.25))
+                        key=estimate)
         normal=fast+[m for m in normal if m not in fast]
     with lock:
         if cooldown.get('openrouter/free',0)<=time.monotonic():normal.append('openrouter/free')
@@ -134,7 +142,10 @@ def live_answer(d,key,emit,task,models):
     def progress(event):
         nonlocal sent
         if not sent:
-            with lock:first_words[task,model]=time.monotonic()-start
+            elapsed=time.monotonic()-start
+            with lock:
+                previous=first_words.get((task,model),elapsed)
+                first_words[task,model]=0.7*previous+0.3*elapsed
         sent=True
         emit(event)
     answer=quota.status(key) or {'problem':'Free routes are cooling down. Local tools still work.'}

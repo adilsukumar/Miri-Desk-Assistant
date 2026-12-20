@@ -1,5 +1,7 @@
 """Text-only OpenRouter free chat adapter. No tools, files, audio, or provider threads."""
 import http.client
+import select
+import threading
 import json
 import re
 import time
@@ -163,6 +165,38 @@ def streamed(response,emit,model):
                 last=now
     return dict(model=model,choices=[dict(finish_reason=finish,message=dict(content=raw))])
 
+# Keep at most one idle connection per fixed provider. No request bodies or
+# authorization headers are cached. Never automatically replay a submitted turn.
+_idle={}
+_idle_lock=threading.Lock()
+
+
+def checkout(host,timeout):
+    with _idle_lock:
+        saved=_idle.pop(host,None)
+    if saved:
+        at,conn=saved
+        try:
+            sock=conn.sock
+            if (time.monotonic()-at<25 and sock is not None and not sock.pending()
+                    and not select.select([sock],[],[],0)[0]):
+                conn.timeout=timeout
+                sock.settimeout(timeout)
+                return conn
+        except (ValueError,OSError):
+            pass
+        conn.close()
+    return http.client.HTTPSConnection(host,timeout=timeout)
+
+
+def recycle(host,conn):
+    with _idle_lock:
+        prior=_idle.get(host)
+        _idle[host]=(time.monotonic(),conn)
+    if prior:
+        prior[1].close()
+
+
 def reply(d, key,emit=None):
     mid=d['model']
     public=mid in PUBLIC
@@ -185,7 +219,8 @@ def reply(d, key,emit=None):
     if emit:
         body['stream']=True
         if not direct and not public:body['provider']['sort']='latency'
-    conn=http.client.HTTPSConnection(host,timeout=18 if public or d.get('_quick') else 90)
+    conn=checkout(host,18 if public or d.get('_quick') else 90)
+    reusable=False
     try:
         path='/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
         conn.request('POST',path,json.dumps(body),headers)
@@ -201,6 +236,15 @@ def reply(d, key,emit=None):
                                    response.status,'OpenRouter returned HTTP '+str(response.status)+'.')}
         if emit and 'text/event-stream' in response.getheader('Content-Type',''):
             result=streamed(response,emit,d['model'])
+            # Drain the final SSE delimiter before reusing a live TLS socket.
+            if response.will_close is False and response.chunked is True and conn.sock is not None:
+                try:
+                    conn.sock.settimeout(0.1)
+                    response.read(4096)
+                    reusable=response.isclosed() and conn.sock is not None
+                except (OSError,http.client.HTTPException):
+                    # The answer already arrived. A late trailer only costs socket reuse.
+                    pass
         else:
             result=json.loads(response.read(1_000_000))
         choice=result['choices'][0]
@@ -220,5 +264,6 @@ def reply(d, key,emit=None):
     except (ValueError,KeyError,TypeError,IndexError):
         pass
     finally:
-        conn.close()
+        if reusable:recycle(host,conn)
+        else:conn.close()
     return {'problem':'I could not verify the answer format. Try a different free model.'}
