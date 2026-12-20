@@ -156,6 +156,36 @@ const Actions=(()=>{
   const unsupported=/\b(?:i (?:can |could )?(?:see|saw|hear|heard|notice|noticed|watch|watched)\b[^.!?\n]{0,90}\b(?:your (?:eyes|face|voice|smile|expression|posture)|you (?:smiling|crying|laughing|blushing))|(?:in your eyes|on your face|from your (?:voice|expression))|your eyes (?:lit|light|sparkle)|you look (?:so |really )?(?:happy|sad|tired|exhausted|excited))\b/i;
   return answer.split('\n').map(line=>line.split(/(?<=[.!?।]) (?=\S)/).filter(sentence=>!unsupported.test(sentence)).join(' ')).join('\n').trim()
  }
- return {parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation}
+ // Match only records already allowed by sourceRows. Keep the original row and
+ // text for citations. Compound possessive endings are common in Indic scripts.
+ const objects=[
+  'bicycle cycle साइकिल साइकल സൈക്കിൾ സൈക്കിള சைக்கிள் சைக்கிள సైకిల్ ಸೈಕಲ್ সাইকেল',
+  'bag बैग ബാഗ பை బ్యాగ్ ಬ್ಯಾಗ್ ব্যাগ',
+  'phone फोन फ़ोन ഫോൺ ഫോണ போன் ఫోన్ ಫೋನ್ ফোন',
+  'camera कैमरा कैमरे ക്യാമറ கேமரா కెమెరా ಕ್ಯಾಮೆರಾ ক্যামেরা',
+  'laptop लैपटॉप ലാപ്ടോപ്പ് ലാപ്ടോപ്പ லാപ്‌ടോപ്പ് லேப்டாப் ల్యాప్‌టాప్ ಲ್ಯಾಪ್‌ಟಾಪ್ ল্যাপটপ',
+  'guitar गिटार ഗിറ്റാർ கிதார் గిటార్ ಗಿಟಾರ್ গিটার',
+  'ukulele उकुलेले യുകുലേലെ'
+ ].map(s=>s.normalize('NFC').split(' '));
+ const aliases=new Map(objects.flatMap(group=>group.map(t=>[t,group[0]])));
+ const stems=[...aliases].filter(([t])=>/[^\x00-\x7f]/.test(t));
+ const common=new Set('what which where when who the and was did with you call colour color name buy मेरा मेरी मेरे का क्या है रंग नाम എന്റെ നിറം എന്താണ് என் என்ன நிறம் నా రంగు ఏమిటి ನನ್ನ ಬಣ್ಣ ಯಾವುದು আমার রং কী'.normalize('NFC').split(' '));
+ function memoryCandidates(text,previous,eligible){
+  const tokens=s=>s.toLowerCase().normalize('NFC').match(/[\p{L}\p{M}\p{N}\u200c\u200d]+/gu)||[];
+  const keys=s=>{
+   const result=new Set();
+   for(const token of tokens(s)){
+    if(common.has(token))continue;
+    if(token.length>=3||/[^\x00-\x7f]/.test(token))result.add(token);
+    if(aliases.has(token))result.add(aliases.get(token));
+    else if(/[^\x00-\x7f]/.test(token))for(const [stem,key] of stems)if(token.startsWith(stem))result.add(key);
+   }
+   return result
+  };
+  const wanted=keys(text+' '+(previous?.text||''));
+  return eligible.filter(r=>r.enabled!==false&&!['Miri','Feedback'].includes(r.type)&&
+   (r===previous||[...keys(r.text)].some(k=>wanted.has(k))))
+ }
+ return {parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation,memoryCandidates}
 })();
 if(typeof module!=='undefined')module.exports=Actions;

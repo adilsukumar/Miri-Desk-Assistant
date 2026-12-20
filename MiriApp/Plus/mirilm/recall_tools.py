@@ -1,9 +1,13 @@
 """Small, deterministic recall for user statements. No disk, network or model access."""
 import re
+if __package__:
+    from . import indic_recall
+else:
+    import indic_recall
 
 _COLOUR = (r"(?:black|blue|brown|gold|green|grey|gray|maroon|navy|orange|pink|purple|"
            r"red|silver|teal|turquoise|violet|white|yellow)")
-_OBJECT = (r"(?:bicycle|bike|car|scooter|helmet|laptop|phone|tablet|wallet|watch|"
+_OBJECT = (r"(?:bicycle|bike|cycle|ukulele|car|scooter|helmet|laptop|phone|tablet|wallet|watch|"
            r"notebook|backpack|bag|mug|scarf|camera|jacket|pencil case|sketchbook|"
            r"umbrella|lunchbox|robot|guitar|dog|cat|puppy|kitten|project|boat)")
 _DAY = r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)"
@@ -11,7 +15,7 @@ _NAME = r"[A-Za-z][A-Za-z'-]{0,30}"
 _ROOM = r"[a-z]?\d{1,5}[a-z]?"
 _DATE = (r"(?:\d{4}-\d{2}-\d{2}|(?:January|February|March|April|May|June|July|"
          r"August|September|October|November|December) \d{1,2}(?:,? \d{4})?)")
-_FIELDS = dict(colour="colour", name="name", date="purchase date", room="room",
+_FIELDS = dict(colour="colour", name="name", date="purchase date", place="purchase location", room="room",
                day="day", teacher="teacher's name")
 
 
@@ -20,6 +24,22 @@ def _parse(s):
     correction = re.match(r"^(?:actually|correction|update|no)[:,]? +", s, re.I)
     if correction:
         s = s[correction.end():]
+    purchase = re.fullmatch(rf"I bought my (?:({_COLOUR}) )?({_OBJECT}) (?:at|from|in) ([a-z][a-z'-]*(?: [a-z][a-z'-]*){{0,3}})", s, re.I)
+    if purchase and not re.search(r"\b(?:on|and|or|maybe|but|not|yesterday|today|last|january|february|march|april|may|june|july|august|september|october|november|december)\b",purchase[3],re.I):
+        data = {"place":purchase[3]}
+        if purchase[1]:
+            data["colour"] = purchase[1]
+        return purchase[2].lower(), data, set(data) if correction else set()
+    indic = indic_recall.assertion(s)
+    if indic:
+        subject, data, _ = indic
+        return subject, data, set(data) if correction else set()
+    rename = re.fullmatch(rf"I renamed my (?:({_COLOUR}) )?({_OBJECT}) from {_NAME} to ({_NAME})",s,re.I)
+    if rename:
+        data = {"name":rename[3]}
+        if rename[1]:
+            data["colour"] = rename[1]
+        return rename[2].lower(), data, set(data) if correction else {"name"}
     match = re.fullmatch(
         rf"(?:(I named|I call|I bought) )?my (?:(?P<colour>{_COLOUR}) )?"
         rf"(?P<item>{_OBJECT})(?: is (?:now )?(?P<paint>{_COLOUR})|"
@@ -63,10 +83,10 @@ def _parse(s):
 def _extract(text):
     # A second sentence may revise the preceding schedule, but a standalone
     # "it" is never linked across arbitrary archive entries.
-    parts = re.split(r"(?<=[.!?]) +", text)
+    parts = re.split(r"(?<=[.!?।]) +", text)
     found = []
     for part in parts:
-        s = part.rstrip(".!")
+        s = part.rstrip(".!।")
         item = _parse(s)
         if item:
             found.append(item)
@@ -75,7 +95,9 @@ def _extract(text):
             if move and "day" in found[0][1]:
                 found[0][1]["day"] = move[1]
                 found[0][2].add("day")
-    return found
+    # Later corrections within one turn take precedence like later turns.
+    return [("bicycle" if key == "cycle" else key, data, edits)
+            for key, data, edits in reversed(found)]
 
 
 def _clean(text):
@@ -92,11 +114,12 @@ def recall(text, previous, records):
         return None
     q = _clean(text)
     q = re.sub(r"(?i)[.?! ]+(?:please )?don't guess[.!]?$", "", q).rstrip("?.!")
-    head, _, question = q.rpartition(". ")
-    question = question.lower()
-    if not re.match(r"^(?:what|which|when|who|do you remember|remind me)\b", question):
+    head, _, question = q.replace("। ", ". ").rpartition(". ")
+    question = indic_recall.question(question.lower())
+    question = re.sub(r"\bcycle\b", "bicycle", question)
+    if not re.match(r"^(?:what|which|when|where|who|do you remember|remind me)\b", question):
         return None
-    if re.search(r"\b(?:would|could|should|might|if|why|recommend|suggest)\b", question):
+    if re.search(r"\b(?:would|could|should|might|can|will|if|why|recommend|suggest)\b", question):
         return None
     fields = []
     if re.search(r"\bcolou?r\b", question):
@@ -107,7 +130,9 @@ def recall(text, previous, records):
         fields.append("teacher")
     if re.search(r"\bday\b", question):
         fields.append("day")
-    if re.search(r"\b(?:buy|bought|purchase date)\b", question):
+    if re.search(r"\b(?:where|purchase location)\b",question) and re.search(r"\b(?:buy|bought|purchase|purchased)\b",question):
+        fields.append("place")
+    if re.search(r"\b(?:buy|bought|purchase date|purchased)\b", question) and ("place" not in fields or re.search(r"\b(?:when|date)\b",question)):
         fields.append("date")
     if "teacher" not in fields and re.search(r"\b(?:call|called|name|named)\b", question):
         fields.append("name")
@@ -121,6 +146,8 @@ def recall(text, previous, records):
     anchor = parse(focus)
     pronoun = re.search(r"\b(?:it|its)\b", question)
     if re.search(r"\b(?:his|her|their|your|another|somebody|someone)\b", question):
+        return None
+    if re.search(r"\w's\b", question.replace("what's", "what is").replace("teacher's name", "teacher name")):
         return None
     if pronoun and len(anchor) != 1:
         return None
@@ -154,7 +181,9 @@ def recall(text, previous, records):
         return None
     if any(k in fields for k in ("day", "room", "teacher")) and re.fullmatch(_OBJECT, subject):
         return None
-    if not any(k in v for _, v, _ in facts for k in fields):
+    purchase_query = fields in (["place"], ["date"]) and re.search(
+        r"\b(?:did i|i bought|i purchased|purchase date|purchase location)\b", question)
+    if not purchase_query and not any(k in v for _, v, _ in facts for k in fields):
         return None
     answers, sources = [], []
     for field in fields:
