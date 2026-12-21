@@ -31,6 +31,12 @@ QUESTIONS = [
     "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her.",
     "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?",
     "Miri, what if it spends equal time at each speed instead? Explain why the answer changes.",
+    "Miri, why can a heavy steel ship float while a small steel coin sinks?",
+    "Miri, what changes if its hull fills with water even though the steel stays the same?",
+    "Miri, my teammate took credit for our work. How can I bring it up without starting a fight?",
+    "Miri, write that as one calm message that asks for a correction.",
+    "Miri, a jacket costs eighty dollars after a twenty percent discount. What was the original price and why?",
+    "Miri, if the store raises that sale price by twenty percent does it get back to the original price?",
 ]
 if __name__ == "__main__":
     import neural_voice

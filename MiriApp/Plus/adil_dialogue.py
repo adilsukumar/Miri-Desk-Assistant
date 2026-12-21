@@ -3,6 +3,40 @@ import re
 import unicodedata
 
 
+def voice_style(d):
+    """Send fixed guidance only. Do not interpolate a personal profile."""
+    tone={"quiet":" Speak gently with understated warmth. Avoid pep talks.",
+          "warm":" Use familiar, caring language without pet names or assumed intimacy.",
+          "cheer":" Celebrate specific wins with energy. Keep a gentle tone for setbacks."}
+    style={"play":" Keep it light if the user is playful. Avoid jokes about distress.",
+           "help":" Help weigh options when invited, while honoring requests to listen."}
+    return tone.get(d.get("tone"),"")+style.get(d.get("style"),"")
+
+
+def attune(text,history=()):
+    """Choose an interaction style from permitted user text, without storing mood labels."""
+    t=_clean(text)
+    prior=[_clean(h['content']) for h in history if h.get('role')=='user'][-2:]
+    if _OTHER.search(t):
+        return ""
+    if _REPAIR.search(t):
+        return " Acknowledge the exact misunderstanding briefly. Accept the correction and rebuild your answer around it."
+    if _draft(t) or _EDIT.search(t):
+        return " Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
+    feelings=r"\b(?:lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga)\b"
+    if not (listening(t) or _SENSITIVE.search(t) or re.search(feelings,t)
+            or len(t.split())<16 and any(re.search(feelings,h) for h in prior)):
+        return ""
+    note=(" Open with the specific human stakes in this moment. Use the user's own details and leave room for uncertainty. "
+          "If two feelings pull in different directions, make space for both. Avoid motivational slogans, generic validation, "
+          "therapy jargon, diagnosing or taking sides. Never assume what another person intended.")
+    if listening(t):
+        return note+" Stay with the feeling. No advice, questions or pressure to act. Respect any requested length."
+    if _ACTION.search(t):
+        return note+" Start with why this specific situation may hurt, then offer a practical next step that respects their concerns. Include exact words if that would help."
+    return note+" Let them set the pace. Give a warm, thoughtful reflection and at most one gentle invitation to say more."
+
+
 _LISTEN = re.compile(
     r"\b(?:just listen|only listen|hear me out|no (?:advice|tips|solutions)|"
     r"bas suno|sirf suno|advice mat do|salah mat do)\b|बस सुनो|सिर्फ सुनो|सलाह मत दो|"
@@ -14,7 +48,7 @@ _ACTION = re.compile(
 _DRAFT = re.compile(
     r"\b(?:line|sentence|words?|text|message|something) (?:that )?i (?:can|could|should) (?:send|say|text)\b|"
     r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
-    r"\b(?:message|email|note|reply|text|apology|dm|letter|response)\b|"
+    r"\b(?:message|email|note|reply|text|apology|dm|letter|response|congratulations|greeting)\b|"
     r"\b(?:what (?:should|can|do) i (?:text|tell|reply|say to)|how (?:do|can) i (?:reply|respond)|"
     r"(?:message|reply|text) (?:likho|likh do)|kya bolu[nm]?)\b|क्या लिखूँ")
 _EDIT = re.compile(r"^(?:please )?(?:make (?:it|that)|rewrite (?:it|that)|shorter|warmer|less formal|try again|leave out|omit|don't mention|do not mention)\b")
@@ -34,6 +68,12 @@ def _clean(value):
 
 def _draft(text):
     return _DRAFT.search(text) and not (_OTHER.search(text) or _DECLINE.search(text))
+
+
+def single_message(text):
+    t=_clean(text)
+    return bool(_draft(t) and re.search(
+        r"\b(?:one|single|1)(?:[- ]\w+){0,2}[- ](?:sentence|line|message|text|reply)\b",t))
 
 
 def listening(text):
@@ -73,6 +113,8 @@ def exclusions(text):
             re.search(r"\b(?:draft|reply|message|note|text|email|letter|revision)\b",text)):
         return ()
     found = []
+    for omit in re.finditer(r"\bleave (?:my |the )?([\w-]+) out\b",text):
+        found.append(omit[1])
     for quoted, topic in _OMIT.findall(text):
         if quoted:
             found.append(quoted.strip())

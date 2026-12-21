@@ -40,6 +40,12 @@
 <label><input type="checkbox" id="cloudOn" disabled autocomplete="off"> Enable cloud conversation for this session</label>
 <label><input type="checkbox" id="freeFallback" checked> Allow automatic backups before an answer starts. Each attempted provider may receive your text and use quota.</label>
 <p id="quotaState" role="status"></p>
+<details id="routeHealth"><summary>Live provider health</summary>
+<p>Recent requests on this server. Retry times are estimates. No test requests are sent.</p>
+<div id="healthRows"></div></details>
+<label><input id="horde" type="checkbox" autocomplete="off"> Allow AI Horde as a last resort. Volunteer workers see this question. No history. Avoid private details.</label>
+<label><input id="factCache" type="checkbox" checked> Reuse repeated standalone definitions for 30 minutes in this tab</label>
+<button type="button" id="forgetFacts">Clear cached answers</button>
 <label><input id="blockRoute" type="checkbox" autocomplete="off"> Allow free BlockRun AI in this tab. Sends the current message to third-party models. Avoid sensitive information.</label>
 <label><input id="blockHistory" type="checkbox" disabled autocomplete="off"> Include up to six shared recent messages with BlockRun when chat history is enabled</label>
 <label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat in this tab</label>

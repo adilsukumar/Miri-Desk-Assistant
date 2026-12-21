@@ -16,7 +16,7 @@ def run(live, extras=False):
         original=cloud.reply
         def ask(d,k,emit=None):
             seen.append(d['model'])
-            assert d['model'] in cloud.PUBLIC or (extras and (d['model'] in cloud.EXTRA or d['model'] in blockrun.MODELS))
+            assert d['model'] in cloud.PUBLIC or (extras and (d['model']==cloud.KILO_SUPER or d['model'] in cloud.EXTRA or d['model'] in blockrun.MODELS))
             if live:return original(d,k,emit)
             if len(seen)==1:return dict(problem='busy',scope='route')
             return dict(spoken='Practice scales for three minutes.',details='Play a song for nine minutes.',face='Calm',model=d['model'])
@@ -54,10 +54,25 @@ def run(live, extras=False):
             if not live:assert len(seen)==2 and seen[0]!=seen[1]
             if not live:
                 assert not p.is_checked('#shortVoice')
+                p.evaluate("""()=>{ $('shareHistory').click();$('horde').click(); }""")
+                assert not p.evaluate("factKey({text:'What is my address?'})")
+                assert not p.evaluate("factKey({text:'What is gravity?',history:[{}]})")
+                with patch.object(cloud,'reply',ask):
+                    for _ in range(2):
+                        p.fill('#message','What is gravity?')
+                        p.click('#go')
+                        p.wait_for_function('()=>!request')
+                assert 'CACHED AI' in p.locator('#feed .bubble').last.inner_text()
+                assert len(seen)==3
+                p.evaluate("$('routeHealth').open=true")
+                p.wait_for_function("()=>$('healthRows').textContent.includes('OVHcloud')")
+                p.evaluate("$('forgetFacts').click()")
+                assert p.evaluate("!factAnswers.size")
+                p.evaluate("$('horde').click()")
                 p.evaluate("""()=>{window.readBack=[];say=(text,force)=>{if(+$('volume').value)readBack.push(text)};}""")
                 p.fill('#message','My friends went out without me. Just listen.')
                 p.click('#go')
-                p.wait_for_function("!request && lastReadable.includes('left out')")
+                p.wait_for_function("()=>!request && lastReadable.includes('left out')")
                 assert p.evaluate("!readBack.length && lastReadable.length>300")
                 p.keyboard.press("F8")
                 assert p.evaluate("readBack.length===1 && readBack[0]===lastReadable")
@@ -72,10 +87,10 @@ def run(live, extras=False):
                     $('connectButtons').click();
                     for(const line of ['UNKNOWN\nMU','TE\r\nMUTE\n'])serialTest.enqueue(new TextEncoder().encode(line));
                 }""")
-                p.wait_for_function("readBack.length===2")
+                p.wait_for_function("()=>readBack.length===2")
                 p.wait_for_timeout(260)
                 p.evaluate("serialTest.enqueue(new TextEncoder().encode('READ\\n'))")
-                p.wait_for_function("readBack.length===3")
+                p.wait_for_function("()=>readBack.length===3")
                 assert p.evaluate("readBack.length===3")
                 p.evaluate("$('reference').click()")
             p.evaluate('lock();true')

@@ -34,3 +34,4 @@ MiriApp/Plus/voice/*
 !MiriApp/Plus/voice/lessac-card.txt
 !MiriApp/Plus/voice/lessac.wav
 MiriApp/Plus/voice-demo.webm
+MiriApp/Plus/voice-test/model-pairs.json

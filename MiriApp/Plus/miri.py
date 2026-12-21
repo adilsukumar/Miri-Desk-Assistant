@@ -145,6 +145,9 @@ class Handler(BaseHTTPRequestHandler):
                     import preconnect
                     preconnect.start(d,self.server.api_key)
                     result={}
+                elif self.path=='/health':
+                    with adil.lock:
+                        result=dict(rows=adil.route_health.snapshot(adil.cooldown,adil.quota.status(self.server.api_key)))
                 elif self.path=='/quota':result=adil.quota.status(self.server.api_key)
                 elif self.path=='/status': result=dict(freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':

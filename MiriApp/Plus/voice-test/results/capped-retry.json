@@ -1,0 +1,309 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        497,
+        "Miri, why can a heavy steel ship float while a small steel coin sinks?"
+      ],
+      [
+        "cloud",
+        820,
+        null
+      ],
+      [
+        "tts",
+        3005,
+        "A steel ship floats"
+      ],
+      [
+        "tts",
+        3129,
+        "because its hollow shape displaces enough water to equal its weight."
+      ],
+      [
+        "audio",
+        3144,
+        null
+      ]
+    ],
+    "reply": [
+      "A steel ship floats because its hollow shape displaces enough water to equal its weight.\n\nA coin sinks because it is small and solid, so it displaces only a tiny amount of water before its own weight pulls it down. A ship’s hull encloses air, making its average density less than water. The water pushes back with a buoyant force equal to the weight of the water the ship moves aside. Since that displaced water weighs as much as the ship, the ship stays afloat. The coin cannot move aside enough water to match its weight, so it sinks."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.96s · AI voice 3.10s · Answer ready 4.04s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.719,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": null,
+        "seconds": 0.438,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.0,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.078,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, why can a heavy steel ship float while a small steel coin sinks?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1684,
+        "Miri, what changes if it's hull fills with water?"
+      ],
+      [
+        "stt",
+        486,
+        "Miri, what changes if it's hull fills with water, even though the steel stays the same."
+      ],
+      [
+        "cloud",
+        788,
+        null
+      ],
+      [
+        "tts",
+        1621,
+        "If the hull fills with water,"
+      ],
+      [
+        "audio",
+        1755,
+        null
+      ],
+      [
+        "tts",
+        2188,
+        "the ship sinks because it loses the air that lowered its average density."
+      ]
+    ],
+    "reply": [
+      "If the hull fills with water, the ship sinks because it loses the air that lowered its average density.\n\nThe steel itself does not change, but the empty space inside the hull now holds water instead of air. The ship’s total weight increases sharply while the volume of water it displaces stays roughly the same. The buoyant force can no longer match the ship’s new weight, so it goes under. A coin is already solid steel with no air space, so it sinks for the same reason: its weight exceeds the buoyant force from the small amount of water it displaces."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.60s · AI voice 1.70s · Answer ready 3.73s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.829,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.954,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what changes if its hull fills with water even though the steel stays the same?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2014,
+        "Miri, my teammate took credit for our work."
+      ],
+      [
+        "stt",
+        464,
+        "Miri, my teammate took credit for our work. How can I bring it up without starting a fight?"
+      ],
+      [
+        "cloud",
+        786,
+        null
+      ],
+      [
+        "tts",
+        1736,
+        "You can name the shared work and ask how it should be presented,"
+      ],
+      [
+        "audio",
+        1935,
+        null
+      ],
+      [
+        "tts",
+        2012,
+        "which keeps the focus on facts rather than blame."
+      ]
+    ],
+    "reply": [
+      "You can name the shared work and ask how it should be presented, which keeps the focus on facts rather than blame.\n\nIt hurts when effort you helped create is described as someone else's alone, and you may also worry that speaking up will damage a working relationship you need. Both feelings can be true at once. Start with something specific and neutral, such as, \"I noticed the project summary lists only your name. Can we add mine so it reflects our collaboration?\" If they push back, you can point to drafts, messages, or shared files without framing it as an accusation. If you prefer not to speak directly, you could ask your manager to clarify authorship in a later meeting."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.71s · AI voice 1.89s · Answer ready 5.30s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.953,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 4.547,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, my teammate took credit for our work. How can I bring it up without starting a fight?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        478,
+        "Miri, write that is one calm message that asks for a correction."
+      ],
+      [
+        "cloud",
+        787,
+        null
+      ],
+      [
+        "tts",
+        15320,
+        "I noticed the project summary lists only your name."
+      ],
+      [
+        "audio",
+        15504,
+        null
+      ]
+    ],
+    "reply": [
+      "I noticed the project summary lists only your name."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 15.30s · Answer ready 15.30s · AI voice 15.45s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 7.969,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": "block:poolside/laguna-xs-2.1",
+        "seconds": 14.532,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, write that as one calm message that asks for a correction."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1753,
+        "Miri, a jacket costs $80 after a 20% discount."
+      ],
+      [
+        "stt",
+        479,
+        "Miri, a jacket costs $80 after a 20% discount. What was the original price and why?"
+      ],
+      [
+        "cloud",
+        791,
+        null
+      ],
+      [
+        "tts",
+        1846,
+        "The original price was $100"
+      ],
+      [
+        "tts",
+        1966,
+        "because $80 represents 80% of the original price."
+      ],
+      [
+        "audio",
+        1981,
+        null
+      ]
+    ],
+    "reply": [
+      "The original price was $100 because $80 represents 80% of the original price.\n\nA 20% discount means the jacket sold for 80% of its original price. If the original price is x, then 0.80x equals $80. Dividing $80 by 0.80 gives $100. Checking this, 20% of $100 is $20, and $100 minus $20 equals $80."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.82s · AI voice 1.94s · Answer ready 3.25s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.047,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.484,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a jacket costs eighty dollars after a twenty percent discount. What was the original price and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1670,
+        "Miri, if the store raises that sale price by 20%."
+      ],
+      [
+        "stt",
+        432,
+        "Miri, if the store raises that sale price by 20%, does it get back to the original price?"
+      ],
+      [
+        "cloud",
+        768,
+        null
+      ],
+      [
+        "tts",
+        2272,
+        "No, raising $80 by 20% gives $96,"
+      ],
+      [
+        "tts",
+        2484,
+        "not $100."
+      ],
+      [
+        "audio",
+        2515,
+        null
+      ]
+    ],
+    "reply": [
+      "No, raising $80 by 20% gives $96, not $100.\n\nTwenty percent of $80 is $16, so adding that brings the price to $96. The discount was taken from $100, while the increase is applied to the smaller $80 base. Because 20% of $80 is less than 20% of $100, the price does not return to its original amount."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.26s · AI voice 2.47s · Answer ready 3.99s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.5,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.235,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, if the store raises that sale price by twenty percent does it get back to the original price?"
+  }
+]

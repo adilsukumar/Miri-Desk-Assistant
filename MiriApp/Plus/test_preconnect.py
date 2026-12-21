@@ -24,8 +24,10 @@ class Handshake(unittest.TestCase):
 
     @patch.object(adil.quota, 'status', return_value={'problem':'limited'})
     def test_capped(self, status):
-        self.assertEqual(preconnect.targets(self.options, 'test'), ['api.free.ai', 'blockrun.ai'])
+        self.assertEqual(preconnect.targets(self.options, 'test'), ['api.free.ai', 'ai-gateway.kilo.ai'])
         adil.cooldown['freeai:auto'] = float('inf')
+        self.assertEqual(preconnect.targets(self.options, 'test'), ['ai-gateway.kilo.ai', 'blockrun.ai'])
+        adil.cooldown[cloud.KILO_SUPER] = float('inf')
         self.assertEqual(preconnect.targets(self.options, 'test'), ['blockrun.ai', cloud.OVH_HOST])
 
     @patch.object(preconnect.http.client, 'HTTPSConnection')

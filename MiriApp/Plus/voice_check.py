@@ -23,6 +23,8 @@ def debug(d,k,emit):
   nonlocal first
   if first is None:first=round(time.monotonic()-start,3)
   emit(event)
+ if '--capped' in sys.argv:
+  assert d['model'].startswith(('freeai:','kilo:','block:','ovh:','horde:'))
  result=original(d,k,forward if emit else None)
  attempts.append(dict(first=first,requested=d['model'],model=result.get('model'),seconds=round(time.monotonic()-start,3),problem=result.get('problem'),history=len(d.get('history',[]))))
  print(d['model'],round(time.monotonic()-start,2),result.get('problem','ok'),flush=True)
@@ -30,6 +32,12 @@ def debug(d,k,emit):
 cloud.reply=debug
 server=miri.ThreadingHTTPServer(('127.0.0.1',0),miri.Handler)
 server.api_key=miri.load_secret() if live else ''
+if '--capped' in sys.argv:
+ if live or not fresh:raise ValueError('Capped runs use synthetic quota state only')
+ import quota
+ server.api_key='fictional-capped-account'
+ quota.cache[quota.identifier(server.api_key)]=dict(reset=int(time.time())+3600,daily=50,remaining=0)
+ assert quota.status(server.api_key)
 installed='--installed' in sys.argv
 if installed:
  if not (live and fresh and '--pairs' in sys.argv and '--intro' in sys.argv):
@@ -46,6 +54,7 @@ with sync_playwright() as pw:
  def wait(expr,timeout=30000):
   until=time.monotonic()+timeout/1000
   while not p.evaluate(expr):
+   if errors:raise AssertionError(errors)
    if time.monotonic()>until:raise TimeoutError(expr)
    p.wait_for_timeout(40)
  p.goto(f'http://127.0.0.1:{server.server_port}')

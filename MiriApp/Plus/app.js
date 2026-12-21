@@ -290,7 +290,7 @@ function lock(idle=false){
  resetLearning();
  stopTrial();$('results').replaceChildren();
  $('freeKey').value='';
- $('blockRoute').checked=$('blockHistory').checked=false;$('blockHistory').disabled=true;$('extraRoutes').checked=false;$('extraHistory').checked=false;$('publicRoute').checked=false;$('reference').checked=false;disconnectButtons();clearNim();disableCloud();
+ $('horde').checked=false;$('blockRoute').checked=$('blockHistory').checked=false;$('blockHistory').disabled=true;$('extraRoutes').checked=false;$('extraHistory').checked=false;$('publicRoute').checked=false;$('reference').checked=false;disconnectButtons();clearNim();disableCloud();
  $('robotOnly').checked=false;$('feed').hidden=false;
  resetDevices();$('ring').checked=false;$('keepRoom').checked=false;$('pc').checked=false;$('addTask').reset();
  if(idle!==true){$('watchApps').checked=false;$('appSettings').hidden=true;resetCategory()}
@@ -916,7 +916,9 @@ function teachControls(text,signals,area=Mind.learning.situation(text),reply=nul
  }
  menu.append(result);return menu
 }
+const factAnswers=new Map();
 function clearChat(){
+ factAnswers.clear();
  lastReadable='';
  lastReply=null;
  temporaryLessons=[];
@@ -1331,7 +1333,7 @@ async function submitTurn(original,handsFree,ended=null){
  const prior=lastReply&&Date.now()-lastReply.at<900000&&lastReply.policy===policy?lastReply:null;
  lastReply=null;
  const cloud=online&&!guided&&!recall&&!action&&!command&&!declarative;
- const generated=cloud&&routeModel==='adil/auto'&&$('freeFallback').checked&&($('extraRoutes').checked||$('blockRoute').checked);
+ const generated=cloud&&routeModel==='adil/auto'&&$('freeFallback').checked&&($('extraRoutes').checked||$('blockRoute').checked||$('horde').checked);
  const context=cloud&&(ready||!!nimKey||nimAvailable||$('blockHistory').checked||generated&&$('extraHistory').checked)&&$('shareHistory').checked&&$('recent').checked;
  const memory=cloud&&(ready||!!nimKey||nimAvailable)&&$('shareMemory').checked;
  const vaultRows=memory?cards.filter(r=>r.enabled&&!['Miri','Feedback'].includes(r.type)&&($('auto').checked||selected.has(r.id))):[];
@@ -1362,7 +1364,7 @@ async function submitTurn(original,handsFree,ended=null){
    Object.assign(plan.body,tuning.context);
    plan.applied=tuning.signals;
   }
-  plan.body.block=$('blockRoute').checked;plan.body.blockHistory=$('blockHistory').checked;
+  plan.body.horde=$('horde').checked;plan.body.block=$('blockRoute').checked;plan.body.blockHistory=$('blockHistory').checked;
   plan.body.extraRoutes=generated&&$('extraRoutes').checked;plan.body.extraHistory=plan.body.extraRoutes&&context&&$('extraHistory').checked;
   plan.body.reference=$('reference').checked;plan.body.public=$('publicRoute').checked;plan.body.model=routeModel;plan.body.fallback=$('freeFallback').checked;
   Object.assign(plan.body,{cloud,context,memory});
@@ -1410,7 +1412,7 @@ async function submitTurn(original,handsFree,ended=null){
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
    remember('assistant',answer,crypto.randomUUID());
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
-   speakLocal(['Listening','Companion'].includes(local.kind)?answer:local.answer);
+   speakLocal(local.until||['Listening','Companion'].includes(local.kind)?answer:local.answer);
    try{await archive(answer,'Miri',job)}catch{tell('Local answer shown but not archived.')}
    return
   }
@@ -1439,6 +1441,9 @@ async function submitTurn(original,handsFree,ended=null){
    bubble(msg);say(msg);$('feed').lastChild.prepend(node('small','LOCAL · SCRIPTED'));return
   }
   if(policy!==cloudVersion)return;
+  const cacheKey=factKey(plan.body);
+  const hit=cachedFact(cacheKey);
+  if(hit){await deliverLocal(hit);return}
   if($('cloudPreview').checked&&!await approveText(plan.body)){tell('Cloud request cancelled.');return}
   if(request!==job||policy!==cloudVersion||!$('cloudOn').checked)return;
   const sent=$('cloudPreview').checked?performance.now():submitted;
@@ -1465,6 +1470,10 @@ async function submitTurn(original,handsFree,ended=null){
   const intro=validateReply(result.spoken.replace(/\s+/g,' ').trim());
   const details=result.details.trim()?validateReply(result.details.trim()):'';
   const answer=[intro,details].filter(Boolean).join('\n\n');
+  if(cacheKey&&$('factCache').checked&&!result.source&&!result.drafts&&answer.length<=9000&&policy===cloudVersion){
+   if(factAnswers.size>=32)factAnswers.delete(factAnswers.keys().next().value);
+   factAnswers.set(cacheKey,{answer:intro,details,kind:'Cached AI · '+result.model+' · may be wrong',proof:[],until:performance.now()+1800000})
+  }
   bubble(answer,false,[],result.extended);
   const controls=node('div','','refine');
   if(result.source?.startsWith('https://en.wikipedia.org/wiki/')){
@@ -1655,7 +1664,7 @@ on('closeApp',async()=>{lock();brake();try{await api('quit')}finally{document.bo
 function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 tick();setInterval(tick,10000);clearChat();react('Curious','Type freely or say “Miri” to wake me.',10000);requestAnimationFrame(frame);
 function canChat(){
- return ready||$('freeFallback').checked&&!!(nimAvailable||nimKey||$('blockRoute').checked||$('reference').checked||$('publicRoute').checked||$('extraRoutes').checked)
+ return ready||$('freeFallback').checked&&!!(nimAvailable||nimKey||$('blockRoute').checked||$('reference').checked||$('publicRoute').checked||$('extraRoutes').checked||$('horde').checked)
 }
 let lastPrepare=-Infinity;
 function prepareChat(){
@@ -1684,6 +1693,37 @@ function showLimit(info){
   el.textContent='OpenRouter · '+(limitState.daily?'0 of '+limitState.daily+' left':'Rate limited')+' · Reset '+when+' · '+Math.ceil(left/60000)+' min left.'+($('extraRoutes').checked&&$('freeFallback').checked?' Free.ai and Kilo enabled.':$('blockRoute').checked&&$('freeFallback').checked?' BlockRun backup enabled.':$('publicRoute').checked&&$('freeFallback').checked?' Anonymous backup enabled.':(nimKey||nimAvailable)&&$('freeFallback').checked?' Direct NVIDIA enabled.':$('reference').checked&&$('freeFallback').checked?' Wikipedia and local tools available.':' Local tools remain available.')
  }else el.textContent=limitState.reset?'Reset time passed. Your next message will check availability.':(limitState.problem||'No active account limit reported. No quota spent checking.')
 }
+function factKey(body){
+ if(!body||!$('factCache').checked||body.memory||body.facts?.length||body.history?.length||body.adapt||body.review)return '';
+ const q=body.text.trim().replace(/[?.!]+$/,'').replace(/\s+/g,' ');
+ if(!/^(what (is|are)|define|explain) [a-zA-Z -]{2,72}$/i.test(q)||
+    /\b(my|me|i|we|us|our|your|his|her|their|this|that|it|again|currently|current|today|latest|now|price|rate|weather|password|key|secret|news|stock|president|minister|score|time|date|forecast|dose|medicine|symptoms|address|email)\b/i.test(q))return '';
+ return JSON.stringify([q,body.language,body.style,body.tone,body.depth,body.mode])
+}
+function cachedFact(key){
+ const entry=factAnswers.get(key);
+ if(!entry)return null;
+ if(entry.until<=performance.now()){factAnswers.delete(key);return null}
+ return entry
+}
+on('forgetFacts',()=>{factAnswers.clear();tell('Cached answers cleared.')});
+$('factCache').onchange=()=>factAnswers.clear();
+async function refreshHealth(){
+ if(!$('routeHealth').open||document.hidden)return;
+ try{
+  const {rows}=await api('health');
+  const box=$('healthRows');box.replaceChildren();
+  if(!rows.length)box.append(node('p','No requests observed yet.'));
+  for(const r of rows){
+   const line=node('p','');
+   line.append(node('strong',r.provider+' · '+r.state),node('br',''),
+    document.createTextNode([r.route,r.served&&r.served!==r.route?'served '+r.served:'',r.ok+' answered',r.failed+' failed',r.first?r.first+'s to first text':'',r.retry?'retry in '+r.retry+'s':r.duration===undefined?'':r.duration+'s total'].filter(Boolean).join(' · ')));
+   box.append(line)
+  }
+ }catch{$('healthRows').textContent='Status unavailable.'}
+}
+$('routeHealth').ontoggle=refreshHealth;
+setInterval(refreshHealth,3000);
 function refreshLimit(){api('quota').then(showLimit).catch(()=>{})}
 setInterval(()=>{if(limitState.reset)showLimit(limitState)},30000);
 function clearNim(){
@@ -1704,7 +1744,7 @@ function routeChanged(){
  if(!ready){$('cloudOn').checked=active;$('shareHistory').checked=false;$('shareMemory').checked=false}
  syncCloud();showLimit(limitState)
 };
-for(const id of ['publicRoute','reference','freeFallback','blockRoute','extraRoutes'])$(id).onchange=routeChanged;
+for(const id of ['publicRoute','reference','freeFallback','blockRoute','extraRoutes','horde'])$(id).onchange=routeChanged;
 api('status').then(data=>{
  nimAvailable=!!data.nim;showLimit(data.quota);
  if(data.fastVoice)presets.unshift(['lessac','Lessac · real time']);

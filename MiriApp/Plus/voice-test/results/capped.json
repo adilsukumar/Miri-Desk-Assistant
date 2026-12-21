@@ -1,0 +1,312 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        484,
+        "Miri, why can a heavy steel ship float while a small steel coin sinks?"
+      ],
+      [
+        "cloud",
+        828,
+        null
+      ],
+      [
+        "tts",
+        24447,
+        "A heavy steel ship can float while a small steel coin sinks"
+      ],
+      [
+        "tts",
+        24691,
+        "because shape and displacement matter, not just weight."
+      ],
+      [
+        "audio",
+        24722,
+        null
+      ]
+    ],
+    "reply": [
+      "A heavy steel ship can float while a small steel coin sinks because **shape and displacement matter, not just weight**.\n\nThe key difference is **volume displaced** relative to the object's weight. According to Archimedes' principle, an object floats when the weight of water it displaces equals or exceeds its own weight. A steel coin is dense and compact—its small volume displaces very little water, so the buoyant force is far less than the coin's weight, and it sinks.\n\nA ship, however, is designed with a large, hollow hull full of air. This shape displaces a massive volume of water—enough that the weight of the displaced water (roughly 62.4 lbs per cubic foot in seawater) exceeds the ship's own weight. Even though both are made of steel, the ship’s average density—including the air inside—is far lower than water, so it floats. Think of it like a giant, empty bottle: the plastic is heavier than water, but when filled with air and floating on the surface, it displaces enough water to stay afloat."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 24.41s · AI voice 24.66s · Answer ready 52.15s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.734,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 22.875,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": "block:poolside/laguna-xs-2.1",
+        "seconds": 50.625,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, why can a heavy steel ship float while a small steel coin sinks?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1757,
+        "Miri, what changes if it's whole fills with water?"
+      ],
+      [
+        "stt",
+        621,
+        "Miri, what changes if it's hull fills with water, even though the steel stays the same."
+      ],
+      [
+        "cloud",
+        795,
+        null
+      ],
+      [
+        "tts",
+        16235,
+        "Water fills the hull,"
+      ],
+      [
+        "tts",
+        16348,
+        "raising average density beyond buoyancy."
+      ],
+      [
+        "audio",
+        16377,
+        null
+      ]
+    ],
+    "reply": [
+      "Water fills the hull, raising average density beyond buoyancy.\n\nWhen a ship’s hull takes on water, the air that previously contributed to low average density is replaced by heavy water. The steel walls themselves haven’t changed, but the overall object now includes the water inside, increasing its total weight without a proportional increase in displaced water volume. Average density rises above that of the surrounding fluid, buoyant force drops below the ship’s weight, and it sinks. This is the same principle that turns a floating vessel into a submerged wreck—material stays the same, but the system’s average density and displaced volume are what actually determine flotation."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 16.21s · AI voice 16.32s · Answer ready 17.07s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 15.422,
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": "block:nvidia/nemotron-3.5-lightning",
+        "seconds": 16.281,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what changes if its hull fills with water even though the steel stays the same?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1963,
+        "Miri, my teammate took credit for our work."
+      ],
+      [
+        "stt",
+        482,
+        "Miri, my teammate took credit for our work. How can I bring it up without starting a fight?"
+      ],
+      [
+        "cloud",
+        790,
+        null
+      ],
+      [
+        "tts",
+        9470,
+        "Address it directly but collaboratively,"
+      ],
+      [
+        "audio",
+        9619,
+        null
+      ],
+      [
+        "tts",
+        16036,
+        "focusing on the shared goal."
+      ]
+    ],
+    "reply": [
+      "Address it directly but collaboratively, focusing on the shared goal.\n\nPick a calm moment to talk one-on-one. Start with something like, \"I noticed in the update you mentioned the project results, and I wanted to check in about how we're crediting our work.\" This opens the conversation without accusation. You could follow with, \"I put a lot of effort into [specific part], and I’d like us to make sure we’re both getting recognized for what we contributed.\" Keep your tone neutral and frame it as wanting alignment rather than blame."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 9.44s · AI voice 9.57s · Answer ready 59.03s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 8.672,
+        "requested": "block:nvidia/nemotron-3.5-lightning",
+        "model": "block:poolside/laguna-xs-2.1",
+        "seconds": 58.266,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, my teammate took credit for our work. How can I bring it up without starting a fight?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        470,
+        "Miri, write that is one calm message that asks for a correction."
+      ],
+      [
+        "cloud",
+        794,
+        null
+      ],
+      [
+        "tts",
+        15434,
+        "Could we adjust the credit to include both our contributions?"
+      ],
+      [
+        "audio",
+        15634,
+        null
+      ]
+    ],
+    "reply": [
+      "Could we adjust the credit to include both our contributions?\n\nI find it helpful to frame the request as a shared goal, keeping the tone collaborative rather than confrontational.\n\nThis approach lets us correct the record while preserving trust and showing we value each other's work."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 15.41s · AI voice 15.60s · Answer ready 16.18s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.703,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 2
+      },
+      {
+        "first": 13.938,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": "block:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "seconds": 14.703,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, write that as one calm message that asks for a correction."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1752,
+        "Miri, a jacket costs $80 after a 20% discount."
+      ],
+      [
+        "stt",
+        467,
+        "Miri, a jacket costs $80 after a 20% discount. What was the original price and why?"
+      ],
+      [
+        "cloud",
+        789,
+        null
+      ],
+      [
+        "tts",
+        12247,
+        "The original price was $100"
+      ],
+      [
+        "tts",
+        12363,
+        "because $80 is 80% of it."
+      ],
+      [
+        "audio",
+        12390,
+        null
+      ]
+    ],
+    "reply": [
+      "The original price was $100 because $80 is 80% of it.\n\nA 20% discount means you pay 80% of the original price. So if $80 represents 80%, you divide $80 by 0.80 to find the full amount, which is $100. For example, a $100 jacket with 20% off costs $80.\n\nI like to picture the discount as one-fifth of the price disappearing. That leaves four-fifths, or 80%, and since four-fifths equals $80, one-fifth is $20, making the whole $100."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 12.22s · AI voice 12.34s · Answer ready 13.71s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "block:nvidia/nemotron-3-ultra-550b",
+        "model": null,
+        "seconds": 0.406,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 11.047,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 12.531,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a jacket costs eighty dollars after a twenty percent discount. What was the original price and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1651,
+        "Miri, if the store raises that sale price by 20%."
+      ],
+      [
+        "stt",
+        537,
+        "Miri, if the store raises that sale price by 20%, does it get back to the original price?"
+      ],
+      [
+        "cloud",
+        781,
+        null
+      ],
+      [
+        "tts",
+        8068,
+        "No, it reaches $96, not $100."
+      ],
+      [
+        "audio",
+        8269,
+        null
+      ]
+    ],
+    "reply": [
+      "No, it reaches $96, not $100.\n\nTwenty percent of $80 is $16, so adding it back gives $96. The original price was $100, and a 20% discount removed $20 from that larger amount. Because the sale price is smaller, the same percentage adds back less money than was taken away.\n\nI think of it like removing a slice from a pie and then trying to replace it with a slice of the same percentage from the smaller pie that remains. The new slice is smaller, so you end up with less than you started with. That is why a 20% drop and a 20% rise do not cancel each other out."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 8.05s · AI voice 8.22s · Answer ready 9.37s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 7.282,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 8.61,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, if the store raises that sale price by twenty percent does it get back to the original price?"
+  }
+]

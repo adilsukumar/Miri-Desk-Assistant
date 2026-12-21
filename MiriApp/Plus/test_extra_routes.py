@@ -6,7 +6,7 @@ import adil
 import blockrun
 import cloud
 
-FREE, KILO = cloud.EXTRA
+FREE, KILO = "freeai:auto", cloud.KILO_SUPER
 
 
 class BackupTests(unittest.TestCase):
@@ -25,12 +25,12 @@ class BackupTests(unittest.TestCase):
         with patch.object(adil, "ranking", return_value=["router"]), patch.object(cloud, "reply") as ask:
             ask.side_effect = [dict(problem="busy", scope="route") for _ in range(3)] + [dict(spoken="OK")]
             r = adil.reply(self.d, "fake")
-            self.assertEqual(r["attempted"], ["router", cloud.PUBLIC[0], FREE, KILO])
+            self.assertEqual(r["attempted"], ["router", FREE, KILO, cloud.PUBLIC[0]])
             self.assertEqual(r["spoken"], "OK")
             self.assertNotIn(FREE, adil.routes(self.d, "", "general"))
 
     def test_keyless_and_permissions(self):
-        self.assertEqual(adil.routes(self.d, "", "general"), [cloud.PUBLIC[0], FREE, KILO])
+        self.assertEqual(adil.routes(self.d, "", "general"), [FREE, KILO, cloud.PUBLIC[0]])
         for setting in ["fallback", "extraRoutes"]:
             d = dict(self.d, **{setting: False})
             self.assertNotIn(FREE, adil.routes(d, "", "general"))

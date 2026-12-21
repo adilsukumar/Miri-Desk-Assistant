@@ -28,6 +28,8 @@ def targets(options, key):
         with adil.lock:
             if adil.cooldown.get("freeai:auto", 0) <= time.monotonic():
                 hosts.append(cloud.EXTRA["freeai:auto"][0])
+            if adil.cooldown.get(cloud.KILO_SUPER, 0) <= time.monotonic():
+                hosts.append("ai-gateway.kilo.ai")
     if options.get("block") is True and adil.available_public(blockrun.MODELS):
         hosts.append(blockrun.HOST)
     if options.get("public") is True and adil.available_public():

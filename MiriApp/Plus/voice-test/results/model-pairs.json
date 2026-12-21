@@ -1,0 +1,65 @@
+[
+  {
+    "question": "A notebook and a pen cost 150 rupees together. The notebook costs 110 more. How much is the pen? Show a check.",
+    "requested": "nvidia/nemotron-3.5-super-vl:free",
+    "served": "nvidia/nemotron-3.5-super-vl:free",
+    "problem": null,
+    "answer": "The pen costs twenty rupees. Let the pen be p rupees. The notebook is p + 110. Together: p + (p + 110) = 150, so 2p = 40 and p = 20. Check: notebook = 130; 130 + 20 = 150, and 130 - 20 = 110."
+  },
+  {
+    "question": "My little sister won a scholarship I wanted. I am proud and jealous. Just listen, no advice or questions.",
+    "requested": "nvidia/nemotron-3.5-super-vl:free",
+    "served": "nvidia/nemotron-3.5-super-vl:free",
+    "problem": null,
+    "answer": "Proud of her, jealous for you. It makes sense to feel proud of your little sister’s scholarship and jealous that it was the one you wanted. Those two feelings can sit together without canceling each other out. Wanting something for yourself doesn’t erase your happiness for her, and being happy for her doesn’t remove the sting of missing out. You don’t have to choose between them right now."
+  },
+  {
+    "question": "Draft a one-sentence congratulations for her in under 14 words. Leave my jealousy out.",
+    "requested": "nvidia/nemotron-3.5-super-vl:free",
+    "served": "nvidia/nemotron-3.5-super-vl:free",
+    "problem": null,
+    "answer": "Congratulations on your scholarship!<br><br>Four words. One sentence. No jealousy mentioned.<br>"
+  },
+  {
+    "question": "A museum closes at 5 pm. It's 3:40. The bus takes 25 minutes, entry takes 10, and I need 50 inside. Can I do it? How much slack?",
+    "requested": "nvidia/nemotron-3.5-super-vl:free",
+    "served": "nvidia/nemotron-3.5-super-vl:free",
+    "problem": null,
+    "answer": "No, you're five minutes short. You have 80 minutes from 3:40 to 5:00. The plan needs 25 + 10 + 50 = 85 minutes, leaving −5 minutes of slack. If you leave now, you finish at 5:05, five minutes after closing. You would have needed to leave by 3:35. To make it work, cut your inside time to 45 minutes, find a faster route, or plan for another day."
+  },
+  {
+    "question": "A notebook and a pen cost 150 rupees together. The notebook costs 110 more. How much is the pen? Show a check.",
+    "requested": "freeai:auto",
+    "served": null,
+    "problem": "Cannot reach the selected provider. Local commands still work.",
+    "answer": ""
+  },
+  {
+    "question": "A notebook and a pen cost 150 rupees together. The notebook costs 110 more. How much is the pen? Show a check.",
+    "requested": "freeai:auto",
+    "served": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+    "problem": null,
+    "answer": "The pen costs 20 rupees. **Setting up the problem:**\n\nLet the pen's price be *p*. Since the notebook costs 110 rupees more than the pen, the notebook costs *p* + 110.\n\nTogether they cost 150:\n\n*p* + (*p* + 110) = 150\n2*p* + 110 = 150\n2*p* = 40\n*p* = 20\n\nSo the pen is **20 rupees** and the notebook is **130 rupees**.\n\n**Check:**\n\n- Notebook + Pen = 130 + 20 = **150** ✓ (matches the total)\n- Notebook − Pen = 130 − 20 = **110** ✓ (matches \"110 more\")\n\nBoth conditions are satisfied."
+  },
+  {
+    "question": "My little sister won a scholarship I wanted. I am proud and jealous. Just listen, no advice or questions.",
+    "requested": "freeai:auto",
+    "served": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+    "problem": null,
+    "answer": "That's a really human mix of feelings, and it makes sense that both are true at once."
+  },
+  {
+    "question": "Draft a one-sentence congratulations for her in under 14 words. Leave my jealousy out.",
+    "requested": "freeai:auto",
+    "served": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+    "problem": null,
+    "answer": "You worked so hard for this, and I'm so proud of you."
+  },
+  {
+    "question": "A museum closes at 5 pm. It's 3:40. The bus takes 25 minutes, entry takes 10, and I need 50 inside. Can I do it? How much slack?",
+    "requested": "freeai:auto",
+    "served": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+    "problem": null,
+    "answer": "No, you can't make it — you're 25 minutes short. Here's the breakdown: you need 25 minutes for the bus, 10 minutes for entry, and 50 minutes inside, which totals 85 minutes of required time. From 3:40 to 5:00 you have exactly 80 minutes. That leaves you 5 minutes short, not just zero slack but actually negative slack.\n\nEven if you sprinted the moment the bus door opened, you'd finish your 50 minutes inside at 5:05 — five minutes after closing. To make it work, you'd need to either cut your visit to 45 minutes or catch an earlier bus."
+  }
+]

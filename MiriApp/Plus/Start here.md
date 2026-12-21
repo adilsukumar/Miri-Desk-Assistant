@@ -8,6 +8,18 @@ Miri speaks the full conversational answer by default. Turn on **Speak only the 
 
 For a USB button prototype, flash [MiriButtons](hardware/MiriButtons/MiriButtons.ino) to an ESP32-C3 SuperMini with USB CDC on boot enabled. With the board unplugged, connect momentary switches from GPIO4 and GPIO5 to ground. GPIO4 toggles speech and GPIO5 replays. Connect the board using a data cable, open the assistant in Edge or Chrome and click **Connect robot buttons**. Select the board. The browser accepts only MUTE and READ lines at 115200 baud. Locking disconnects the buttons. The laptop still runs speech and conversation. The sketch does not drive a standalone screen.
 
+## Automatic routing, recovery and memory
+
+Adil Auto prefers NVIDIA Nemotron 3.5 Super VL via OpenRouter. If the shared quota is exhausted, Miri skips OpenRouter. A connected direct NVIDIA developer route has its own limits. Among anonymous backups, Free.ai Auto is preferred when enabled and eligible. It reported Qwen3-30B-A3B-Instruct in our comparison. Auto can change the model it serves. Kilo Super, BlockRun and OVHcloud provide alternatives. Other choices consider history permission, time to first text, simultaneous calls and cooldowns.
+
+Open **Tools → Live provider health** for the last requests on this server. The panel refreshes every three seconds while visible. It records route, provider-reported model, completion and failure counts, latency and estimated retry times. No chat text is stored in that monitor. A cooldown expiring makes the route eligible on the next request. A prior success cannot guarantee current capacity. No background inference or automatic replay of an old prompt is used.
+
+**Allow AI Horde** is a separate, off-by-default option. Volunteer workers see your current text. Use it only for non-sensitive standalone questions. The router skips it when sending shared conversation history. Its queue can take much longer than other routes.
+
+**Reuse repeated standalone definitions** holds up to 32 recent answers in this tab for 30 minutes. Matches require the same wording and reply preferences. History, memory sharing, explicit review, and many private or changing subjects bypass caching. A cached reply is labelled, may contain errors and is never evidence of a personal memory. Use **Clear cached answers** to start fresh. Clearing chat, locking, disabling the option or refreshing also removes cached answers.
+
+[Read the model comparison and voice trials with an exhausted OpenRouter account](voice-test/results/Resilience.md).
+
 ## No-login cloud fallback
 
 For the [live six-turn voice test](voice-test/results/Cloud-voice.md), we enabled **Allow automatic backups**, **Use Free.ai and Kilo**, and **Allow free BlockRun AI** in Tools. These external services are optional. Their availability and free limits vary. The combined route can run without an OpenRouter key. If you have one, the router skips OpenRouter during a known account cooldown.

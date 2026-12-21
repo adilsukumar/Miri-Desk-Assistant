@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import cloud
 import blockrun
+import route_health
 import adil_dialogue
 import catalog
 import quota
@@ -98,13 +99,41 @@ def call(d,key,model,emit=None):
     # A streamed draft can reach speech before the final JSON is available.
     # Hold just the omission-sensitive turns until both fields are checked.
     terms=adil_dialogue.draft_limits(d)
-    forward=(lambda event: None) if terms and emit else emit
-    response=cloud.reply(dict(d,model=model),key,forward)
-    if terms and "problem" not in response:
-        if adil_dialogue.violates(response,terms):
+    # Verify contradictory time deficits before speaking any part of a schedule.
+    schedule=bool(re.search(r"\b(?:minutes?|hours?)\b",d['text'],re.I) and
+                  re.search(r"\b(?:slack|enough time|make it|on time|late|deadline|closes)\b",d['text'],re.I))
+    short_draft=adil_dialogue.single_message(d["text"])
+    hold=bool(terms or schedule or short_draft)
+    forward=(lambda event: None) if hold and emit else emit
+    started=route_health.start(model)
+    response={}
+    try:
+        response=cloud.reply(dict(d,model=model),key,forward)
+    except Exception:
+        route_health.finish(model,started,{})
+        raise
+    if hold and "problem" not in response:
+        if short_draft:
+            # Strip a separate explanation, preserving punctuation and the actual draft.
+            response["spoken"]=re.split(r"(?:<br\s*/?>|\n\s*\n)",response["spoken"],1,flags=re.I)[0].strip()
+            # A single message may contain several sentences. Preserve the
+            # continuation unless the user explicitly requested one line/sentence.
+            rest=response.get("details","").strip()
+            if (re.search(r"\b(?:sentence|line)\b",d["text"],re.I)
+                or re.match(r"(?i)^(?:this (?:approach|wording|message)|here.s why|i find it helpful|word count|this works)",rest)):
+                response["details"]=""
+        if schedule:
+            deficits=set(re.findall(r"\b(\d+)\s+minutes?\s+short\b",
+                                    response['spoken']+" "+response.get('details',''),re.I))
+            if len(deficits)>1:
+                route_health.finish(model,started,{})
+                return {"problem":"The model gave conflicting time estimates."}
+        if terms and adil_dialogue.violates(response,terms):
+            route_health.finish(model,started,{})
             return {"problem":"Draft withheld because it mentioned a topic you asked to omit."}
         if emit:
-            emit({"partial":dict(spoken=response["spoken"],details=response["details"],introComplete=True)})
+            emit({"partial":dict(spoken=response["spoken"],details=response.get("details",""),introComplete=True)})
+    route_health.finish(model,started,response)
     if response.get('scope')=='account':
         quota.remember(key,response)
         response.update(quota.status(key))
@@ -113,6 +142,8 @@ def call(d,key,model,emit=None):
         with lock:
             until=time.monotonic()+delay
             group=blockrun.MODELS if model in blockrun.MODELS and response.get('scope')=='route' else [model]
+            if model.startswith('kilo:') and response.get('scope')=='route':
+                group=[cloud.KILO_SUPER]+[m for m in cloud.EXTRA if m.startswith('kilo:')]
             for route in group:cooldown[route]=max(cooldown.get(route,0),until)
     else:
         pair=task_for(d),model
@@ -131,26 +162,34 @@ def routes(d,key,task):
     if d.get('block') is True and d.get('fallback') is True:
         independent=available_public(blockrun.MODELS)
         independent.sort(key=lambda m:first_words.get((task,m),2.5 if m==blockrun.MODELS[0] else 5))
-    extended=d.get('extraRoutes') is True and d.get('fallback') is True and d['model']==AUTO
+    horde=d.get('horde') is True
+    extended=(d.get('extraRoutes') is True or horde) and d.get('fallback') is True and d.get('model')==AUTO
     if extended:
         with lock:
-            extras=[m for m in cloud.EXTRA if cooldown.get(m,0)<=time.monotonic()]
+            extras=[]
+            if d.get('extraRoutes') is True:
+                if cooldown.get('freeai:auto',0)<=time.monotonic():extras.append('freeai:auto')
+                kilo=next((m for m in (cloud.KILO_SUPER,*cloud.EXTRA)
+                           if m.startswith('kilo:') and cooldown.get(m,0)<=time.monotonic()),None)
+                if kilo:extras.append(kilo)
         # Prefer a provider with the permitted context on follow-ups.
         followup=d.get("extraHistory") is True and d.get("context") is True and d.get("history")
         backups=independent[:1]+public[:1]+extras
         if followup:
             backups=(independent[:1]+extras if d.get("blockHistory") is True
                      else extras+independent[:1])+public[:1]
-        if independent and extras:
+        if extras:
             # Keep providers that can see this follow-up ahead of stateless calls.
             def speed(model):
                 block=model in blockrun.MODELS
                 shared=d.get('blockHistory' if block else 'extraHistory') is True
                 history=bool(d.get('context') and d.get('history'))
-                estimate=1.4 if model=='freeai:auto' else 2.5 if block else 6
-                return (history and (not shared or model in cloud.PUBLIC),
-                        first_words.get((task,model),estimate))
+                estimate=1.4 if model=='freeai:auto' else 2 if model==cloud.KILO_SUPER else 4 if block else 8 if model in cloud.PUBLIC else 6
+                return (history and (not shared or model in cloud.PUBLIC),model!='freeai:auto',
+                        first_words.get((task,model),route_health.estimate(model,estimate))+route_health.penalty(model))
             with lock:backups.sort(key=speed)
+        if horde and not (d.get('context') and d.get('history')):
+            backups+=[m for m in cloud.HORDE if cooldown.get(m,0)<=time.monotonic()][:1]
         if blocked:return direct[:1]+backups
     public=independent+public
     if blocked:
@@ -176,6 +215,9 @@ def routes(d,key,task):
         others=[m for m in normal[1:] if m.split('/')[0]!=family]
         others.sort(key=lambda m:(m.startswith('liquid/'),m=='openrouter/free',not (catalog.eligible(m) or {}).get('schema')))
         if others:normal.insert(1,normal.pop(normal.index(others[0])))
+    if d.get('model')==AUTO and cloud.MODELS[1] in normal:
+        normal.remove(cloud.MODELS[1])
+        normal.insert(0,cloud.MODELS[1])
     if extended and (direct or backups):
         return normal[:1]+direct[:1]+backups
     return normal+(direct+public if d.get('fallback') else [])
@@ -188,6 +230,7 @@ def live_answer(d,key,emit,task,models):
         nonlocal sent
         if not sent:
             elapsed=time.monotonic()-start
+            route_health.first_answer(model,elapsed)
             with lock:
                 previous=first_words.get((task,model),elapsed)
                 first_words[task,model]=0.7*previous+0.3*elapsed
@@ -196,7 +239,7 @@ def live_answer(d,key,emit,task,models):
     limited=quota.status(key)
     reference=d.get('reference') is True and d.get('fallback') is True
     checked=False
-    extended=d.get('extraRoutes') is True and d.get('fallback') is True and d.get('model')==AUTO
+    extended=(d.get('extraRoutes') is True or d.get('horde') is True) and d.get('fallback') is True and d.get('model')==AUTO
     if reference and not extended and (limited or not key) and not any(m.startswith(catalog.NIM) for m in models):
         checked=True
         article=free_reference.lookup(d['text'])
@@ -206,7 +249,7 @@ def live_answer(d,key,emit,task,models):
     skip_block=False
     for model in models:
         if skip_block and model in blockrun.MODELS:continue
-        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and (skip_router or quota.status(key)):continue
+        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and model not in cloud.HORDE and model!=cloud.KILO_SUPER and (skip_router or quota.status(key)):continue
         start=time.monotonic()
         attempted.append(model)
         answer=call(d,key,model,progress if emit else None)
@@ -222,12 +265,12 @@ def live_answer(d,key,emit,task,models):
     if extended and not sent and 'problem' in answer and len(attempted)>1:
         names=list(dict.fromkeys('Free.ai' if m.startswith('freeai:') else 'Kilo' if m.startswith('kilo:')
                     else 'BlockRun' if m in blockrun.MODELS else 'OVHcloud' if m in cloud.PUBLIC
-                    else 'NVIDIA' if m.startswith(catalog.NIM) else 'OpenRouter' for m in attempted))
+                    else 'AI Horde' if m in cloud.HORDE else 'NVIDIA' if m.startswith(catalog.NIM) else 'OpenRouter' for m in attempted))
         answer=dict(answer,problem='No complete AI answer from '+', '.join(names)+'. '+answer['problem'])
     return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))
 
 def reply(d,key,emit=None):
-    independent=d.get('fallback') is True and (d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
+    independent=d.get('fallback') is True and (d.get('horde') is True or d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
     if not d.get('cloud') or (not key and d.get('public') is not True and not independent):
         return {'problem':'Connect a free key first.'}
     if d.get('model') in cloud.PUBLIC+blockrun.MODELS:return live_answer(d,key,emit,task_for(d),[d['model']])

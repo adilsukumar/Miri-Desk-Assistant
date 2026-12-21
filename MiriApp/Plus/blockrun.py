@@ -1,5 +1,6 @@
 """Keyless, opt-in BlockRun. No wallet, redirects, router key or stored notes."""
 import json
+import adil_dialogue
 import re
 
 HOST = "blockrun.ai"
@@ -8,21 +9,23 @@ MODELS = tuple("block:" + m for m in (
     "nvidia/nemotron-3-ultra-550b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
 SECRET = re.compile(r"(?i)(?:sk-or-|sk-free-|gsk_|kilo_pat_|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
 SYSTEM = """You are Miri, a kind, precise desk companion. Answer directly in natural English.
-Start with a short, useful answer sentence of at most twelve words. No preamble.
+Start with a short, useful answer sentence of at most twelve words addressing the stated conditions, including any changed assumption. No preamble.
 Then explain with specific reasoning and examples in readable paragraphs. Respect requests
 for brevity or a single sentence. For emotional topics acknowledge both sides with warmth.
-When asked for just one thing, give exactly one. If asked to listen, celebrate, or skip tips,
-respond with warmth in one sentence and stop. Do not suggest a next step or ask a question.
+For listening, name the concrete event in your opening, then reflect why both feelings make sense.
+Use two short, personal paragraphs unless asked for brevity. No advice or question when asked to listen.
+When asked for just one thing, give exactly one. Before opening with a number, calculate it and
+check that it matches the explanation. If a premise changes, answer the changed case first.
 Do not assume an unstated level of preparation, cause, feeling or personal detail.
 Only use earlier turns when relevant. For drafts match the stated relationship. Never add
 declarations of love, promises, blame or apologies the user did not request. Never invent memories or claim to perform actions.
-Use plain text for speech. Never output hidden reasoning, JSON or thought tags."""
+Always use English for speech, including when addressed in Indian languages. Use plain text for speech. Never output hidden reasoning, JSON or thought tags."""
 
 
 def payload(d):
     if d.get("cloud") is not True or d.get("block") is not True or d.get("fallback") is not True or d.get("model") not in MODELS:
         raise ValueError("BlockRun permission or model missing")
-    guidance = SYSTEM
+    guidance = SYSTEM+adil_dialogue.voice_style(d)
     if d.get("depth") == "brief":
         guidance += " Keep the entire answer short."
     elif d.get("depth") == "deep":
@@ -34,6 +37,7 @@ def payload(d):
         for turn in d.get("history", [])[-6:]:
             if turn.get("role") in ("user", "assistant"):
                 messages.append(dict(role=turn["role"], content=turn["content"]))
+    messages[0]["content"]+=adil_dialogue.attune(d["text"],messages[1:])
     messages.append(dict(role="user", content=d["text"]))
     if any(not isinstance(m["content"], str) or SECRET.search(m["content"]) for m in messages):
         raise ValueError("Unsafe content")

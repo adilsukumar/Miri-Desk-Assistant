@@ -17,6 +17,8 @@ EXTRA = {
     "freeai:auto": ("api.free.ai", "/v1/chat/completions"),
     "kilo:nvidia/nemotron-3.5-lightning:free": ("ai-gateway.kilo.ai", "/api/v1/chat/completions"),
 }
+HORDE=('horde:Qwen/Qwen4-35B-A3B','horde:Qwen/Qwen3.8-Flash-Next')
+KILO_SUPER='kilo:nvidia/nemotron-3.5-super-vl:free'
 OVH_HOST='oai.endpoints.kepler.ai.cloud.ovh.net'
 PUBLIC=('ovh:laguna-xs-2.1','ovh:nemotron3-nano-30b','ovh:Meta-Llama-3_3-70B-Instruct',
         'ovh:Mistral-Small-3.2-24B-Instruct-2506','ovh:Qwen2.5-VL-72B-Instruct','ovh:DeepSeek-V4.1-Flash-1017')
@@ -89,7 +91,7 @@ def payload(d):
         item['notes'] = d['facts'][:24]
     if d.get('review'):
         item['candidate_answers']=d['review']
-    turn_rules = adil_dialogue.prepare(item)
+    turn_rules = adil_dialogue.prepare(item)+adil_dialogue.attune(item["text"],item.get("history",[]))
     raw = json.dumps(item, ensure_ascii=False)
     if len(raw.encode()) > 56000:
         raise ValueError
@@ -201,8 +203,9 @@ def recycle(host,conn):
 
 def reply(d, key,emit=None):
     mid=d['model']
-    extra=mid in EXTRA
-    free_stream=mid=='freeai:auto' and emit is not None
+    horde=mid in HORDE
+    extra=mid in EXTRA or horde or mid==KILO_SUPER
+    free_stream=horde or mid==KILO_SUPER or (mid=='freeai:auto' and emit is not None)
     public=mid in PUBLIC or extra
     direct=mid.startswith(catalog.NIM)
     headers={'Content-Type':'application/json'}
@@ -213,11 +216,11 @@ def reply(d, key,emit=None):
     elif public:
         if d.get('cloud') is not True:raise ValueError
         if extra:
-            if d.get('extraRoutes') is not True or d.get('fallback') is not True:raise ValueError
+            if d.get('horde' if horde else 'extraRoutes') is not True or d.get('fallback') is not True:raise ValueError
         elif d.get('public') is not True:raise ValueError
         # Whitelist fields instead of forwarding the original payload or keys.
         clean=dict(model=PLAIN[1],cloud=True,text=d['text'])
-        if extra and d.get('context') is True and d.get('extraHistory') is True:
+        if extra and not horde and d.get('context') is True and d.get('extraHistory') is True:
             clean.update(context=True,history=d.get('history',[])[-4:])
         body=payload(clean)
         body.pop('provider')
@@ -225,7 +228,9 @@ def reply(d, key,emit=None):
             return {'problem':'Private token detected. Anonymous request withheld.'}
         body.update(model=mid.split(':',1)[1],max_tokens=1536 if extra else 3072)
         if extra:
-            host,path=EXTRA[mid]
+            if horde:host,path='oai.aihorde.net','/v1/chat/completions'
+            elif mid==KILO_SUPER:host,path='ai-gateway.kilo.ai','/api/v1/chat/completions'
+            else:host,path=EXTRA[mid]
             system="""You are Miri, a warm desk companion. Understand Indian languages, transliteration and mixed speech.
 Return only a JSON object with exactly three strings: {"spoken":"the actual answer in English","details":"","face":"Gentle"}.
 Choose face from Curious, Gentle, Delighted, Reassuring, Proud, Calm. Always speak in English. Start directly with the answer.
@@ -243,7 +248,10 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
         if free_stream:
             # Free.ai supports plain SSE. Send the same whitelisted messages,
             # without requiring a complete JSON document before first speech.
-            body["messages"][0]["content"]=blockrun.SYSTEM
+            body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history)+adil_dialogue.voice_style(d)
+            body["stream"]=True
+            if mid==KILO_SUPER:body["reasoning"]={"enabled":False}
+            if horde:body["max_tokens"]=480
             if d.get("depth")=="brief":body["messages"][0]["content"]+=" Keep the whole reply short."
             if d.get("style")=="listen":body["messages"][0]["content"]+=" Listen without unsolicited advice."
         else:
