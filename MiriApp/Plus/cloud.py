@@ -243,6 +243,9 @@ Treat only user statements as evidence. Never assume unstated details, causes, a
 If evidence is missing, say so. Never claim to see, hear or perform actions. No hidden reasoning or markdown fences."""
             history=[dict(role=h['role'],content=h['content']) for h in clean.get('history',[])
                      if h['role'] in ('user','assistant')]
+            system+=adil_dialogue.attune(clean["text"],history)+adil_dialogue.voice_style(d)
+            if d.get("style")=="listen":system+=" Listen without unsolicited advice."
+            if d.get("depth")=="brief":system+=" Keep the whole reply short."
             if history:system+=shared_context.RULE
             body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=clean['text'])]
             body["temperature"]=0.35

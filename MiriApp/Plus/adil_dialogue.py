@@ -29,6 +29,10 @@ def emotional_guidance(text,history=()):
     prior=[_clean(h['content']) for h in history if h.get('role')=='user'][-2:]
     if _OTHER.search(t):
         return ""
+    if re.search(r"\b(?:not (?:really )?(?:scared|sad|angry|nervous|worried)|darr? nahi|bura lag raha|i was wrong about how i felt)\b|പേടിയല്ല|അല്ലായിരുന്നു",t) and not _draft(t):
+        return (" Accept the user's correction of their feelings. Reflect their current words and the specific reason they gave. "
+                "Drop rejected labels even if they appeared earlier. Do not infer anyone's motives."+
+                (" Listen without advice, questions, or proposed fixes." if listening(t) else " Follow the new request."))
     if not listening(t) and re.search(r"\b(?:actually|i know|i meant|what i miss|what hurts|it.s more that)\b",t) and prior:
         return (" Treat this correction as authoritative. Address the new detail directly, without repeating the "
                 "discarded interpretation or implying the other person did anything wrong. If they want words to "
@@ -38,7 +42,7 @@ def emotional_guidance(text,history=()):
         return " Acknowledge the exact misunderstanding briefly. Accept the correction and rebuild your answer around it."
     if _draft(t) or _EDIT.search(t):
         return " Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
-    feelings=r"\b(?:forgotten|missed|homesick|resentful|embarrassed|grateful|lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga)\b"
+    feelings=r"\b(?:forgotten|missed|homesick|resentful|embarrassed|grateful|lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga|bura lag|khushi|darr|ghabrahat)\b|സങ്കട|സന്തോഷ|പേടി|വിഷമം"
     if not (listening(t) or _SENSITIVE.search(t) or re.search(feelings,t)
             or len(t.split())<16 and any(re.search(feelings,h) for h in prior)):
         return ""
@@ -54,14 +58,15 @@ def emotional_guidance(text,history=()):
 
 _LISTEN = re.compile(
     r"\b(?:just listen|only listen|hear me out|no (?:advice|tips|solutions)|"
-    r"bas suno|sirf suno|advice mat do|salah mat do)\b|बस सुनो|सिर्फ सुनो|सलाह मत दो|"
-    r"വെറുതെ കേൾക്കൂ|சும்மா கேளு|కేవలం విను|ಸುಮ್ಮನೆ ಕೇಳು|শুধু শোন")
+    r"bas suno|sirf suno|advice mat do|salah mat do|advice nahi chahiye|bina solution diye|without fixing it)\b|बस सुनो|सिर्फ सुनो|सलाह मत दो|"
+    r"ഉപദേശം വേണ്ട|ഒന്ന് കേൾക്കൂ|പരിഹാരം പറയാതെ|വെറുതെ കേൾക്കൂ|சும்மா கேளு|కేవలం విను|ಸುಮ್ಮನೆ ಕೇಳು|শুধু শোন")
 _ACTION = re.compile(
     r"\b(?:what (?:can|should|do) i (?:do|say|try)|give me (?:just )?(?:one|a|some|two|three)|"
     r"help me (?:plan|decide|choose|solve|fix)|i (?:want|need|would like) (?:some )?advice|"
     r"how (?:do|can|should) i|ab kya karu[nm]?|kya karna chahiye)\b|अब क्या करूँ|എന്ത് ചെയ്യണം")
 _DRAFT = re.compile(
     r"\b(?:line|sentence|words?|text|message|something) (?:that )?i (?:can|could|should) (?:send|say|text)\b|"
+    r"സന്ദേശം എഴുതൂ|"
     r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
     r"\b(?:message|email|note|reply|text|apology|dm|letter|response|congratulations|greeting)\b|"
     r"\b(?:what (?:should|can|do) i (?:text|tell|reply|say to)|how (?:do|can) i (?:reply|respond)|"
