@@ -1,0 +1,371 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1946,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        456,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        823,
+        null
+      ],
+      [
+        "tts",
+        18750,
+        "Closing vents traps solar heat; a fan only mixes warm air."
+      ],
+      [
+        "audio",
+        19359,
+        null
+      ]
+    ],
+    "reply": [
+      "Closing vents traps solar heat; a fan only mixes warm air.\n\nWhen sunlight enters the greenhouse, it warms the soil, plants, and structure. Those surfaces release heat as infrared radiation, which the glazing largely holds inside. Closing the vents stops the warm air from escaping and being replaced by cooler outside air, so the temperature keeps climbing.\n\nAn internal fan does not remove energy from the greenhouse; it only moves the air that is already there. It can reduce hot spots near the ceiling or leaves, but the total heat remains. Unless the fan is paired with an exhaust vent, a shade, or evaporative cooling, it cannot lower the overall temperature and may add a small amount of heat from its own motor.\n\nThink of it like stirring a covered pot on a stove: the motion spreads the warmth around, but without lifting the lid or turning off the burner, the water does not get cooler."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 18.71s · AI voice 19.32s · Answer ready 21.75s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": "block:nvidia/nemotron-3-super-120b",
+        "seconds": 20.938,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2676,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        1256,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        2557,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        3141,
+        null
+      ],
+      [
+        "tts",
+        17504,
+        "Opening vents can let in hotter air;"
+      ],
+      [
+        "tts",
+        17878,
+        "exterior shading blocks heat instead."
+      ],
+      [
+        "audio",
+        17906,
+        null
+      ]
+    ],
+    "reply": [
+      "Opening vents can let in hotter air; exterior shading blocks heat instead.\n\nIf the outside air is warmer than the air inside, opening the vents usually swaps cooler inside air for hotter outside air, so it will not lower the temperature and may raise it. Venting can still help remove excess humidity or replenish carbon dioxide, but for cooling it works only when outside air is cooler than inside, such as at night or early morning.\n\nA better option is to block sunlight before it enters the greenhouse. Exterior shade cloth, a roll-up blind on the outside of the glazing, or reflective whitewash stops solar energy from becoming trapped heat in the first place. For example, a 30 to 50 percent shade cloth mounted outside can reduce indoor temperatures by several degrees without relying on outside air temperature. Interior shading helps some, but exterior shading is more effective because the energy is reflected or absorbed outside rather than inside the enclosed space."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 2.54s · First text 17.48s · AI voice 17.86s · Answer ready 20.11s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3.5-lightning",
+        "model": "block:nvidia/nemotron-3-super-120b",
+        "seconds": 16.984,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3675,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        -958,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        1421,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        1461,
+        null
+      ],
+      [
+        "tts",
+        5456,
+        "That guilt is completely natural when it touches someone you care about."
+      ],
+      [
+        "tts",
+        6102,
+        "Lead with honesty — acknowledge her feelings first,"
+      ],
+      [
+        "audio",
+        6126,
+        null
+      ],
+      [
+        "tts",
+        9815,
+        "don't jump into your excitement."
+      ],
+      [
+        "tts",
+        12645,
+        "Say something like,"
+      ],
+      [
+        "tts",
+        14235,
+        "'I value our friendship so much, and I hate that this situation might feel unfair to you.' Let her react without defending yourself."
+      ],
+      [
+        "tts",
+        15234,
+        "Listening will matter more than any perfect words."
+      ]
+    ],
+    "reply": [
+      "That guilt is completely natural when it touches someone you care about. Lead with honesty — acknowledge her feelings first, don't jump into your excitement. Say something like, 'I value our friendship so much, and I hate that this situation might feel unfair to you.' Let her react without defending yourself. Listening will matter more than any perfect words.\n\nGive her space to feel whatever she feels without making it about your guilt. Avoid over-explaining or minimizing the achievement. If she brings up comparison points, resist the urge to justify. Often, simply validating that the situation is awkward — and reaffirming the friendship — goes further than trying to sound humble."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.41s · Answer ready 5.44s · AI voice 6.09s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": null,
+        "seconds": 1.0,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.985,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2023,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        1757,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        1794,
+        null
+      ],
+      [
+        "tts",
+        3907,
+        "Hey, I love you and I hate that this feels weird — just tell me what you need, okay?"
+      ],
+      [
+        "audio",
+        5061,
+        null
+      ]
+    ],
+    "reply": [
+      "Hey, I love you and I hate that this feels weird — just tell me what you need, okay?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.74s · Answer ready 3.88s · AI voice 5.01s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.078,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2958,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        743,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        2476,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "cloud",
+        2498,
+        null
+      ],
+      [
+        "tts",
+        6231,
+        "The average speed is 40 kmph."
+      ],
+      [
+        "tts",
+        6667,
+        "Since the train spends more time at 30 kmph than at 60 kmph,"
+      ],
+      [
+        "audio",
+        6690,
+        null
+      ],
+      [
+        "tts",
+        9116,
+        "you can't just average the two speeds."
+      ],
+      [
+        "tts",
+        13157,
+        "Using the harmonic mean formula"
+      ],
+      [
+        "tts",
+        15197,
+        "for equal distances, it works out to 2 times 30 times 60 divided by 30 plus 60, which equals 40."
+      ]
+    ],
+    "reply": [
+      "The average speed is 40 kmph. Since the train spends more time at 30 kmph than at 60 kmph, you can't just average the two speeds. Using the harmonic mean formula for equal distances, it works out to 2 times 30 times 60 divided by 30 plus 60, which equals 40.\n\nFor equal distances at different speeds, the average speed is the harmonic mean, not the arithmetic mean. If the total distance is D, time taken is D/2 divided by 30 plus D/2 divided by 60, which gives D/40. So average speed equals total distance over total time, yielding 40 kmph."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 2.46s · Answer ready 6.21s · AI voice 6.65s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-ultra-550b",
+        "model": null,
+        "seconds": 0.719,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.984,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1516,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        1316,
+        "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+      ],
+      [
+        "cloud",
+        1336,
+        null
+      ],
+      [
+        "tts",
+        3966,
+        "If the train spends equal time at each speed,"
+      ],
+      [
+        "tts",
+        4382,
+        "the average speed is simply the arithmetic mean, 45 kmph."
+      ],
+      [
+        "audio",
+        4408,
+        null
+      ],
+      [
+        "tts",
+        6817,
+        "The answer changes because with equal time,"
+      ],
+      [
+        "tts",
+        11117,
+        "both speeds contribute equally, so you just average 30 and 60 directly."
+      ],
+      [
+        "tts",
+        13487,
+        "No harmonic mean needed."
+      ]
+    ],
+    "reply": [
+      "If the train spends equal time at each speed, the average speed is simply the arithmetic mean, 45 kmph. The answer changes because with equal time, both speeds contribute equally, so you just average 30 and 60 directly. No harmonic mean needed.\n\nWith equal time at 30 and 60 kmph, total distance is 30t plus 60t equals 90t, and total time is 2t, giving 90t over 2t equals 45 kmph. The key difference: equal time means both speeds carry equal weight, so arithmetic mean applies. Equal distance means the slower speed dominates because the train spends more time at it, pulling the average down to 40 kmph."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.29s · Answer ready 3.94s · AI voice 4.36s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.61,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

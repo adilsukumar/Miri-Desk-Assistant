@@ -24,7 +24,9 @@ def audit(rows):
             print(i+24, "conversation history mismatch")
             continue
         voice = next((v for k,_,v in row["events"] if k=="tts"), "")
-        if not voice or voice.strip() not in row["reply"][0] or audio[0]<0:
+        # Mirror say() before checking the opening against the displayed reply.
+        shown = " ".join(row["reply"][0].replace("*","").replace("#","").split())
+        if not voice or not shown.startswith(voice.strip()) or audio[0]<0:
             print(i+24, "unverified spoken opening")
             continue
         onset.append(audio[0])

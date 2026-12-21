@@ -1,0 +1,182 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        1740,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        4340,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        4772,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from Free.ai, Kilo. Free limit reached. Try another available route.",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 2.281,
+        "problem": "Anonymous model unavailable (HTTP 402).",
+        "history": 0
+      },
+      {
+        "requested": "kilo:nvidia/nemotron-3.5-lightning:free",
+        "model": null,
+        "seconds": 0.656,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -238,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        2570,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        7135,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        7228,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1094,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        1015,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        3055,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        3120,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -492,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        2621,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        2696,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1842,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        223,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        2769,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "cloud",
+        2899,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -323,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        2338,
+        "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+      ],
+      [
+        "cloud",
+        2388,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free routes are cooling down. Local tools still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

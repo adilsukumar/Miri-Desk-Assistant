@@ -1,0 +1,293 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1494,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        946,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        1035,
+        null
+      ],
+      [
+        "tts",
+        2195,
+        "A fan adds heat and can't lower air temperature."
+      ],
+      [
+        "audio",
+        2672,
+        null
+      ]
+    ],
+    "reply": [
+      "A fan adds heat and can't lower air temperature.\n\nThis comes down to two things working against you.\n\n**The fan itself adds energy.** Every watt of electricity the fan draws gets converted almost entirely into heat inside the greenhouse. A typical fan might add 30–100 watts of pure heat to an already enclosed space. So you're actively warming things up, not cooling them.\n\n**Fans don't remove heat — they move it.** A fan inside a sealed greenhouse just circulates the same air over and over. It might make you *feel* cooler through wind-chill on your skin, but the actual air temperature stays the same or rises (from the motor heat). The only way to truly cool a greenhouse is to exhaust hot air out and pull cooler air in — which is exactly what open vents do naturally through convection, or what an exhaust fan can do mechanically.\n\nSo closing the vents traps heat, and an internal fan can't fix that. It needs somewhere for the hot air to *go*. If you want mechanical cooling without open vents, you'd need something like evaporative cooling (which adds humidity) or a proper refrigeration system — neither of which a simple circulation fan provides."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.93s · First text 2.16s · AI voice 2.61s · Answer ready 4.74s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.125,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 3.719,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2793,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        -805,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        762,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        788,
+        null
+      ],
+      [
+        "tts",
+        1339,
+        "Ventilation still helps when outside air is cooler than inside."
+      ],
+      [
+        "audio",
+        1605,
+        null
+      ]
+    ],
+    "reply": [
+      "Ventilation still helps when outside air is cooler than inside.\n\nWhen outside air exceeds greenhouse temperature, opening vents just pours hotter air in. The better option is **shade and evaporative cooling**:\n\n**Shade first** — block solar gain before it heats the structure. A 50–70% shade cloth or external reflective screen cuts incoming radiation dramatically. This is the single biggest lever because solar gain is what drives the greenhouse far above ambient temperature.\n\n**Evaporative (pad-and-fan) cooling** — pull air through wet media on one side while exhausting from the other. As water evaporates, it absorbs heat from the air, dropping temperature by 5–10 °C in dry climates. This works best when humidity is low.\n\n**Ground-level cooling** — bury irrigation lines or use misting on benches. Cooling the soil and root zone keeps plants healthy even when air temperature is high.\n\nIf you're in a humid climate where evaporative cooling won't work well, the best option is shade plus thermal mass management — water barrels that absorb daytime heat and release it slowly at night, combined with maximum shade coverage."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.31s · AI voice 1.56s · Answer ready 3.13s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.547,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.359,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3970,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        -1852,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        946,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        967,
+        null
+      ],
+      [
+        "tts",
+        1857,
+        "Both your pride and your guilt are real — and they can coexist without you minimizing either."
+      ],
+      [
+        "audio",
+        2198,
+        null
+      ]
+    ],
+    "reply": [
+      "Both your pride and your guilt are real — and they can coexist without you minimizing either.\n\n**Lead with genuine acknowledgment, not apology.** You didn't do anything wrong by earning the promotion. Starting with \"I'm so sorry\" can actually make things worse because it shifts the focus to *your* emotions and puts your friend in the position of having to comfort *you*. Instead, try something like:\n\n\"I got the promotion, and I've been thinking about you because I know how much this matters to you. I want you to know I didn't take this for granted, and I value what you bring to the table.\"\n\n**A few practical things that help:**\n\n- **Don't preemptively defend the decision.** If she asks why you were chosen, don't rattle off a list of your accomplishments. Keep it simple and honest.\n- **Avoid silver linings** like \"It was a tough decision\" or \"It wasn't personal.\" These sound dismissive even when they're true.\n- **Make space for her feelings** without trying to fix them. If she's disappointed or hurt, let that be. \"That makes sense\" goes further than \"But you'll have other opportunities.\"\n- **Keep doing things that show you value her** — invite her to things, ask her input, give credit where it's due. Actions will reassure her more than any single conversation.\n\n**The smugness trap** is usually about frequency and context, not the promotion itself. If you're talking about the new role a lot, or seeking her sympathy, that can grate. If you're simply living your life and treating her the same, it won't.\n\nOne last thing: the fact that you're asking this question already suggests you're not the kind of person who'd be smug about it. Trust that."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.94s · First text 1.84s · AI voice 2.15s · Answer ready 4.96s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.891,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 4.016,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2927,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        553,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        783,
+        null
+      ],
+      [
+        "tts",
+        1528,
+        "\"Hey, I got the promotion and just wanted to say I didn't take it lightly and I still really value you.\""
+      ],
+      [
+        "audio",
+        1902,
+        null
+      ]
+    ],
+    "reply": [
+      "\"Hey, I got the promotion and just wanted to say I didn't take it lightly and I still really value you.\""
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · Answer ready 1.52s · AI voice 1.87s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 0.734,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3423,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        -1789,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        686,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "cloud",
+        767,
+        null
+      ],
+      [
+        "tts",
+        1464,
+        "The average speed is 40 kmph."
+      ],
+      [
+        "audio",
+        1663,
+        null
+      ]
+    ],
+    "reply": [
+      "The average speed is **40 kmph**.\n\nThis is the **harmonic mean** of the two speeds, not the arithmetic mean. Here's why: the train spends *more time* on the slower half than on the faster half, so the slower speed carries more weight.\n\n**Concrete example:** Say each half is 60 km (total 120 km).\n\n- First half: 60 km ÷ 30 kmph = **2 hours**\n- Second half: 60 km ÷ 60 kmph = **1 hour**\n- Total: 120 km ÷ 3 hours = **40 kmph**\n\nThe formula for equal-distance halves is:\n\n$$v_{avg} = \\frac{2 \\cdot v_1 \\cdot v_2}{v_1 + v_2} = \\frac{2 \\times 30 \\times 60}{30 + 60} = \\frac{3600}{90} = 40$$\n\nThe common trap is averaging 30 and 60 to get 45, but that would only be correct if the train spent equal *time* at each speed — not equal *distance*."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.46s · AI voice 1.63s · Answer ready 10.09s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.688,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 9.313,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1761,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        646,
+        "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+      ],
+      [
+        "cloud",
+        790,
+        null
+      ],
+      [
+        "tts",
+        1446,
+        "The average speed is 45 kmph."
+      ],
+      [
+        "audio",
+        1694,
+        null
+      ]
+    ],
+    "reply": [
+      "The average speed is **45 kmph**.\n\nWhen the train spends equal *time* at each speed, the arithmetic mean applies directly. Here's why the answer changes:\n\n**Concrete example:** Say the train travels for 1 hour at each speed (total 2 hours).\n\n- First hour: 30 kmph × 1 hr = **30 km**\n- Second hour: 60 kmph × 1 hr = **60 km**\n- Total: 90 km ÷ 2 hours = **45 kmph**\n\n**Why the difference matters:**\n\n| Condition | Formula | Result |\n|---|---|---|\n| Equal **distance** halves | Harmonic mean | 40 kmph |\n| Equal **time** halves | Arithmetic mean | 45 kmph |\n\nIn the equal-time case, the train covers *more distance* at the faster speed (60 km vs 30 km), so the higher speed carries more weight — pulling the average up to 45. In the equal-distance case, the train spends *more time* at the slower speed, pulling the average down to 40.\n\nThe key insight: **average speed always depends on what you're holding constant** — time or distance."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.42s · AI voice 1.64s · Answer ready 4.86s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.641,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 4.078,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

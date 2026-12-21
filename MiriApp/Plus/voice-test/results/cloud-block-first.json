@@ -1,0 +1,202 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -759,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        1393,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        1584,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free limit reached. Try another available route.",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": null,
+        "seconds": 0.656,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "requested": "block:nvidia/nemotron-3.5-lightning",
+        "model": null,
+        "seconds": 0.531,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2110,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        -56,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        2218,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        2258,
+        null
+      ],
+      [
+        "tts",
+        12604,
+        "Opening vents won't cool; it just pulls hot air inside."
+      ],
+      [
+        "audio",
+        13680,
+        null
+      ]
+    ],
+    "reply": [
+      "Opening vents won't cool; it just pulls hot air inside.\n\nWhen outside air is hotter than your interior, opening the vents simply exchanges one set of heat for another, often accelerating interior warming. In a car, this pulls scorching air from a sun-baked cabin directly into your space. A better option: first crack a window or open opposing doors to exhaust trapped hot air, then switch to recirculation mode and turn on the AC or fans. If you have no AC, a slight crack at two opposite points can create a weak cross-breeze while driving, but it’s far less effective than a proper cooling system. The rule of thumb: only pull in outside air when it’s cooler than the air already inside."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 2.18s · First text 12.56s · Answer ready 13.50s · AI voice 13.62s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-ultra-550b",
+        "model": "block:nvidia/nemotron-3.5-lightning",
+        "seconds": 11.25,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1231,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        2474,
+        "I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 2.18s · First text 12.56s · Answer ready 13.50s · AI voice 13.62s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -305,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        5231,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        5302,
+        null
+      ],
+      [
+        "tts",
+        11449,
+        "Opening vents won't cool; exhaust hot air first."
+      ],
+      [
+        "audio",
+        13370,
+        null
+      ]
+    ],
+    "reply": [
+      "Opening vents won't cool; exhaust hot air first.\n\nWhen outside air is hotter than inside, pulling it in raises the interior temperature instead of lowering it. A gentler solution is to crack a window or open opposite doors to let the hot air escape, then switch to recirculation and run the fan or AC to cool the space efficiently."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 5.22s · First text 11.42s · Answer ready 11.94s · AI voice 13.33s",
+    "notice": "",
+    "attempts": [
+      {
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": "block:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+        "seconds": 6.61,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1661,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        706,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        2861,
+        "What is the average speed and why?"
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 5.22s · First text 11.42s · Answer ready 11.94s · AI voice 13.33s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        541,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        2444,
+        "Explain why the answer changes."
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 5.22s · First text 11.42s · Answer ready 11.94s · AI voice 13.33s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]
