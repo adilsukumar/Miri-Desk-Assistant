@@ -37,6 +37,12 @@ QUESTIONS = [
     "Miri, write that as one calm message that asks for a correction.",
     "Miri, a jacket costs eighty dollars after a twenty percent discount. What was the original price and why?",
     "Miri, if the store raises that sale price by twenty percent does it get back to the original price?",
+    "Miri, a wooden raft weighs six hundred newtons and floats at rest. What is the weight of the water it displaces?",
+    "Miri, now add a crate weighing ninety newtons. If it still floats, what changes?",
+    "Miri, my best friend moved away. I am happy for him but I feel forgotten. Please just listen.",
+    "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?",
+    "Miri, a printer makes eighteen pages in three minutes. How many pages can it print in eight minutes?",
+    "Miri, what if it stops for two of those eight minutes? Explain the change.",
 ]
 if __name__ == "__main__":
     import neural_voice

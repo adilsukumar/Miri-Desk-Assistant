@@ -47,11 +47,12 @@
 <label><input id="factCache" type="checkbox" checked> Reuse repeated standalone definitions for 30 minutes in this tab</label>
 <button type="button" id="forgetFacts">Clear cached answers</button>
 <label><input id="blockRoute" type="checkbox" autocomplete="off"> Allow free BlockRun AI in this tab. Sends the current message to third-party models. Avoid sensitive information.</label>
-<label><input id="blockHistory" type="checkbox" disabled autocomplete="off"> Include up to six shared recent messages with BlockRun when chat history is enabled</label>
+<label><input id="blockHistory" type="checkbox" disabled autocomplete="off"> Include six recent shared messages with BlockRun</label>
 <label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat in this tab</label>
 <label><input id="extraRoutes" type="checkbox" autocomplete="off"> Use Free.ai and Kilo as automatic backups in Adil Auto for this tab</label>
 <p>Tries anonymous free models before scripted conversation. Both services and their model providers may receive and retain the current message. No API keys or vault fields are sent. Limits vary. If all models fail, Miri reports the outage.</p>
-<label><input id="extraHistory" type="checkbox" disabled autocomplete="off"> Also send up to four recent shared messages to Free.ai and Kilo for follow-ups. These may include personal details.</label>
+<label><input id="extraHistory" type="checkbox" disabled autocomplete="off"> Include four recent shared messages with Free.ai and Kilo.</label>
+<label><input id="continuity" type="checkbox" disabled autocomplete="off"> Extend the selected backup histories to 24 shared messages in this chat (up to 16 KB). These can contain personal details. Turn off history or clear the chat to reset.</label>
 <label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia when AI is unavailable. Sends the topic of simple English questions in this tab.</label>
 <p>Works without a login or as a backup during an OpenRouter outage. OVHcloud receives your current message, including any personal information in it. Miri excludes chat history, vault records and API keys from this route. Use standalone questions. Availability varies.</p>
 <details><summary>Independent fallback · NVIDIA developer access</summary>

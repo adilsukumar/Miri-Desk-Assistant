@@ -1193,6 +1193,7 @@ $('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.pr
 $('send').onsubmit=e=>{e.preventDefault();submitTurn($('message').value,false)};
 async function streamReply(body,job,sent){
  const epoch=speechVersion,live=$('earlyVoice').checked;
+ body.answerBudgetMs=Math.max(0,9400-(performance.now()-sent));
  const stamps=new Map();
  if(job.recognized&&!$('cloudPreview').checked)stamps.set('End of speech → recognized',(job.recognized/1000).toFixed(2)+'s');
  const mark=label=>{
@@ -1202,6 +1203,9 @@ async function streamReply(body,job,sent){
  };
  const queue=label=>({epoch,started:()=>mark(label)});
  let spoken='',draft=null,final=null;
+ const cutoff=setTimeout(()=>{
+  if(request===job&&!spoken&&!final){job.timedOut=true;job.abort()}
+ },Math.max(1,10000-(performance.now()-sent)));
  const calculation=live?Actions.firstCalculation(body.text):null;
  if(calculation){
   bubble(calculation.answer);
@@ -1269,7 +1273,7 @@ async function streamReply(body,job,sent){
   return {...final,extended:!!draft}
  }finally{
 
-  draft?.remove();
+  clearTimeout(cutoff);draft?.remove();
   if(!final||final.problem){
    if(!calculation&&epoch===speechVersion)stopSpeech();
    if(draft&&(!request||request===job))Round.show('');
@@ -1364,6 +1368,7 @@ async function submitTurn(original,handsFree,ended=null){
    Object.assign(plan.body,tuning.context);
    plan.applied=tuning.signals;
   }
+  plan.body.continuity=context&&$('continuity').checked;
   plan.body.horde=$('horde').checked;plan.body.block=$('blockRoute').checked;plan.body.blockHistory=$('blockHistory').checked;
   plan.body.extraRoutes=generated&&$('extraRoutes').checked;plan.body.extraHistory=plan.body.extraRoutes&&context&&$('extraHistory').checked;
   plan.body.reference=$('reference').checked;plan.body.public=$('publicRoute').checked;plan.body.model=routeModel;plan.body.fallback=$('freeFallback').checked;
@@ -1521,7 +1526,10 @@ async function submitTurn(original,handsFree,ended=null){
   }
   try{await archive(answer,'Miri',job)}catch{tell('Reply shown but not archived. Check the vault.')}
   await learnReaction(plan,job);
- }catch{if(request===job)tell(started?'No answer received. Check Tools and the connection.':'Could not archive. Message left unsent. Check vault capacity or reopen it.')}
+ }catch{if(request===job&&job.timedOut){
+  bubble('No answer was ready within ten seconds. Please try again.');
+  $('timing').textContent='Timed out · no completed answer'
+ }else if(request===job)tell(started?'No answer received. Check Tools and the connection.':'Could not archive. Message left unsent. Check vault capacity or reopen it.')}
  finally{clearInterval(job.clock);clearTimeout(timer);if(request===job){request=null;$('pending').textContent='';$('go').disabled=false}}
 };
 
@@ -1587,6 +1595,9 @@ async function routeAmbient(r,ended){
  if(request||speaking)stop();
  lowerVoice(false);
  tab('chat');
+ if(r.translated&&(Actions.route(addressed,pendingTool).action||['working','resting'].includes(Routine.intent(addressed)))){
+  $('message').value=r.text;tell('Check the translated command before sending.');return true
+ }
  void submitTurn(r.text,true,ended);
  return true
 }
@@ -1677,10 +1688,11 @@ function prepareChat(){
   block:$('blockRoute').checked,public:$('publicRoute').checked,extraRoutes:$('extraRoutes').checked}).catch(()=>{})
 }
 $('message').addEventListener('input',()=>{if($('message').value.trim().length>=3)prepareChat()});
-function startChat(keyless=false){
+function startChat(keyless=false,shared=false){
  $('cloudOn').disabled=!canChat();
  if(!canChat()||(!ready&&!keyless))return disableCloud();
- $('cloudOn').checked=true;$('shareHistory').checked=!!ready;
+ $('cloudOn').checked=true;$('shareHistory').checked=!!ready||shared;
+ if(shared)$('continuity').checked=$('blockHistory').checked=$('extraHistory').checked=true;
  $('cloudPreview').checked=false;$('shareMemory').checked=false;
  syncCloud()
 }
@@ -1763,7 +1775,7 @@ api('status').then(data=>{
   $('extraHistory').checked=$('blockHistory').checked=false;
   showLimit(data.quota)
  }
- startChat(data.freeDefaults&&location.hash!=='#setup');status()
+ startChat(data.freeDefaults&&location.hash!=='#setup',data.sharedDefaults&&location.hash!=='#setup');status()
 }).catch(()=>tell('Reopen Miri with the launcher.'));
 function approveText(body){
  const dialog=$('outbound');
@@ -1785,12 +1797,14 @@ function syncCloud(){
  }
  $('extraHistory').disabled=!enabled||!$('extraRoutes').checked||!$('freeFallback').checked||!$('shareHistory').checked;
  if($('extraHistory').disabled)$('extraHistory').checked=false;
+ $('continuity').disabled=!enabled||!$('shareHistory').checked||!($('blockHistory').checked||$('extraHistory').checked);
+ if($('continuity').disabled)$('continuity').checked=false;
  $('shareLocal').disabled=!enabled||!$('shareHistory').checked;
  if($('shareLocal').disabled)$('shareLocal').checked=false;
  for(const h of historyTurns)delete h.shared;
  $('engine').textContent=enabled?'● '+'Adil API':ready?'Enable free AI':'Connect free AI'
 }
-for(const id of ['cloudOn','shareHistory','shareMemory','shareLocal','blockHistory','extraHistory'])$(id).onchange=syncCloud;
+for(const id of ['cloudOn','shareHistory','shareMemory','shareLocal','blockHistory','extraHistory','continuity'])$(id).onchange=syncCloud;
 on('engine',()=>{tab('tools');$('tools').scrollTop=0});
 async function connect(key){
  disableCloud();$('freeKey').value='';

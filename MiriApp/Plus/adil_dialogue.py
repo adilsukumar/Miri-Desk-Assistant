@@ -1,6 +1,7 @@
 """Choose fixed turn guidance using only the already permitted conversation."""
 import re
 import unicodedata
+import answer_checks
 
 
 def voice_style(d):
@@ -14,16 +15,30 @@ def voice_style(d):
 
 
 def attune(text,history=()):
+    guidance=emotional_guidance(text,history)
+    if guidance:
+        guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
+                   "opportunity, home, job or daily routine. Offer warmth through what the change "
+                   "means to them. When drafting, leave out any backstory they did not give.")
+    return answer_checks.rules(text,history)+guidance
+
+
+def emotional_guidance(text,history=()):
     """Choose an interaction style from permitted user text, without storing mood labels."""
     t=_clean(text)
     prior=[_clean(h['content']) for h in history if h.get('role')=='user'][-2:]
     if _OTHER.search(t):
         return ""
+    if not listening(t) and re.search(r"\b(?:actually|i know|i meant|what i miss|what hurts|it.s more that)\b",t) and prior:
+        return (" Treat this correction as authoritative. Address the new detail directly, without repeating the "
+                "discarded interpretation or implying the other person did anything wrong. If they want words to "
+                "say, write a message from their perspective about the specific thing they miss or need. "
+                "Otherwise stay curious without interrogating them.")
     if _REPAIR.search(t):
         return " Acknowledge the exact misunderstanding briefly. Accept the correction and rebuild your answer around it."
     if _draft(t) or _EDIT.search(t):
         return " Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
-    feelings=r"\b(?:lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga)\b"
+    feelings=r"\b(?:forgotten|missed|homesick|resentful|embarrassed|grateful|lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga)\b"
     if not (listening(t) or _SENSITIVE.search(t) or re.search(feelings,t)
             or len(t.split())<16 and any(re.search(feelings,h) for h in prior)):
         return ""
@@ -31,7 +46,7 @@ def attune(text,history=()):
           "If two feelings pull in different directions, make space for both. Avoid motivational slogans, generic validation, "
           "therapy jargon, diagnosing or taking sides. Never assume what another person intended.")
     if listening(t):
-        return note+" Stay with the feeling. No advice, questions or pressure to act. Respect any requested length."
+        return note+" Stay with the feeling. Name the loss or change. Validate the feeling without confirming a fear as fact. No advice, questions or pressure to act. Respect any requested length."
     if _ACTION.search(t):
         return note+" Start with why this specific situation may hurt, then offer a practical next step that respects their concerns. Include exact words if that would help."
     return note+" Let them set the pace. Give a warm, thoughtful reflection and at most one gentle invitation to say more."

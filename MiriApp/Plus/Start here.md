@@ -2,6 +2,12 @@
 
 See the [quality checklist and examples](Quality%20checklist.md) for local answers, memory controls and the round display.
 
+## Voice and backup history
+
+See the [live voice checks](voice-test/results/Guardrails.md) for the latest timings and failures. Auto prioritizes NVIDIA Super, then Free.ai Auto when permitted. When both are limited, Kilo can serve the same NVIDIA model. Each service has its own capacity limits.
+
+To keep context during a switch, enable recent chat sharing and history for the backups you trust. The optional extended setting allows up to 24 shared messages within 16 KB for the selected backups. Clear the chat to start over. An unanswered turn may be absent from the next request. Repeat any essential numbers after a timeout.
+
 ## Conversations and robot buttons
 
 Miri speaks the full conversational answer by default. Turn on **Speak only the introduction** for a short spoken opening while keeping the full text on the round display. **Mute** silences replies while the display keeps working. **Unmute** restores the previous volume and reads the latest completed reply from the beginning. F8 toggles mute and F9 reads the latest answer in the main app. Use **Stop speech** to interrupt playback without changing the volume. These controls affect speech output only. Room listening has its own switch.

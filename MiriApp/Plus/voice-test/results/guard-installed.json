@@ -1,0 +1,344 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1115,
+        "Miri, a wooden raft weighs 600 newtons and floats at rest."
+      ],
+      [
+        "stt",
+        1608,
+        "Miri, a wooden raft weighs 600 nautons and floats at rest. What is the weight of the water at displaces?"
+      ],
+      [
+        "cloud",
+        1868,
+        null
+      ],
+      [
+        "tts",
+        5478,
+        "The raft displaces 600 nautons of water."
+      ],
+      [
+        "display",
+        5488,
+        null
+      ],
+      [
+        "audio",
+        6418,
+        null
+      ]
+    ],
+    "reply": [
+      "The raft displaces 600 nautons of water.\n\nAt rest, only gravity and buoyancy act on the raft, so buoyant force equals weight. The displaced water weighs 600 nautons. This is the actual displacement, not the raft's maximum possible displacement."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.60s · First text 5.42s · Answer ready 5.46s · AI voice 6.37s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": null,
+        "seconds": 0.359,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.391,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.515,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.797,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a wooden raft weighs six hundred newtons and floats at rest. What is the weight of the water it displaces?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1128,
+        "Miri now at a crate weighing 90 newtons."
+      ],
+      [
+        "stt",
+        1728,
+        "Miri now add a crate weighing 90 newtons. If it still floats, what changes?"
+      ],
+      [
+        "cloud",
+        1775,
+        null
+      ],
+      [
+        "tts",
+        4082,
+        "The raft now displaces 690 newtons of water and sits lower."
+      ],
+      [
+        "display",
+        4089,
+        null
+      ],
+      [
+        "audio",
+        4738,
+        null
+      ]
+    ],
+    "reply": [
+      "The raft now displaces 690 newtons of water and sits lower.\n\nAdding the 90-newton crate increases total supported weight to 690 newtons, so buoyant force must equal 690 newtons at equilibrium. The raft displaces more water, increasing its draft, while the crate's weight is added once and not counted as displaced volume."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.71s · First text 4.05s · Answer ready 4.06s · AI voice 4.69s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.906,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.281,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now add a crate weighing ninety newtons. If it still floats, what changes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2344,
+        "Miri, my best friend moved away."
+      ],
+      [
+        "stt",
+        70,
+        "Miri, my best friend, moved away. I am happy for him, but I feel forgotten."
+      ],
+      [
+        "stt",
+        1037,
+        "Miri, my best friend moved away. I am happy for him but I feel forgotten. Please just listen."
+      ],
+      [
+        "cloud",
+        1071,
+        null
+      ],
+      [
+        "tts",
+        2744,
+        "Your best friend moved away,"
+      ],
+      [
+        "display",
+        2746,
+        null
+      ],
+      [
+        "tts",
+        2969,
+        "and you feel both happy for him and forgotten."
+      ],
+      [
+        "audio",
+        2999,
+        null
+      ]
+    ],
+    "reply": [
+      "Your best friend moved away, and you feel both happy for him and forgotten.\n\nIt makes sense to feel happy that he has a new opportunity, and it also makes sense to feel left behind when your daily closeness changes. Both feelings can be true at the same time."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.02s · First text 2.73s · Answer ready 2.73s · AI voice 2.95s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.765,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.672,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, my best friend moved away. I am happy for him but I feel forgotten. Please just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2466,
+        "Miri, actually I know he cares."
+      ],
+      [
+        "stt",
+        -834,
+        "Miri, actually I know he cares. I miss our evening walks."
+      ],
+      [
+        "stt",
+        1195,
+        "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?"
+      ],
+      [
+        "cloud",
+        1239,
+        null
+      ],
+      [
+        "tts",
+        2385,
+        "I miss our evening walks,"
+      ],
+      [
+        "display",
+        2536,
+        null
+      ],
+      [
+        "tts",
+        2665,
+        "but I know you care."
+      ],
+      [
+        "audio",
+        2683,
+        null
+      ]
+    ],
+    "reply": [
+      "I miss our evening walks, but I know you care.\n\nI am happy for your new home, and I miss our time together."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.17s · First text 2.35s · Answer ready 2.51s · AI voice 2.63s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.11,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.266,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1650,
+        "Miri, a printer makes 18 pages in 3 minutes."
+      ],
+      [
+        "stt",
+        1558,
+        "Miri, a printer makes 18 pages in 3 minutes. How many pages can it print in 8 minutes?"
+      ],
+      [
+        "cloud",
+        1609,
+        null
+      ],
+      [
+        "tts",
+        2785,
+        "The printer can print 48 pages in 8 minutes."
+      ],
+      [
+        "audio",
+        3369,
+        null
+      ],
+      [
+        "display",
+        3826,
+        null
+      ]
+    ],
+    "reply": [
+      "The printer can print 48 pages in 8 minutes.\n\nIt prints 6 pages per minute because 18 divided by 3 equals 6. Multiplying 6 pages per minute by 8 minutes gives 48 pages. Checking this, 48 divided by 8 equals 6, which matches the original rate."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.56s · First text 2.78s · AI voice 3.33s · Answer ready 3.82s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.156,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.203,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a printer makes eighteen pages in three minutes. How many pages can it print in eight minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -797,
+        "Miri, what if it stops for two of those eight minutes?"
+      ],
+      [
+        "stt",
+        782,
+        "Miri, what if it stops for two of those eight minutes? Explain the change."
+      ],
+      [
+        "cloud",
+        808,
+        null
+      ],
+      [
+        "tts",
+        2232,
+        "It can print 36 pages if it stops for two of those eight minutes."
+      ],
+      [
+        "audio",
+        2669,
+        null
+      ],
+      [
+        "display",
+        3535,
+        null
+      ]
+    ],
+    "reply": [
+      "It can print 36 pages if it stops for two of those eight minutes.\n\nThe printer runs for only six minutes because two minutes are spent stopped. At 6 pages per minute, six minutes produces 36 pages. This is 12 fewer pages than the 48 pages it would print if it ran for all eight minutes."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.77s · First text 2.21s · AI voice 2.64s · Answer ready 3.52s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.406,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.719,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what if it stops for two of those eight minutes? Explain the change."
+  }
+]

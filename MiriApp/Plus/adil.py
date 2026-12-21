@@ -7,6 +7,7 @@ from threading import Lock
 import cloud
 import blockrun
 import route_health
+import answer_checks
 import adil_dialogue
 import catalog
 import quota
@@ -103,16 +104,25 @@ def call(d,key,model,emit=None):
     schedule=bool(re.search(r"\b(?:minutes?|hours?)\b",d['text'],re.I) and
                   re.search(r"\b(?:slack|enough time|make it|on time|late|deadline|closes)\b",d['text'],re.I))
     short_draft=adil_dialogue.single_message(d["text"])
-    hold=bool(terms or schedule or short_draft)
+    physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
+    listen=adil_dialogue.listening(d["text"])
+    hold=bool(terms or schedule or short_draft or physics or listen)
     forward=(lambda event: None) if hold and emit else emit
     started=route_health.start(model)
     response={}
     try:
-        response=cloud.reply(dict(d,model=model),key,forward)
+        response=cloud.reply(dict(d,model=model,_hold=hold),key,forward)
     except Exception:
         route_health.finish(model,started,{})
         raise
     if hold and "problem" not in response:
+        if physics and answer_checks.contradiction(response):
+            route_health.finish(model,started,{})
+            return {"problem":"The flotation explanation failed the force balance check."}
+        if listen and re.search(r"(?:[?？]|\b(?:you should|you could try|try to|my advice|i recommend)\b)",
+                                response["spoken"]+" "+response.get("details",""),re.I):
+            route_health.finish(model,started,{})
+            return {"problem":"The reply offered advice or a question after a request to listen."}
         if short_draft:
             # Strip a separate explanation, preserving punctuation and the actual draft.
             response["spoken"]=re.split(r"(?:<br\s*/?>|\n\s*\n)",response["spoken"],1,flags=re.I)[0].strip()
@@ -138,7 +148,7 @@ def call(d,key,model,emit=None):
         quota.remember(key,response)
         response.update(quota.status(key))
     elif response.get('problem'):
-        delay=max(1,response['reset']-time.time()) if response.get('reset') else 120
+        delay=max(1,response['reset']-time.time()) if response.get('reset') else (5 if response.get('timeout') else 120)
         with lock:
             until=time.monotonic()+delay
             group=blockrun.MODELS if model in blockrun.MODELS and response.get('scope')=='route' else [model]
@@ -185,7 +195,8 @@ def routes(d,key,task):
                 shared=d.get('blockHistory' if block else 'extraHistory') is True
                 history=bool(d.get('context') and d.get('history'))
                 estimate=1.4 if model=='freeai:auto' else 2 if model==cloud.KILO_SUPER else 4 if block else 8 if model in cloud.PUBLIC else 6
-                return (history and (not shared or model in cloud.PUBLIC),model!='freeai:auto',
+                return (history and (not shared or model in cloud.PUBLIC),bool(route_health.penalty(model)),
+                        0 if model=='freeai:auto' else 1 if model==cloud.KILO_SUPER else 2,
                         first_words.get((task,model),route_health.estimate(model,estimate))+route_health.penalty(model))
             with lock:backups.sort(key=speed)
         if horde and not (d.get('context') and d.get('history')):
@@ -247,18 +258,37 @@ def live_answer(d,key,emit,task,models):
     answer=limited or {'problem':'Free routes are cooling down. Local tools still work.'}
     skip_router=False
     skip_block=False
-    for model in models:
+    budget=d.get('answerBudgetMs',9000)
+    if type(budget) not in (int,float):budget=9000
+    deadline=time.monotonic()+min(9,max(0,budget/1000)) if emit else None
+    for index,model in enumerate(models):
         if skip_block and model in blockrun.MODELS:continue
         if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and model not in cloud.HORDE and model!=cloud.KILO_SUPER and (skip_router or quota.status(key)):continue
         start=time.monotonic()
+        request=d
+        if deadline:
+            left=deadline-start
+            if left<.15:
+                answer={'problem':'No provider answered within the time budget.'}
+                break
+            # Reserve time for a second route, never replay a spoken draft.
+            later=index+1<len(models)
+            preferred=model in (cloud.MODELS[1],cloud.KILO_SUPER)
+            # A slow, checked Super response is more useful than leaving a
+            # sub-two-second slot for a different model with less context.
+            if preferred and left < 8.5:
+                window=left
+            else:
+                window=min(left,6.4 if preferred else 3.5) if later and left>4.5 else left
+            request=dict(d,_firstDeadline=start+window)
         attempted.append(model)
-        answer=call(d,key,model,progress if emit else None)
+        answer=call(request,key,model,progress if emit else None)
         if sent or 'problem' not in answer or (not extended and len(attempted)>=2):break
         if model in blockrun.MODELS and answer.get('scope')=='route':
             skip_block=True
         if 'key' in answer['problem'].lower() or 'No free capacity' in answer['problem']:
             skip_router=True
-    if 'problem' in answer and not sent and reference and not checked:
+    if 'problem' in answer and not sent and reference and not checked and (not deadline or deadline-time.monotonic()>4):
         article=free_reference.lookup(d['text'])
         if article:return dict(article,attempted=attempted)
     if sent and 'problem' in answer:answer=dict(answer,partialSent=True)

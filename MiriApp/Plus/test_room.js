@@ -33,7 +33,7 @@ events.length=0;
 function segment(ms,level){
  for(let i=0;i<ms;i+=8)balanced.process([[new Float32Array(128).fill(level)]])
 }
-segment(1600,.08);segment(416,0);
+segment(1600,.08);segment(536,0);
 a.deepEqual(events.map(e=>e.kind),['start','draft']);
 segment(1500,.09);segment(720,0);
 a.equal(events.at(-1).kind,'draft');

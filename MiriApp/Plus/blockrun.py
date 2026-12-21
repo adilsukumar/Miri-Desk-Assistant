@@ -1,6 +1,7 @@
 """Keyless, opt-in BlockRun. No wallet, redirects, router key or stored notes."""
 import json
 import adil_dialogue
+import shared_context
 import re
 
 HOST = "blockrun.ai"
@@ -33,10 +34,10 @@ def payload(d):
     if d.get("style") == "listen":
         guidance += " Listen without giving unsolicited advice."
     messages = [dict(role="system", content=guidance)]
-    if d.get("blockHistory") is True and d.get("context") is True:
-        for turn in d.get("history", [])[-6:]:
-            if turn.get("role") in ("user", "assistant"):
-                messages.append(dict(role=turn["role"], content=turn["content"]))
+    history=shared_context.shared(d,"blockHistory",6)
+    if history:
+        messages[0]["content"]+=shared_context.RULE
+        messages.extend(history)
     messages[0]["content"]+=adil_dialogue.attune(d["text"],messages[1:])
     messages.append(dict(role="user", content=d["text"]))
     if any(not isinstance(m["content"], str) or SECRET.search(m["content"]) for m in messages):

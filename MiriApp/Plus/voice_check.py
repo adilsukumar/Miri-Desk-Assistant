@@ -65,12 +65,12 @@ with sync_playwright() as pw:
   p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
  if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
  if '--block' in sys.argv or '--extra' in sys.argv:
-  if live or not fresh:raise ValueError('Use synthetic probes without a router key')
+  if (live and '--installed' not in sys.argv) or not fresh:raise ValueError('Use synthetic probes without a router key')
   cloud.NVIDIA_KEY=''
   p.evaluate("""([block,extra])=>{
    if(!$('freeFallback').checked)$('freeFallback').click();
-   if(block)$('blockRoute').click();
-   if(extra)$('extraRoutes').click();
+   if(block&&!$('blockRoute').checked)$('blockRoute').click();
+   if(extra&&!$('extraRoutes').checked)$('extraRoutes').click();
    if(!$('shareHistory').checked)$('shareHistory').click();
    if(block)$('blockHistory').click();
    if(extra)$('extraHistory').click();
@@ -103,6 +103,11 @@ with sync_playwright() as pw:
  const a=audioContext.createAnalyser();a.fftSize=512;duckGain.connect(a);
  const samples=new Float32Array(512);
  window.events=[];
+ const show=bubble;
+ bubble=(text,mine,...rest)=>{
+  if(!mine&&window.t0)events.push(['display',performance.now(),null]);
+  return show(text,mine,...rest)
+ };
  const orig=window.fetch;
  window.fetch=async(url,init)=>{
    if(url==='/voice')events.push(['tts',performance.now(),JSON.parse(init.body).text]);
@@ -184,7 +189,7 @@ with sync_playwright() as pw:
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
  if fresh:
-  out=fixtures/('results/installed.json' if installed else 'fresh.json')
+  out=fixtures/'fresh.json'
   out.parent.mkdir(exist_ok=True)
   out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:

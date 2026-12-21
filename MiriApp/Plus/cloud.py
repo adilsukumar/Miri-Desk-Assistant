@@ -1,12 +1,14 @@
 """Text-only OpenRouter free chat adapter. No tools, files, audio, or provider threads."""
 import http.client
 import select
+import socket
 import threading
 import json
 import re
 import time
 import catalog
 import blockrun
+import shared_context
 import adil_dialogue
 import quota
 import os
@@ -221,7 +223,7 @@ def reply(d, key,emit=None):
         # Whitelist fields instead of forwarding the original payload or keys.
         clean=dict(model=PLAIN[1],cloud=True,text=d['text'])
         if extra and not horde and d.get('context') is True and d.get('extraHistory') is True:
-            clean.update(context=True,history=d.get('history',[])[-4:])
+            clean.update(context=True,history=shared_context.shared(d,'extraHistory',4))
         body=payload(clean)
         body.pop('provider')
         if re.search(r'(?i)(?:sk-or-|sk-free-|nvapi-|ghp_|github_pat_|Bearer |gsk_|kilo_pat_)',body['messages'][1]['content']):
@@ -241,6 +243,7 @@ Treat only user statements as evidence. Never assume unstated details, causes, a
 If evidence is missing, say so. Never claim to see, hear or perform actions. No hidden reasoning or markdown fences."""
             history=[dict(role=h['role'],content=h['content']) for h in clean.get('history',[])
                      if h['role'] in ('user','assistant')]
+            if history:system+=shared_context.RULE
             body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=clean['text'])]
             body["temperature"]=0.35
         else:
@@ -249,6 +252,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             # Free.ai supports plain SSE. Send the same whitelisted messages,
             # without requiring a complete JSON document before first speech.
             body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history)+adil_dialogue.voice_style(d)
+            if history:body["messages"][0]["content"]+=shared_context.RULE
             body["stream"]=True
             if mid==KILO_SUPER:body["reasoning"]={"enabled":False}
             if horde:body["max_tokens"]=480
@@ -266,12 +270,27 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
     if emit and not block:
         body['stream']=True
         if not direct and not public:body['provider']['sort']='latency'
-    conn=checkout(host,18 if block or public or d.get('_quick') else 90)
+    timeout=18 if block or public or d.get('_quick') else 90
+    deadline=d.get('_firstDeadline') if emit or public else None
+    if deadline:
+        timeout=max(.05,min(timeout,deadline-time.monotonic()))
+    conn=checkout(host,timeout)
+    timer=None
+    expired=threading.Event()
+    def expire(sock):
+        expired.set()
+        try:sock.shutdown(socket.SHUT_RDWR)
+        except OSError:pass
     reusable=False
     try:
         if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
         conn.request('POST',path,json.dumps(body),headers)
+        if deadline and conn.sock is not None:
+            timer=threading.Timer(max(.001,deadline-time.monotonic()),expire,args=(conn.sock,))
+            timer.daemon=True
+            timer.start()
         response=conn.getresponse()
+        if expired.is_set():raise TimeoutError
         if response.status==429:return quota.limited(response,direct or public or block)
         if response.status != 200:
             if block:return {'problem':'BlockRun unavailable (HTTP '+str(response.status)+').'}
@@ -284,6 +303,13 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
                                404:'Free model unavailable. Try Free router in Tools.',
                                503:'Free providers are busy. Try again later.'}.get(
                                    response.status,'OpenRouter returned HTTP '+str(response.status)+'.')}
+        if timer and emit and not d.get('_hold'):
+            send=emit
+            def emit(event):
+                if expired.is_set():raise TimeoutError
+                timer.cancel()
+                if conn.sock:conn.sock.settimeout(15)
+                send(event)
         if block or free_stream or (emit and 'text/event-stream' in response.getheader('Content-Type','')):
             plain=block or free_stream
             result=blockrun.read(response,emit,mid) if plain else streamed(response,emit,mid)
@@ -314,11 +340,14 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             if extra and isinstance(served,str) and re.fullmatch(r'[\w./:-]{1,150}',served):
                 answer.update(requested=mid,model=mid.split(':')[0]+':'+served)
             return answer
-    except (OSError,http.client.HTTPException):
+    except (OSError,http.client.HTTPException) as exc:
+        if expired.is_set() or isinstance(exc,TimeoutError):
+            return dict(problem='Provider did not answer in time.',timeout=True)
         return {'problem':'Cannot reach the selected provider. Local commands still work.'}
     except (ValueError,KeyError,TypeError,IndexError):
-        pass
+        if expired.is_set():return dict(problem='Provider did not answer in time.',timeout=True)
     finally:
-        if reusable:recycle(host,conn)
+        if timer:timer.cancel();timer.join()
+        if reusable and not expired.is_set():recycle(host,conn)
         else:conn.close()
     return {'problem':'I could not verify the answer format. Try a different free model.'}

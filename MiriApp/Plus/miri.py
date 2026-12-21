@@ -132,11 +132,16 @@ class Handler(BaseHTTPRequestHandler):
                         from neural_voice import warm_fast
                         warm_fast()
                 result=room(raw,self.headers.get('X-Lang','auto'),self.path)
+                if self.path=='/room-pcm' and result.get('text'):
+                    from answer_checks import spoken_units
+                    result['text']=spoken_units(result['text'])
             elif self.path in ('/listen','/ambient'): result=transcribe(raw,self.path=='/ambient',self.headers.get('X-Lang','auto'))
             else:
                 d=json.loads(raw)
                 if self.path in ('/stream','/chat','/adil/v1/chat','/adil/v1/stream'):
                     d.pop('_nim',None)
+                    d.pop('_firstDeadline',None)
+                    d.pop('_hold',None)
                     direct=self.headers.get('X-Nim','')
                     if direct and d.get('fallback'):
                         if not re.fullmatch(r'nvapi-[A-Za-z0-9_-]{16,250}',direct):raise ValueError
@@ -149,7 +154,7 @@ class Handler(BaseHTTPRequestHandler):
                     with adil.lock:
                         result=dict(rows=adil.route_health.snapshot(adil.cooldown,adil.quota.status(self.server.api_key)))
                 elif self.path=='/quota':result=adil.quota.status(self.server.api_key)
-                elif self.path=='/status': result=dict(freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
+                elif self.path=='/status': result=dict(sharedDefaults=getattr(self.server,'shared_defaults',False),freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':
                     from neural_voice import synthesize
                     self.send(synthesize(d['text'],d['voice'],float(d['rate'])),'audio/wav')
@@ -248,6 +253,7 @@ def run(open_window=True):
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         # Per-install permission, never distributed with the public project.
         server.free_defaults=(ROOT/'private/free-ai.enabled').is_file() and '--test' not in sys.argv
+        server.shared_defaults=server.free_defaults and (ROOT/'private/shared-turns.enabled').is_file()
         server.api_key=''
         with contextlib.suppress(Exception):
             server.api_key=load_secret()

@@ -1,0 +1,233 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -2017,
+        "Miri, a wooden raft weighs 600 newtons and floats at rest."
+      ],
+      [
+        "stt",
+        526,
+        "Miri, a wooden raft weighs 600 nautons and floats at rest. What is the weight of the water at displaces?"
+      ],
+      [
+        "cloud",
+        840,
+        null
+      ],
+      [
+        "display",
+        9481,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from Free.ai, Kilo, BlockRun. I could not verify the answer format. Try a different free model.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.984,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": null,
+        "seconds": 3.578,
+        "problem": "Cannot reach the selected provider. Local commands still work.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": null,
+        "seconds": 4.063,
+        "problem": "I could not verify the answer format. Try a different free model.",
+        "history": 0
+      }
+    ],
+    "question": "Miri, a wooden raft weighs six hundred newtons and floats at rest. What is the weight of the water it displaces?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1586,
+        "Miri, now at a crate weighing 90 newtons."
+      ],
+      [
+        "stt",
+        521,
+        "Miri now add a crate weighing 90 newtons. If it still floats, what changes?"
+      ],
+      [
+        "cloud",
+        794,
+        null
+      ],
+      [
+        "display",
+        9475,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from BlockRun, Kilo. Cannot reach the selected provider. Local commands still work.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "block:nvidia/nemotron-3-super-120b",
+        "model": null,
+        "seconds": 3.531,
+        "problem": "I could not verify the answer format. Try a different free model.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-lightning:free",
+        "model": null,
+        "seconds": 5.141,
+        "problem": "Cannot reach the selected provider. Local commands still work.",
+        "history": 0
+      }
+    ],
+    "question": "Miri, now add a crate weighing ninety newtons. If it still floats, what changes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2982,
+        "Miri, my best friend moved away."
+      ],
+      [
+        "stt",
+        -583,
+        "I am happy for him, but I feel forgotten."
+      ],
+      [
+        "stt",
+        674,
+        "I am happy for him but I feel forgotten. Please just listen."
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from BlockRun, Kilo. Cannot reach the selected provider. Local commands still work.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, my best friend moved away. I am happy for him but I feel forgotten. Please just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2773,
+        "Miri, actually I know he cares."
+      ],
+      [
+        "stt",
+        -1310,
+        "Miri, actually I know he cares. I miss our evening walks."
+      ],
+      [
+        "stt",
+        515,
+        "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?"
+      ],
+      [
+        "cloud",
+        796,
+        null
+      ],
+      [
+        "display",
+        1189,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "Free limit reached. Try another available route.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "block:nvidia/nemotron-3.5-lightning",
+        "model": null,
+        "seconds": 0.391,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      }
+    ],
+    "question": "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2115,
+        "Miri, a printer makes 18 pages in 3 minutes."
+      ],
+      [
+        "stt",
+        489,
+        "Miri, a printer makes 18 pages in 3 minutes. How many pages can it print in 8 minutes?"
+      ],
+      [
+        "cloud",
+        1499,
+        null
+      ],
+      [
+        "display",
+        1504,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 19:45:49 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, a printer makes eighteen pages in three minutes. How many pages can it print in eight minutes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1063,
+        "Miri, what if it stops for two of those eight minutes?"
+      ],
+      [
+        "stt",
+        423,
+        "Miri, what if it stops for two of those eight minutes? Explain the change."
+      ],
+      [
+        "cloud",
+        771,
+        null
+      ],
+      [
+        "display",
+        778,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "OpenRouter free quota exhausted. Reset 21 Dec 2026 at 19:45:49 India Standard Time. Local tools remain available.",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, what if it stops for two of those eight minutes? Explain the change."
+  }
+]

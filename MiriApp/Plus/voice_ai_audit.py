@@ -8,7 +8,7 @@ from voice_probes import QUESTIONS
 
 
 def audit(rows):
-    if [r["question"] for r in rows] not in (QUESTIONS[24:30],QUESTIONS[30:36]):
+    if [r["question"] for r in rows] not in (QUESTIONS[24:30],QUESTIONS[30:36],QUESTIONS[36:42]):
         raise ValueError("Expected a complete paired voice set")
     start=QUESTIONS.index(rows[0]["question"])
     onset = []
