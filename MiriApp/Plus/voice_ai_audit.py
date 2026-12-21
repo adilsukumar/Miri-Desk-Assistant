@@ -1,0 +1,40 @@
+"""Check provider provenance and onset of the three live two-turn voice trials."""
+from pathlib import Path
+from statistics import median
+import json
+import sys
+
+from voice_probes import QUESTIONS
+
+
+def audit(rows):
+    if [r["question"] for r in rows] != QUESTIONS[24:30]:
+        raise ValueError("Expected clips 24–29 in order")
+    onset = []
+    for i, row in enumerate(rows):
+        success = [a for a in row["attempts"] if a.get("model") and not a.get("problem")]
+        audio = [t for k,t,_ in row["events"] if k == "audio"]
+        generated = len(success) == 1 and bool(row["reply"]) and any(
+            k == "cloud" for k,_,_ in row["events"])
+        if not generated or not audio:
+            print(i+24, "missing AI reply or speech")
+            continue
+        provider = success[0]
+        if provider["history"] != (i % 2)*2:
+            print(i+24, "conversation history mismatch")
+            continue
+        voice = next((v for k,_,v in row["events"] if k=="tts"), "")
+        if not voice or voice.strip() not in row["reply"][0] or audio[0]<0:
+            print(i+24, "unverified spoken opening")
+            continue
+        onset.append(audio[0])
+        print(i+24, provider["model"], audio[0], "ms", voice)
+    print("Verified", len(onset), "of",len(rows), "median ms",median(onset) if onset else None,
+          "under or at two seconds", sum(ms<=2000 for ms in onset))
+    return len(onset)==len(rows)
+
+
+if __name__=="__main__":
+    passed = [audit(json.loads(Path(name).read_text(encoding="utf8")))
+              for name in sys.argv[1:] or ["voice-test/fresh.json"]]
+    sys.exit(0 if all(passed) else 1)

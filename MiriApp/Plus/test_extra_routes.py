@@ -44,7 +44,7 @@ class BackupTests(unittest.TestCase):
         with patch.object(cloud, "reply", side_effect=interrupted) as ask:
             result = adil.reply(dict(self.d, block=True), "", lambda event: None)
             self.assertTrue(result["partialSent"])
-            self.assertIn(result["attempted"][0], blockrun.MODELS)
+            self.assertEqual(result["attempted"], [FREE])
             self.assertEqual(ask.call_count, 1)
 
     def test_privacy(self):

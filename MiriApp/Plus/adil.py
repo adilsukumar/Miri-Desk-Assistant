@@ -128,7 +128,7 @@ def routes(d,key,task):
     normal=[m for m in candidates if not m.startswith(catalog.NIM)]
     public=available_public() if d.get('public') is True else []
     independent=[]
-    if d.get('block') is True:
+    if d.get('block') is True and d.get('fallback') is True:
         independent=available_public(blockrun.MODELS)
         independent.sort(key=lambda m:first_words.get((task,m),2.5 if m==blockrun.MODELS[0] else 5))
     extended=d.get('extraRoutes') is True and d.get('fallback') is True and d['model']==AUTO
@@ -141,6 +141,16 @@ def routes(d,key,task):
         if followup:
             backups=(independent[:1]+extras if d.get("blockHistory") is True
                      else extras+independent[:1])+public[:1]
+        if independent and extras:
+            # Keep providers that can see this follow-up ahead of stateless calls.
+            def speed(model):
+                block=model in blockrun.MODELS
+                shared=d.get('blockHistory' if block else 'extraHistory') is True
+                history=bool(d.get('context') and d.get('history'))
+                estimate=1.4 if model=='freeai:auto' else 2.5 if block else 6
+                return (history and (not shared or model in cloud.PUBLIC),
+                        first_words.get((task,model),estimate))
+            with lock:backups.sort(key=speed)
         if blocked:return direct[:1]+backups
     public=independent+public
     if blocked:

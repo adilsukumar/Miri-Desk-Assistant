@@ -201,6 +201,7 @@ def recycle(host,conn):
 def reply(d, key,emit=None):
     mid=d['model']
     extra=mid in EXTRA
+    free_stream=mid=='freeai:auto' and emit is not None
     public=mid in PUBLIC or extra
     direct=mid.startswith(catalog.NIM)
     headers={'Content-Type':'application/json'}
@@ -238,9 +239,15 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             body["temperature"]=0.35
         else:
             host=OVH_HOST
-        # These routes do not enforce our response schema. Never speak a
-        # partial that could fail validation and then be replaced by a retry.
-        emit=None
+        if free_stream:
+            # Free.ai supports plain SSE. Send the same whitelisted messages,
+            # without requiring a complete JSON document before first speech.
+            body["messages"][0]["content"]=blockrun.SYSTEM
+            if d.get("depth")=="brief":body["messages"][0]["content"]+=" Keep the whole reply short."
+            if d.get("style")=="listen":body["messages"][0]["content"]+=" Listen without unsolicited advice."
+        else:
+            # OVH and Kilo use unverified JSON. Buffer until fully validated.
+            emit=None
     else:
         if direct:key=d.get('_nim') or NVIDIA_KEY
         if not key:return {'problem':'No free key connected. Open Tools to connect OpenRouter.'}
@@ -268,12 +275,9 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
                                404:'Free model unavailable. Try Free router in Tools.',
                                503:'Free providers are busy. Try again later.'}.get(
                                    response.status,'OpenRouter returned HTTP '+str(response.status)+'.')}
-        if block:
-            answer=blockrun.read(response,emit,mid)
-            reusable=response.isclosed() and not response.will_close
-            return answer
-        if emit and 'text/event-stream'  in response.getheader('Content-Type',''):
-            result=streamed(response,emit,d['model'])
+        if block or free_stream or (emit and 'text/event-stream' in response.getheader('Content-Type','')):
+            plain=block or free_stream
+            result=blockrun.read(response,emit,mid) if plain else streamed(response,emit,mid)
             # Drain the final SSE delimiter before reusing a live TLS socket.
             if response.will_close is False and response.chunked is True and conn.sock is not None:
                 try:
@@ -283,6 +287,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
                 except (OSError,http.client.HTTPException):
                     # The answer already arrived. A late trailer only costs socket reuse.
                     pass
+            if plain:return result
         else:
             result=json.loads(response.read(1_000_000))
         choice=result['choices'][0]

@@ -4,7 +4,7 @@ import re
 
 HOST = "blockrun.ai"
 MODELS = tuple("block:" + m for m in (
-    "nvidia/nemotron-3-super-120b", "nvidia/nemotron-3.5-lightning",
+    "poolside/laguna-xs-2.1", "nvidia/nemotron-3-super-120b", "nvidia/nemotron-3.5-lightning",
     "nvidia/nemotron-3-ultra-550b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
 SECRET = re.compile(r"(?i)(?:sk-or-|sk-free-|gsk_|kilo_pat_|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
 SYSTEM = """You are Miri, a kind, precise desk companion. Answer directly in natural English.
@@ -14,7 +14,8 @@ for brevity or a single sentence. For emotional topics acknowledge both sides wi
 When asked for just one thing, give exactly one. If asked to listen, celebrate, or skip tips,
 respond with warmth in one sentence and stop. Do not suggest a next step or ask a question.
 Do not assume an unstated level of preparation, cause, feeling or personal detail.
-Use previous turns only when relevant. Never invent memories or claim to perform actions.
+Only use earlier turns when relevant. For drafts match the stated relationship. Never add
+declarations of love, promises, blame or apologies the user did not request. Never invent memories or claim to perform actions.
 Use plain text for speech. Never output hidden reasoning, JSON or thought tags."""
 
 
@@ -43,10 +44,12 @@ def payload(d):
 
 
 def read(response, emit, requested):
+    """Process plain-text SSE from a permitted provider without speaking reasoning."""
     raw = ""
     model = "unreported"
     spoken = ""
     finish = None
+    sent_clause = False
     for line in response:
         if not line.startswith(b"data:"):
             continue
@@ -74,6 +77,12 @@ def read(response, emit, requested):
             if raw.lstrip().startswith(("<", "{", "[", "```")):
                 raise ValueError("Unexpected reply format")
             boundary = re.search(r"(?<=[.!?])\s+|\n\n",raw)
+            if not boundary and len(raw)>38:
+                # Let the existing browser speech queue start on a complete clause.
+                clause=re.search(r"^.{18,70}?[,;:]\s+\S",raw)
+                if clause and emit and not sent_clause:
+                    emit({"partial":dict(spoken=raw.strip(),details="")})
+                    sent_clause=True
             if boundary and raw[:boundary.start()].strip():
                 spoken = raw[:boundary.start()].strip()
                 if emit:
@@ -81,4 +90,4 @@ def read(response, emit, requested):
     if finish != "stop" or not raw.strip():
         raise ValueError("Incomplete stream")
     return dict(spoken=spoken or raw.strip(), details=raw.lstrip()[len(spoken):].strip() if spoken else "",
-                model="block:"+model, face="Gentle", requested=requested)
+                model=requested.split(":")[0]+":"+model, face="Gentle", requested=requested)

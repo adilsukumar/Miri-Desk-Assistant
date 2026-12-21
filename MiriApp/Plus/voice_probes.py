@@ -25,6 +25,12 @@ QUESTIONS = [
     "Miri, how many hours are in three weeks?",
     "Miri, I finally finished my painting. I am so proud of myself.",
     "Miri, I feel exhausted and I still have so much work to do.",
+    "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?",
+    "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option.",
+    "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?",
+    "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her.",
+    "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?",
+    "Miri, what if it spends equal time at each speed instead? Explain why the answer changes.",
 ]
 if __name__ == "__main__":
     import neural_voice

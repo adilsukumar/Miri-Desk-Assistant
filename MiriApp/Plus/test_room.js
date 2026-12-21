@@ -35,7 +35,9 @@ function segment(ms,level){
 }
 segment(1600,.08);segment(416,0);
 a.deepEqual(events.map(e=>e.kind),['start','draft']);
-segment(1500,.09);segment(512,0);
+segment(1500,.09);segment(720,0);
+a.equal(events.at(-1).kind,'draft');
+segment(32,0);
 a.deepEqual(events.map(e=>e.kind),['start','draft','draft','end']);
 a.equal(events.at(-1).serial,2);
-console.log('PASS 416 ms intra-question pause preserved, stale transcript replaced');
+console.log('PASS 720 ms intra-question pause preserved, stale transcript replaced');

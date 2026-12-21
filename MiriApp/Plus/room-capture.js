@@ -32,7 +32,9 @@ class RoomCapture extends AudioWorkletProcessor {
    this.tail=voiced?0:this.tail+ms;
   }
   const speech=this.duration-this.tail;
-  const pause=speech<850?Math.max(752,this.pause):this.pause;
+  // Compound questions often have a sentence break longer than half a second.
+  // Keep Quick explicit. Balanced can overlap local decoding with that pause.
+  const pause=speech<850||(this.pause===512&&speech>2000)?Math.max(752,this.pause):this.pause;
   // A local draft can overlap the end pause. More speech invalidates that draft.
   if(voiced)this.preview=false;
   const final=this.tail>=pause||this.duration>30000;

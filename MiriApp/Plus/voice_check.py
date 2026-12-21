@@ -14,10 +14,17 @@ if fresh:
   probes=[probes[int(i)] for i in sys.argv[sys.argv.index('--only')+1].split(',')]
  report=[]
 import miri,neural_voice,cloud
+attempts=[]
 original=cloud.reply
 def debug(d,k,emit):
  start=time.monotonic()
- result=original(d,k,emit)
+ first=None
+ def forward(event):
+  nonlocal first
+  if first is None:first=round(time.monotonic()-start,3)
+  emit(event)
+ result=original(d,k,forward if emit else None)
+ attempts.append(dict(first=first,requested=d['model'],model=result.get('model'),seconds=round(time.monotonic()-start,3),problem=result.get('problem'),history=len(d.get('history',[]))))
  print(d['model'],round(time.monotonic()-start,2),result.get('problem','ok'),flush=True)
  return result
 cloud.reply=debug
@@ -40,6 +47,18 @@ with sync_playwright() as pw:
  if '--reference' in sys.argv:
   p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
  if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
+ if '--block' in sys.argv or '--extra' in sys.argv:
+  if live or not fresh:raise ValueError('Use synthetic probes without a router key')
+  cloud.NVIDIA_KEY=''
+  p.evaluate("""([block,extra])=>{
+   if(!$('freeFallback').checked)$('freeFallback').click();
+   if(block)$('blockRoute').click();
+   if(extra)$('extraRoutes').click();
+   if(!$('shareHistory').checked)$('shareHistory').click();
+   if(block)$('blockHistory').click();
+   if(extra)$('extraHistory').click();
+   $('cloudPreview').checked=false;$('earlyVoice').checked=true
+  }""",['--block' in sys.argv,'--extra' in sys.argv])
  if '--public' in sys.argv:
   if live or not fresh:raise ValueError('Public test is separate from --live')
   p.evaluate('''()=>{
@@ -102,7 +121,7 @@ with sync_playwright() as pw:
    }
   }''')
  p.click('#roomStart')
- wait("roomNode!==null||!$('roomStart').disabled&&!ambient",timeout=45000)
+ wait("roomNode!==null||!$('roomStart').disabled&&!ambient",timeout=150000)
  print('start',p.evaluate("[$('roomState').textContent,$('notice').textContent,!!roomNode]"),errors,flush=True)
  assert p.evaluate('!!roomNode')
  p.wait_for_timeout(550)
@@ -110,6 +129,8 @@ with sync_playwright() as pw:
   if i.startswith('!'):
    p.evaluate("say('The first thing to remember is that the Moon goes around Earth once every month. Let us look at this a little more carefully. This is a long explanation that should get interrupted.',true)")
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
+  if '--pairs' in sys.argv and len(report)%2==0:p.evaluate('clearChat()')
+  attempts.clear()
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
   if fresh:
@@ -122,6 +143,7 @@ with sync_playwright() as pw:
     p.evaluate("stop()")
    row=p.evaluate("""()=>({events:events.map(([k,t,s])=>[k,Math.round(t-t0),s]),
     reply:historyTurns.slice(beforeTurns).filter(h=>h.role==='assistant').map(h=>h.content),voice:$('voice').value,timing:$('timing').textContent,notice:$('notice').textContent})""")
+   row['attempts']=attempts.copy()
    row['question']=QUESTIONS[int(i[5:])]
    print(i,json.dumps(row['events']),flush=True)
    report.append(row)

@@ -1593,7 +1593,7 @@ on('roomStart',async()=>{
   await Promise.all([ctx.resume(),ctx.audioWorklet.addModule('/room-capture.js'),api('warm-ear',{},signal)]);
   if(!current())return;
   const capture=roomNode=new AudioWorkletNode(ctx,'room-capture',{numberOfOutputs:0});
-  let latest=0,pending=0,draft=null;
+  let latest=0,pending=0,draft=null,decoding=false;
   const readyState=()=>roomStatus('Listening · say “Miri”');
   capture.port.onmessage=async({data})=>{
    if(!current())return;
@@ -1603,8 +1603,10 @@ on('roomStart',async()=>{
     roomStatus('Hearing speech…');return
    }
    if(data.kind==='draft'){
-    if(pending||((speaking||request)&&!$('barge').checked))return;
-    const value=api('room-pcm',new Blob([data.audio]),signal).catch(()=>null);
+    // Keep stale previews from queuing behind the local recognizer.
+    if(decoding||pending||((speaking||request)&&!$('barge').checked))return;
+    decoding=true;
+    const value=api('room-pcm',new Blob([data.audio]),signal).catch(()=>null).finally(()=>{decoding=false});
     draft={id:data.id,serial:data.serial,value};return
    }
    const version=discardHearing;
