@@ -34,6 +34,15 @@ def run(live, extras=False):
                 p.check('#extraRoutes')
                 assert not p.is_checked('#blockRoute') and not p.is_checked('#extraHistory')
                 if live:p.check('#blockRoute')
+                else:
+                    p.check('#blockRoute')
+                    p.check('#shareHistory')
+                    for control in ('blockHistory','extraHistory','continuity'):
+                        p.check('#'+control)
+                    p.uncheck('#shareHistory')
+                    for control in ('blockHistory','extraHistory','continuity'):
+                        assert p.is_disabled('#'+control) and not p.is_checked('#'+control)
+                    p.uncheck('#blockRoute')
             p.uncheck('#cloudPreview')
             p.click('[data-tab=chat]')
             p.evaluate('setVolume(0)')

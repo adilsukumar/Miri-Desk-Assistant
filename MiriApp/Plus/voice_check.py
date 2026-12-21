@@ -43,6 +43,7 @@ if installed:
  if not (live and fresh and '--pairs' in sys.argv and '--intro' in sys.argv):
   raise ValueError('Installed route check requires --live --fresh --pairs --intro')
  server.free_defaults=(miri.ROOT/'private/free-ai.enabled').is_file()
+ server.shared_defaults=(miri.ROOT/'private/shared-turns.enabled').is_file()
  if not server.free_defaults:raise ValueError('This installation has no free AI default permission')
 threading.Thread(target=server.serve_forever,daemon=True).start()
 if not fresh:neural_voice.synthesize('Ready.','lessac')
@@ -60,7 +61,8 @@ with sync_playwright() as pw:
  p.goto(f'http://127.0.0.1:{server.server_port}')
  wait("neural")
  if installed:
-  assert p.evaluate("['cloudOn','freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked&&!$('blockHistory').checked&&!$('extraHistory').checked")
+  assert p.evaluate("['cloudOn','freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked")
+  assert p.evaluate("shared=>['blockHistory','extraHistory','continuity'].every(id=>$(id).checked===shared)",server.shared_defaults)
  if '--reference' in sys.argv:
   p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
  if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
@@ -72,8 +74,8 @@ with sync_playwright() as pw:
    if(block&&!$('blockRoute').checked)$('blockRoute').click();
    if(extra&&!$('extraRoutes').checked)$('extraRoutes').click();
    if(!$('shareHistory').checked)$('shareHistory').click();
-   if(block)$('blockHistory').click();
-   if(extra)$('extraHistory').click();
+   if(block&&!$('blockHistory').checked)$('blockHistory').click();
+   if(extra&&!$('extraHistory').checked)$('extraHistory').click();
    $('cloudPreview').checked=false;$('earlyVoice').checked=true
   }""",['--block' in sys.argv,'--extra' in sys.argv])
  if '--public' in sys.argv:

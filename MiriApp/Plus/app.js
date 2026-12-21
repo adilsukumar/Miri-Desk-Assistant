@@ -1795,6 +1795,8 @@ function syncCloud(){
  for(const id of ['shareHistory','shareMemory']){
   $(id).disabled=!enabled;if(!enabled)$(id).checked=false
  }
+ $('blockHistory').disabled=!enabled||!$('blockRoute').checked||!$('freeFallback').checked||!$('shareHistory').checked;
+ if($('blockHistory').disabled)$('blockHistory').checked=false;
  $('extraHistory').disabled=!enabled||!$('extraRoutes').checked||!$('freeFallback').checked||!$('shareHistory').checked;
  if($('extraHistory').disabled)$('extraHistory').checked=false;
  $('continuity').disabled=!enabled||!$('shareHistory').checked||!($('blockHistory').checked||$('extraHistory').checked);
