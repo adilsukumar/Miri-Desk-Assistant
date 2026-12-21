@@ -30,6 +30,12 @@ def debug(d,k,emit):
 cloud.reply=debug
 server=miri.ThreadingHTTPServer(('127.0.0.1',0),miri.Handler)
 server.api_key=miri.load_secret() if live else ''
+installed='--installed' in sys.argv
+if installed:
+ if not (live and fresh and '--pairs' in sys.argv and '--intro' in sys.argv):
+  raise ValueError('Installed route check requires --live --fresh --pairs --intro')
+ server.free_defaults=(miri.ROOT/'private/free-ai.enabled').is_file()
+ if not server.free_defaults:raise ValueError('This installation has no free AI default permission')
 threading.Thread(target=server.serve_forever,daemon=True).start()
 if not fresh:neural_voice.synthesize('Ready.','lessac')
 with sync_playwright() as pw:
@@ -44,6 +50,8 @@ with sync_playwright() as pw:
    p.wait_for_timeout(40)
  p.goto(f'http://127.0.0.1:{server.server_port}')
  wait("neural")
+ if installed:
+  assert p.evaluate("['cloudOn','freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked&&!$('blockHistory').checked&&!$('extraHistory').checked")
  if '--reference' in sys.argv:
   p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
  if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
@@ -167,7 +175,9 @@ with sync_playwright() as pw:
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
  if fresh:
-  (fixtures/'fresh.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+  out=fixtures/('results/installed.json' if installed else 'fresh.json')
+  out.parent.mkdir(exist_ok=True)
+  out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:
   (fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
  p.click('#live')

@@ -1219,6 +1219,14 @@ async function streamReply(body,job,sent){
   if(!draft.lastChild.textContent)Round.show(shown);else Round.extend(shown);
   draft.lastChild.textContent=shown;
   if(!live||calculation||!intro.startsWith(spoken))return;
+  const opening=!spoken&&Actions.openingClause(intro);
+  if(opening&&validateReply(intro)===intro){
+   const first=intro.slice(0,opening);
+   if(validateReply(first)===first){
+    say(first,true,queue('AI voice'));
+    spoken=first
+   }
+  }
   const split=part.introComplete||part.details?intro.length:([...intro.matchAll(/(?<=[.!?])\s+(?=\S)|(?<=[:,;])\s+(?=\S)/g)].filter(m=>m.index>=spoken.length+14||/[.!?]/.test(intro[m.index-1])).at(-1)?.index??-1);
   if(split<1)return;
   const prefix=intro.slice(0,split);
@@ -1607,6 +1615,7 @@ on('roomStart',async()=>{
     if(decoding||pending||((speaking||request)&&!$('barge').checked))return;
     decoding=true;
     const value=api('room-pcm',new Blob([data.audio]),signal).catch(()=>null).finally(()=>{decoding=false});
+    value.then(r=>{if(current()&&data.id===latest&&r?.text&&Actions.addressed(r.text)!==null)prepareChat()});
     draft={id:data.id,serial:data.serial,value};return
    }
    const version=discardHearing;
@@ -1648,10 +1657,21 @@ tick();setInterval(tick,10000);clearChat();react('Curious','Type freely or say â
 function canChat(){
  return ready||$('freeFallback').checked&&!!(nimAvailable||nimKey||$('blockRoute').checked||$('reference').checked||$('publicRoute').checked||$('extraRoutes').checked)
 }
-function startChat(){
+let lastPrepare=-Infinity;
+function prepareChat(){
+ if(!$('cloudOn').checked||$('cloudPreview').checked||!canChat()||$('mode').value==='strict'||sleep)return;
+ const now=performance.now();
+ if(now-lastPrepare<8500)return;
+ lastPrepare=now;
+ // No text or audio leaves the browser through this hook.
+ api('prepare-chat',{cloud:true,fallback:$('freeFallback').checked,nim:!!nimKey,
+  block:$('blockRoute').checked,public:$('publicRoute').checked,extraRoutes:$('extraRoutes').checked}).catch(()=>{})
+}
+$('message').addEventListener('input',()=>{if($('message').value.trim().length>=3)prepareChat()});
+function startChat(keyless=false){
  $('cloudOn').disabled=!canChat();
- if(!ready)return disableCloud();
- $('cloudOn').checked=true;$('shareHistory').checked=true;
+ if(!canChat()||(!ready&&!keyless))return disableCloud();
+ $('cloudOn').checked=true;$('shareHistory').checked=!!ready;
  $('cloudPreview').checked=false;$('shareMemory').checked=false;
  syncCloud()
 }
@@ -1697,7 +1717,13 @@ api('status').then(data=>{
   tab('tools');$('rememberKey').checked=!!data.streaming;
   $('freeKey').focus();$('tools').scrollTop=0
  }
- startChat();status()
+ if(data.freeDefaults&&location.hash!=='#setup'){
+  for(const id of ['freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'])$(id).checked=true;
+  $('blockHistory').disabled=false;
+  $('extraHistory').checked=$('blockHistory').checked=false;
+  showLimit(data.quota)
+ }
+ startChat(data.freeDefaults&&location.hash!=='#setup');status()
 }).catch(()=>tell('Reopen Miri with the launcher.'));
 function approveText(body){
  const dialog=$('outbound');

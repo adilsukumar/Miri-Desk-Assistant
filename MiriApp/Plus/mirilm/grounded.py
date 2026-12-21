@@ -164,10 +164,49 @@ def average_speed(q):
                        f"{length} × {scale} ÷ {seconds} {'≈' if phrase else '='} {result}")
 
 
+_RATE = r"(\d{1,6}(?:\.\d{1,3})?)"
+_KPH = r"(?:kmph|km/h|kph|(?:km|kilomet(?:er|re)s) per hour)"
+_HALVES = re.compile(
+    rf"(?:(?:a|the) (?:train|bus|car|cyclist|runner) (?:covers|travels|goes)|i (?:travel|drive|run|cycle)) "
+    rf"(?:the )?first half of (?:a |the |my )?(route|trip|journey|distance|time) at {_RATE} ?{_KPH},? "
+    rf"(?:and )?(?:the )?(?:second|other|remaining) half at {_RATE}(?: ?{_KPH})?"
+    r"[,.?]? (?:what(?:'s| is) (?:the |my |its )?average speed|find the average speed)(?: and why)?")
+_EQUAL = re.compile(
+    rf"(?:what(?:'s| is) (?:the |my )?average speed (?:for|if i spend) )?"
+    rf"equal (time|distance)s? at {_RATE} ?{_KPH} and {_RATE}(?: ?{_KPH})?(?: and why)?")
+_SWITCH = re.compile(
+    r"what if (?:it spends|i spend|it covers|i cover|we spend|we cover) equal (time|distance)s? at each speed"
+    r"(?: instead| in stead| and stead| and stat)?(?:[?.] explain why(?: the answer changes)?)?")
+
+
+def split_speed(q, prev, previous):
+    """Two constant-speed segments only. Never infer a missing unit or a stop."""
+    switch = _SWITCH.fullmatch(q)
+    source = previous if switch else None
+    prompt = prev if switch else q
+    match = _HALVES.fullmatch(prompt) or _EQUAL.fullmatch(prompt)
+    if not match:
+        return None
+    a, b = map(Decimal, match.groups()[1:])
+    if not a or not b:
+        return None
+    if (switch or match)[1] == "time":
+        speed = (a+b)/2
+        work = f"Each speed lasts just as long. ({a} + {b}) ÷ 2"
+    else:
+        speed = 2*a*b/(a+b)
+        work = f"Equal distances give the slower speed more time. 2 × {a} × {b} ÷ ({a} + {b})"
+    rounded = speed.quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
+    value = format(rounded.normalize(), "f")
+    about = "About " if speed != rounded else ""
+    return calculation(f"{about}{value} kilometers per hour.",
+                       f"{work} {'≈' if about else '='} {value} km/h.", source)
+
+
 def calculate(text, previous=""):
     q, prev = normalize_time(clean(text)), normalize_time(clean(previous))
     expanded=expand_units(q)
-    converted=convert(expanded) or average_speed(expanded) or compare_mass(expanded)
+    converted=split_speed(q,prev,previous) or convert(expanded) or average_speed(expanded) or compare_mass(expanded)
     if converted:
         return converted
     for pattern, solve in [(TIME,split_time), (BUDGET,split_budget), (PRICE,discount)]:

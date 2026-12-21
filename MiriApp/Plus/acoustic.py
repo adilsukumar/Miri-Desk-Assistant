@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import csv, io, threading, sys
 import numpy as np
@@ -44,7 +45,7 @@ def recognize(raw,ambient=False,hint='auto'):
 def load_ear():
     global stt
     if stt is None:
-        stt=WhisperModel(str(DIR),device='cpu',compute_type='int8',local_files_only=True,cpu_threads=4)
+        stt=WhisperModel(str(DIR),device='cpu',compute_type='int8',local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
 
 def room(raw,language,path):
     if path=='/warm-ear':

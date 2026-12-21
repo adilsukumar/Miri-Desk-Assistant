@@ -47,3 +47,17 @@ a.ok(bill.reply.includes('Tax at 5% = 11.10'));
 a.equal(x.parse('What is 25% of 10, then add 5% tax on the discounted price?').reply.split('\n')[0],'The total after discount and tax is 7.88.');
 a.equal(x.parse('What is 25% of 10, then add 5% tax on the original price?'),null);
 a.equal(x.parse('What is 7.5% of 240? Then calculate to 5% tax on the discounted price.').reply,bill.reply);
+
+for(const [text,first] of [
+ ['40 km per hour because travel time differs.', '40 km per hour'],
+ ['45 kmph, since time now drives the average.', '45 kmph,'],
+ ['It moves hot air around but cannot remove heat.', 'It moves hot air around'],
+ ['Only open it if safe because conditions change.', ''],
+ ['I am not only happy but proud.', ''],
+ ['The result is 3.14', ''],
+ ['Take the first step becau', '']
+]){
+ const at=x.openingClause(text);
+ a.equal(text.slice(0,at),first);
+ a.equal(first+text.slice(at),text)
+}

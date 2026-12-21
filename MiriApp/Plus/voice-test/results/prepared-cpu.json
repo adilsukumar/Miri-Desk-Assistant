@@ -1,0 +1,298 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1698,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        765,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        846,
+        null
+      ],
+      [
+        "tts",
+        1840,
+        "It moves hot air around but can't let heat escape."
+      ],
+      [
+        "audio",
+        2288,
+        null
+      ]
+    ],
+    "reply": [
+      "It moves hot air around but can't let heat escape.\n\nA fan only redistributes the air inside the greenhouse. Closing the vents traps warm air and solar heat, so circulating that air doesn't lower the temperature. Think of it like stirring a pot without a lid—the contents stay hot. Opening vents or using exhaust lets hot air leave and cooler air enter. Adding shade or misting can also help reduce heat buildup."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.77s · First text 1.58s · AI voice 2.27s · Answer ready 2.88s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.719,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.016,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2937,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        -911,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        857,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        885,
+        null
+      ],
+      [
+        "tts",
+        1567,
+        "Not if the outside air is hotter."
+      ],
+      [
+        "audio",
+        1862,
+        null
+      ]
+    ],
+    "reply": [
+      "Not if the outside air is hotter.\n\nOpening vents when outdoor air is hotter can actually pull more heat in. A better option is shade outside the greenhouse—shade cloth, a tarp, or whitewash on the glazing blocks solar radiation before it turns into heat inside. If you need airflow, open vents only at night or early morning when outside air cools down, and close them once daytime temperatures rise. Misting or evaporative cooling can help if humidity isn't already high, but shade is usually the most reliable first step."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.83s · First text 1.44s · AI voice 1.80s · Answer ready 4.04s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.562,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.172,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3797,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        -1716,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        786,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        823,
+        null
+      ],
+      [
+        "tts",
+        2555,
+        "Tell her directly that you're proud and genuinely sorry it changed things between you."
+      ],
+      [
+        "audio",
+        3278,
+        null
+      ]
+    ],
+    "reply": [
+      "Tell her directly that you're proud and genuinely sorry it changed things between you.\n\nLead with the friendship, not the title. Say something like, \"I’m proud of this role, and I value our friendship more than the promotion.\" Acknowledge the awkwardness instead of pretending it isn’t there: \"I know this is weird, and I don’t want it to come between us.\" Ask how she’s feeling and listen without defending your achievement. Avoid comparing salaries, responsibilities, or who deserved it more. Offer to keep normal routines, like coffee or chats, but respect it if she needs space. Mixed pride and guilt is understandable; naming both honestly usually lands better than trying to sound humble."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.78s · First text 1.98s · AI voice 3.25s · Answer ready 5.18s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.172,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 4.375,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2753,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        817,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        850,
+        null
+      ],
+      [
+        "tts",
+        1711,
+        "I’m proud of this role,"
+      ],
+      [
+        "tts",
+        1975,
+        "and I value our friendship more than the promotion."
+      ],
+      [
+        "audio",
+        2001,
+        null
+      ]
+    ],
+    "reply": [
+      "I’m proud of this role, and I value our friendship more than the promotion."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.82s · First text 1.39s · Answer ready 1.92s · AI voice 1.98s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.531,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.062,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3139,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        -1624,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        890,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "cloud",
+        925,
+        null
+      ],
+      [
+        "tts",
+        1572,
+        "40 km per hour because each half takes a different time."
+      ],
+      [
+        "audio",
+        2006,
+        null
+      ]
+    ],
+    "reply": [
+      "40 km per hour because each half takes a different time.\n\nAverage speed is total distance divided by total time, not the simple mean of 30 and 60. If the route is 120 km, the first 60 km takes 2 hours and the second takes 1 hour, so 120 km over 3 hours equals 40 kmph. The slower half counts more because it takes longer. This is the harmonic mean: 2 times 30 times 60 divided by 30 plus 60."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.88s · First text 1.40s · AI voice 1.97s · Answer ready 3.01s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.469,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.079,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1612,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        820,
+        "Miri, what if it spends equal time at each speed and stead? Explain why the answer changes."
+      ],
+      [
+        "cloud",
+        839,
+        null
+      ],
+      [
+        "tts",
+        1594,
+        "45 kmph, since time now drives the average."
+      ],
+      [
+        "audio",
+        2099,
+        null
+      ]
+    ],
+    "reply": [
+      "45 kmph, since time now drives the average.\n\nEqual time means equal weight for each speed. For a 1-hour trip, 30 minutes at 30 kmph covers 15 km and 30 minutes at 60 kmph covers 30 km. Total distance is 45 km in 1 hour, so the average speed is 45 kmph, the simple arithmetic mean. With equal distances, the slower half takes longer and pulls the average down to 40 kmph. Because time spent differs, the answer changes."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.80s · First text 1.41s · AI voice 2.03s · Answer ready 4.44s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.578,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.61,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

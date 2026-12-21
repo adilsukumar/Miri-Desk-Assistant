@@ -1,0 +1,377 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1021,
+        "Miri, I feel left out."
+      ],
+      [
+        "stt",
+        739,
+        "Miri, I feel left out. My friends went out without me."
+      ],
+      [
+        "cloud",
+        875,
+        null
+      ],
+      [
+        "tts",
+        1718,
+        "That genuinely hurts."
+      ],
+      [
+        "audio",
+        2011,
+        null
+      ]
+    ],
+    "reply": [
+      "That genuinely hurts.\n\nIt makes sense to feel left out when your friends go out without you. You might wonder whether you said something wrong or whether you still matter to them. Those thoughts can loop and make the disappointment feel bigger. A small next step could be texting one friend to say you missed them and ask how it went, without pressuring anyone to explain. You could also plan something just for yourself tonight so you have something to look forward to. Would you like to talk more about what happened, or would you rather think about what to do next?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.61s · AI voice 1.97s · Answer ready 5.44s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.734,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 4.562,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I feel left out. My friends went out without me."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        629,
+        "Miri, what should I say to them?"
+      ],
+      [
+        "cloud",
+        651,
+        null
+      ],
+      [
+        "tts",
+        1409,
+        "I missed you all."
+      ],
+      [
+        "audio",
+        1597,
+        null
+      ],
+      [
+        "tts",
+        1673,
+        "How was your night out?"
+      ],
+      [
+        "tts",
+        2411,
+        "Let me know when you're free next."
+      ]
+    ],
+    "reply": [
+      "I missed you all. How was your night out? Let me know when you're free next."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.63s · First text 1.26s · AI voice 1.57s · Answer ready 1.86s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.609,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.203,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what should I say to them?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1686,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        753,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        788,
+        null
+      ],
+      [
+        "tts",
+        1339,
+        "A fan moves air around"
+      ],
+      [
+        "tts",
+        1557,
+        "but can't remove heat from the greenhouse."
+      ],
+      [
+        "audio",
+        1584,
+        null
+      ]
+    ],
+    "reply": [
+      "A fan moves air around but can't remove heat from the greenhouse.\n\nClosing the vents traps sunlight as heat inside. An internal fan just circulates that same warm air and its motor adds a little extra heat too. To cool the space, warm air needs to leave and cooler outside air needs to enter, or you need shading or evaporation. Think of stirring soup in a covered pot; stirring spreads the heat, but only uncovering it lets the heat escape. Note that if outside air is hotter than inside, opening vents can make things worse, and fans do not lower the actual temperature like an air conditioner would."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.23s · AI voice 1.55s · Answer ready 4.51s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.454,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.735,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2965,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        -1040,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        769,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        803,
+        null
+      ],
+      [
+        "tts",
+        1677,
+        "Opening vents won't help if outside air is hotter."
+      ],
+      [
+        "tts",
+        2058,
+        "Try shading instead."
+      ],
+      [
+        "audio",
+        2089,
+        null
+      ]
+    ],
+    "reply": [
+      "Opening vents won't help if outside air is hotter. Try shading instead.\n\nYes, opening those vents can still help only if the outside air is cooler than the air inside your greenhouse. If it's hotter outside, opening them lets heat flow in and makes things worse.\n\nA better option is to block sunlight before it enters, such as using shade cloth on the roof or sides, applying a shade paint, or hanging a light-colored sheet during the hottest part of the day. Shading reduces the heat that builds up inside in the first place. You can also evaporatively cool by misting plants or keeping surfaces damp, but this works best when the air isn't too humid.\n\nFor airflow, run fans only after shading so they move cooler air rather than just circulating trapped heat. Check the outside temperature before opening vents, and close them again when it warms up."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.50s · AI voice 2.04s · Answer ready 4.06s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.703,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.266,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3894,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        -1760,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        784,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        797,
+        null
+      ],
+      [
+        "tts",
+        1378,
+        "Own your pride and your guilt together."
+      ],
+      [
+        "audio",
+        1708,
+        null
+      ]
+    ],
+    "reply": [
+      "Own your pride and your guilt together.\n\nSay something like: \"I’m really proud of this promotion, and I also feel awkward because it changes things between us. I value our friendship and don’t want this to come between us.\" Naming both feelings keeps you from sounding smug because you’re not performing only happiness.\n\nPick a private, low-pressure moment—not right after the announcement or in front of others. Keep it short, then ask how she’s feeling and actually listen. She might be happy for you, hurt, jealous, or all at once. Let her reaction exist without fixing it immediately.\n\nAvoid lines like \"I earned it\" or comparisons. Talk about the role, not your superiority, and reaffirm what you like about her friendship outside work.\n\nIf she pulls back, give space rather than chasing reassurance. A small next step could be inviting her to do something you both enjoyed before the promotion, with work off-limits for that hour.\n\nWould you like help drafting the exact opening line?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.78s · First text 1.26s · AI voice 1.67s · Answer ready 6.85s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.469,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 6.047,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2790,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        747,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        796,
+        null
+      ],
+      [
+        "tts",
+        1365,
+        "I’m proud of this promotion,"
+      ],
+      [
+        "audio",
+        1621,
+        null
+      ],
+      [
+        "tts",
+        1657,
+        "and I also feel awkward because it changes things between us."
+      ]
+    ],
+    "reply": [
+      "I’m proud of this promotion, and I also feel awkward because it changes things between us."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.28s · AI voice 1.57s · Answer ready 1.93s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.5,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.141,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3295,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        -1619,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        839,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "tts",
+        871,
+        "40 kilometers per hour."
+      ],
+      [
+        "audio",
+        1096,
+        null
+      ]
+    ],
+    "reply": [
+      "40 kilometers per hour.\n\nEqual distances give the slower speed more time. 2 × 30 × 60 ÷ (30 + 60) = 40 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.83s · Local voice 1.05s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1678,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        699,
+        "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+      ],
+      [
+        "tts",
+        786,
+        "45 kilometers per hour."
+      ],
+      [
+        "audio",
+        1033,
+        null
+      ]
+    ],
+    "reply": [
+      "45 kilometers per hour.\n\nEach speed lasts just as long. (30 + 60) ÷ 2 = 45 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · Local voice 1.00s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

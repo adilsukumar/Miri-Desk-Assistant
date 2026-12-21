@@ -6,6 +6,19 @@ from mirilm.v2_data import EXTRA
 
 
 class Grounding(TestCase):
+    def test_weighted_speed(self):
+        first = "A train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+        self.assertEqual(resolve(first)["answer"], "40 kilometers per hour.")
+        follow = "What if it spends equal time at each speed instead? Explain why the answer changes."
+        self.assertEqual(resolve(follow,first)["answer"], "45 kilometers per hour.")
+        self.assertEqual(resolve(follow,first)["sources"], [first])
+        self.assertFalse(resolve(follow))
+        self.assertIn("45 kilometers",resolve(follow.replace("instead","and stat"),first)["answer"])
+        self.assertIn("36 kilometers",resolve("Equal distances at 24 km/h and 72 km/h")["answer"])
+        self.assertIn("48 kilometers",resolve("Equal time at 24 km/h and 72 km/h")["answer"])
+        for invalid in ("Equal time at 30 kmph and 60 mph", "Equal distances at 0 km/h and 35", first+" Include a stop."):
+            self.assertFalse(resolve(invalid))
+
     def test_tool_coverage(self):
         for (_, (q, follow)), (a, b) in zip(CASES + EXTRA, [
                 ("9 minutes", "7 minutes"), ("Pebble", "blue"),

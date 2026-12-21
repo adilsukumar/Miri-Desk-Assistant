@@ -12,6 +12,7 @@ _ACTION = re.compile(
     r"help me (?:plan|decide|choose|solve|fix)|i (?:want|need|would like) (?:some )?advice|"
     r"how (?:do|can|should) i|ab kya karu[nm]?|kya karna chahiye)\b|अब क्या करूँ|എന്ത് ചെയ്യണം")
 _DRAFT = re.compile(
+    r"\b(?:line|sentence|words?|text|message|something) (?:that )?i (?:can|could|should) (?:send|say|text)\b|"
     r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
     r"\b(?:message|email|note|reply|text|apology|dm|letter|response)\b|"
     r"\b(?:what (?:should|can|do) i (?:text|tell|reply|say to)|how (?:do|can) i (?:reply|respond)|"

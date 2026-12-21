@@ -1,0 +1,293 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -1528,
+        "Miri, a greenhouse gets hotter when I close the vents."
+      ],
+      [
+        "stt",
+        900,
+        "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+      ],
+      [
+        "cloud",
+        981,
+        null
+      ],
+      [
+        "tts",
+        1904,
+        "A fan moves air but does not remove heat."
+      ],
+      [
+        "audio",
+        2322,
+        null
+      ]
+    ],
+    "reply": [
+      "A fan moves air but does not remove heat.\n\nClosing the vents traps solar energy inside the greenhouse. An inside fan only stirs that trapped warm air around; unless it exchanges inside air with cooler outside air, the total heat stays the same. It can also slightly warm the air from the motor.\n\nAnalogy: stirring a pot does not cool the soup; opening the lid lets heat escape.\n\nCheck: if the fan feels cool on your skin, that is evaporative cooling from your sweat, not a lower air temperature. To cool the space, vent to outdoors or add shade."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.90s · First text 1.75s · AI voice 2.28s · Answer ready 4.36s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.766,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.375,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a greenhouse gets hotter when I close the vents. Why can a fan inside fail to cool it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2856,
+        "Miri, now the outside air is even hotter."
+      ],
+      [
+        "stt",
+        -888,
+        "Miri, now the outside air is even hotter. What opening those vents still help?"
+      ],
+      [
+        "stt",
+        964,
+        "Miri, now the outside air is even hotter. What opening those vents still help? Give me a better option."
+      ],
+      [
+        "cloud",
+        989,
+        null
+      ],
+      [
+        "tts",
+        1695,
+        "No, close them now."
+      ],
+      [
+        "audio",
+        1932,
+        null
+      ]
+    ],
+    "reply": [
+      "No, close them now.\n\nOpening vents when outside air is hotter just pulls in hotter air and raises the temperature inside. Keep the greenhouse closed, shade the roof or sides during peak heat, and add thermal mass like water barrels if you have them. Vent only when outdoor temperature drops below indoor temperature, such as evening or early morning."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.95s · First text 1.62s · AI voice 1.89s · Answer ready 2.70s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.641,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.703,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now the outside air is even hotter. Would opening those vents still help? Give me a better option."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3693,
+        "Miri, I got promoted over a close friend."
+      ],
+      [
+        "stt",
+        -1548,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty."
+      ],
+      [
+        "stt",
+        891,
+        "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+      ],
+      [
+        "cloud",
+        913,
+        null
+      ],
+      [
+        "tts",
+        3649,
+        "Focus on her reaction instead of your news."
+      ],
+      [
+        "audio",
+        4073,
+        null
+      ]
+    ],
+    "reply": [
+      "Focus on her reaction instead of your news.\n\nTell her you value the friendship first, then say you were offered the promotion. Use 'I feel' language: 'I feel proud, and I also feel awkward because our roles changed.' Avoid comparing salaries, titles, or workloads. Ask how she feels and listen without defending the decision. If she pulls back, give space rather than pushing reassurance. A small next step could be inviting her for a casual coffee and telling her explicitly that you want to keep supporting her. If she needs time, respect that boundary. Did she find out from you or through official news?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.89s · First text 3.47s · AI voice 4.03s · Answer ready 6.14s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 2.547,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 5.203,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I got promoted over a close friend. I am proud but feel guilty. How do I talk to her without sounding smug?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2663,
+        "Miri, she hates long messages."
+      ],
+      [
+        "stt",
+        863,
+        "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+      ],
+      [
+        "cloud",
+        890,
+        null
+      ],
+      [
+        "tts",
+        1424,
+        "Keep it short and kind."
+      ],
+      [
+        "audio",
+        1748,
+        null
+      ]
+    ],
+    "reply": [
+      "Keep it short and kind.\n\nSay:"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.84s · First text 1.35s · Answer ready 1.68s · AI voice 1.71s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.468,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.797,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, she hates long messages. Turn that advice into one gentle sentence I can send her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3103,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        -1510,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        973,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "cloud",
+        993,
+        null
+      ],
+      [
+        "tts",
+        1624,
+        "The average speed is 40 km per hour."
+      ],
+      [
+        "audio",
+        2185,
+        null
+      ]
+    ],
+    "reply": [
+      "The average speed is 40 km per hour.\n\nBecause the train spends more time travelling at 30 km/h than at 60 km/h, you cannot simply average the two speeds. For any total distance d, each half is d/2. The time taken is (d/2)/30 + (d/2)/60, which simplifies to d/40. So average speed is total distance d divided by total time d/40, giving 40 km/h. This is the harmonic mean of 30 and 60."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.96s · First text 1.50s · AI voice 2.14s · Answer ready 3.26s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.531,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.281,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1568,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        969,
+        "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+      ],
+      [
+        "cloud",
+        990,
+        null
+      ],
+      [
+        "tts",
+        1866,
+        "Equal time means a simple average."
+      ],
+      [
+        "audio",
+        2295,
+        null
+      ]
+    ],
+    "reply": [
+      "Equal time means a simple average.\n\nIf each speed lasts the same amount of time t, the train covers 30t km at 30 km/h and 60t km at 60 km/h. Total distance is 90t km over 2t hours, so average speed equals 90t divided by 2t, which is 45 km/h. The earlier answer was 40 km/h because the route split was by distance, not time: the slower half took longer, pulling the average toward 30. With equal time, both speeds contribute equally, so the average is the arithmetic mean (30 + 60) / 2, which is 45 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.95s · First text 1.75s · AI voice 2.25s · Answer ready 4.22s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.765,
+        "requested": "nvidia/nemotron-3.5-super-vl:free",
+        "model": "nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.234,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]

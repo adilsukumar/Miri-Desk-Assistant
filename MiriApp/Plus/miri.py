@@ -141,8 +141,12 @@ class Handler(BaseHTTPRequestHandler):
                     if direct and d.get('fallback'):
                         if not re.fullmatch(r'nvapi-[A-Za-z0-9_-]{16,250}',direct):raise ValueError
                         d['_nim']=direct
-                if self.path=='/quota':result=adil.quota.status(self.server.api_key)
-                elif self.path=='/status': result=dict(quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
+                if self.path=='/prepare-chat':
+                    import preconnect
+                    preconnect.start(d,self.server.api_key)
+                    result={}
+                elif self.path=='/quota':result=adil.quota.status(self.server.api_key)
+                elif self.path=='/status': result=dict(freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':
                     from neural_voice import synthesize
                     self.send(synthesize(d['text'],d['voice'],float(d['rate'])),'audio/wav')
@@ -239,6 +243,8 @@ def run(open_window=True):
             webbrowser.open(existing)
             return
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
+        # Per-install permission, never distributed with the public project.
+        server.free_defaults=(ROOT/'private/free-ai.enabled').is_file() and '--test' not in sys.argv
         server.api_key=''
         with contextlib.suppress(Exception):
             server.api_key=load_secret()
@@ -254,7 +260,7 @@ def run(open_window=True):
             with contextlib.suppress(OSError):
                 marker.parent.mkdir(parents=True,exist_ok=True)
                 marker.write_text(f'{server.server_port} {INSTANCE}',encoding='ascii')
-        print('Miri',url,'Free key loaded' if server.api_key else 'Local tools only',flush=True)
+        print('Miri',url,'Free key loaded' if server.api_key else 'Keyless AI enabled' if server.free_defaults else 'Local tools only',flush=True)
         def warm_voice():
             try:
                 import neural_voice

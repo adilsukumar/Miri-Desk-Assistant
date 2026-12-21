@@ -1,6 +1,7 @@
 """English speech on CPU. Never loads model paths supplied by a client."""
 import ctypes as ct
 import io
+import os
 import json
 from pathlib import Path
 import re
@@ -55,7 +56,7 @@ def warm_fast():
     with lock:
         if fast_session is None:
             opts=ort.SessionOptions()
-            opts.intra_op_num_threads=4
+            opts.intra_op_num_threads=6 if (os.cpu_count() or 1)>=12 else 4
             opts.inter_op_num_threads=1
             opts.add_session_config_entry('session.intra_op.allow_spinning','0')
             fast_ids=json.loads((BASE/'lessac.json').read_text('utf8'))['phoneme_id_map']

@@ -33,6 +33,11 @@ class Dialogue(unittest.TestCase):
             self.assertNotIn("Listen in this turn",system)
         self.assertNotIn("ready-to-send",self.prompt("Make it warmer.",context=False,history=old)[0])
 
+    def test_spoken_draft_request(self):
+        for q in ("Turn that into one gentle sentence I can send her.",
+                  "Give me a line I could say to my manager."):
+            self.assertIn("ready-to-send",self.prompt(q)[0])
+
     def test_avoid_false_drafting(self):
         for q in ("Don't write a message. Just listen.", "Write code for an error message.",
                   "Translate ‘just listen’ to French.", "How many words are in this text?"):

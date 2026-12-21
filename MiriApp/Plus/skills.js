@@ -186,6 +186,16 @@ const Actions=(()=>{
   return eligible.filter(r=>r.enabled!==false&&!['Miri','Feedback'].includes(r.type)&&
    (r===previous||[...keys(r.text)].some(k=>wanted.has(k))))
  }
- return {parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation,memoryCandidates}
+ // Start a short result before its justification. Only split at an explicit
+ // boundary, and retain the exact character offset for subsequent speech.
+ function openingClause(text){
+  const match=/^(.{6,64}?)\s+(?=(?:because|but|since|so that)\s+\S)/i.exec(text);
+  if(!match)return 0;
+  const prefix=match[1];
+  if(/[\n"“”{}]|(?:^|\s)(?:if|unless|not only|only|except|neither|either)\b/i.test(prefix))return 0;
+  if(/^(?:[\d.,]+)\s+(?:kmph|km\/h|mph|km per hour|hours?|minutes?|seconds?|percent),?$/i.test(prefix))return prefix.length;
+  return prefix.split(/\s+/).length>=4&&/^[\p{L}\p{N}][^.!?]*[\p{L}\p{N}],?$/u.test(prefix)?prefix.length:0
+ }
+ return {openingClause,parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation,memoryCandidates}
 })();
 if(typeof module!=='undefined')module.exports=Actions;

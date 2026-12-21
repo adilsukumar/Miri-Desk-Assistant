@@ -1,0 +1,71 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3230,
+        "Miri, a train covers the first half of a route at 30 km per hour."
+      ],
+      [
+        "stt",
+        -1575,
+        "Miri, a train covers the first half of a route at 30 km per hour and the second half at 60."
+      ],
+      [
+        "stt",
+        831,
+        "Miri, a train covers the first half of a route at 30 kmph and the second half at 60. What is the average speed and why?"
+      ],
+      [
+        "tts",
+        918,
+        "40 kilometers per hour."
+      ],
+      [
+        "audio",
+        1175,
+        null
+      ]
+    ],
+    "reply": [
+      "40 kilometers per hour.\n\nEqual distances give the slower speed more time. 2 × 30 × 60 ÷ (30 + 60) = 40 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.81s · Local voice 1.12s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, a train covers the first half of a route at thirty kilometers per hour and the second half at sixty. What is the average speed and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1644,
+        "Miri, what if it spends equal time at each speed instead?"
+      ],
+      [
+        "stt",
+        781,
+        "Miri, what if it spends equal time at each speed and stead? Explain why the answer changes."
+      ],
+      [
+        "tts",
+        802,
+        "45 kilometers per hour."
+      ],
+      [
+        "audio",
+        1050,
+        null
+      ]
+    ],
+    "reply": [
+      "45 kilometers per hour.\n\nEach speed lasts just as long. (30 + 60) ÷ 2 = 45 km/h."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · Local voice 0.99s",
+    "notice": "",
+    "attempts": [],
+    "question": "Miri, what if it spends equal time at each speed instead? Explain why the answer changes."
+  }
+]
