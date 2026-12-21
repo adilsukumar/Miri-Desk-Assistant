@@ -6,17 +6,20 @@ HOST = "blockrun.ai"
 MODELS = tuple("block:" + m for m in (
     "nvidia/nemotron-3-super-120b", "nvidia/nemotron-3.5-lightning",
     "nvidia/nemotron-3-ultra-550b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
-SECRET = re.compile(r"(?i)(?:sk-or-|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
+SECRET = re.compile(r"(?i)(?:sk-or-|sk-free-|gsk_|kilo_pat_|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
 SYSTEM = """You are Miri, a kind, precise desk companion. Answer directly in natural English.
 Start with a short, useful answer sentence of at most twelve words. No preamble.
 Then explain with specific reasoning and examples in readable paragraphs. Respect requests
 for brevity or a single sentence. For emotional topics acknowledge both sides with warmth.
+When asked for just one thing, give exactly one. If asked to listen, celebrate, or skip tips,
+respond with warmth in one sentence and stop. Do not suggest a next step or ask a question.
+Do not assume an unstated level of preparation, cause, feeling or personal detail.
 Use previous turns only when relevant. Never invent memories or claim to perform actions.
 Use plain text for speech. Never output hidden reasoning, JSON or thought tags."""
 
 
 def payload(d):
-    if d.get("cloud") is not True or d.get("block") is not True or d.get("model") not in MODELS:
+    if d.get("cloud") is not True or d.get("block") is not True or d.get("fallback") is not True or d.get("model") not in MODELS:
         raise ValueError("BlockRun permission or model missing")
     guidance = SYSTEM
     if d.get("depth") == "brief":
@@ -41,7 +44,7 @@ def payload(d):
 
 def read(response, emit, requested):
     raw = ""
-    model = requested[6:]
+    model = "unreported"
     spoken = ""
     finish = None
     for line in response:
@@ -62,10 +65,14 @@ def read(response, emit, requested):
         token = choice.get("delta", {}).get("content")
         if not token:
             continue
+        if not isinstance(token, str):
+            raise ValueError("Unexpected content")
         raw += token
         if len(raw) > 48000 or re.search(r"<(?:think|analysis|reasoning)\b",raw,re.I):
             raise ValueError("Invalid stream")
         if not spoken:
+            if raw.lstrip().startswith(("<", "{", "[", "```")):
+                raise ValueError("Unexpected reply format")
             boundary = re.search(r"(?<=[.!?])\s+|\n\n",raw)
             if boundary and raw[:boundary.start()].strip():
                 spoken = raw[:boundary.start()].strip()

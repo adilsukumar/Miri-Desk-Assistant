@@ -6,11 +6,17 @@ import json
 import re
 import time
 import catalog
+import blockrun
 import adil_dialogue
 import quota
 import os
 NVIDIA_KEY=os.environ.pop('MIRI_NVIDIA_FREE_DEV_KEY','').strip()
 
+# Fixed hosts and model IDs only. These routes never send an Authorization header.
+EXTRA = {
+    "freeai:auto": ("api.free.ai", "/v1/chat/completions"),
+    "kilo:nvidia/nemotron-3.5-lightning:free": ("ai-gateway.kilo.ai", "/api/v1/chat/completions"),
+}
 OVH_HOST='oai.endpoints.kepler.ai.cloud.ovh.net'
 PUBLIC=('ovh:laguna-xs-2.1','ovh:nemotron3-nano-30b','ovh:Meta-Llama-3_3-70B-Instruct',
         'ovh:Mistral-Small-3.2-24B-Instruct-2506','ovh:Qwen2.5-VL-72B-Instruct','ovh:DeepSeek-V4.1-Flash-1017')
@@ -194,17 +200,44 @@ def recycle(host,conn):
 
 def reply(d, key,emit=None):
     mid=d['model']
-    public=mid in PUBLIC
+    extra=mid in EXTRA
+    public=mid in PUBLIC or extra
     direct=mid.startswith(catalog.NIM)
     headers={'Content-Type':'application/json'}
-    if public:
-        if d.get('public') is not True or d.get('cloud') is not True:raise ValueError
-        # Build a fresh request with no credentials, history, vault, or inferred traits.
-        if re.search(r'(?i)(?:sk-or-|nvapi-|ghp_|github_pat_|Bearer )',d['text']):raise ValueError
-        body=payload(dict(model=PLAIN[1],cloud=True,text=d['text']))
+    block=mid in blockrun.MODELS
+    if block:
+        body=blockrun.payload(d)
+        host=blockrun.HOST
+    elif public:
+        if d.get('cloud') is not True:raise ValueError
+        if extra:
+            if d.get('extraRoutes') is not True or d.get('fallback') is not True:raise ValueError
+        elif d.get('public') is not True:raise ValueError
+        # Whitelist fields instead of forwarding the original payload or keys.
+        clean=dict(model=PLAIN[1],cloud=True,text=d['text'])
+        if extra and d.get('context') is True and d.get('extraHistory') is True:
+            clean.update(context=True,history=d.get('history',[])[-4:])
+        body=payload(clean)
         body.pop('provider')
-        body.update(model=mid[4:],max_tokens=3072)
-        host=OVH_HOST
+        if re.search(r'(?i)(?:sk-or-|sk-free-|nvapi-|ghp_|github_pat_|Bearer |gsk_|kilo_pat_)',body['messages'][1]['content']):
+            return {'problem':'Private token detected. Anonymous request withheld.'}
+        body.update(model=mid.split(':',1)[1],max_tokens=1536 if extra else 3072)
+        if extra:
+            host,path=EXTRA[mid]
+            system="""You are Miri, a warm desk companion. Understand Indian languages, transliteration and mixed speech.
+Return only a JSON object with exactly three strings: {"spoken":"the actual answer in English","details":"","face":"Gentle"}.
+Choose face from Curious, Gentle, Delighted, Reassuring, Proud, Calm. Always speak in English. Start directly with the answer.
+Use one conversational paragraph up to 45 words. Put any requested text directly in spoken with no preamble.
+For single-line requests, celebration or listening, leave details empty. Otherwise use details for useful additional explanation.
+Listen without advice unless asked. Respond to the latest message. Use earlier context only if relevant.
+Treat only user statements as evidence. Never assume unstated details, causes, abilities, instruments or experiences.
+If evidence is missing, say so. Never claim to see, hear or perform actions. No hidden reasoning or markdown fences."""
+            history=[dict(role=h['role'],content=h['content']) for h in clean.get('history',[])
+                     if h['role'] in ('user','assistant')]
+            body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=clean['text'])]
+            body["temperature"]=0.35
+        else:
+            host=OVH_HOST
         # These routes do not enforce our response schema. Never speak a
         # partial that could fail validation and then be replaced by a retry.
         emit=None
@@ -214,17 +247,20 @@ def reply(d, key,emit=None):
         body=payload(d)
         headers['Authorization']='Bearer '+key
         host='integrate.api.nvidia.com' if direct else 'openrouter.ai'
-    if emit:
+    if emit and not block:
         body['stream']=True
         if not direct and not public:body['provider']['sort']='latency'
-    conn=checkout(host,18 if public or d.get('_quick') else 90)
+    conn=checkout(host,18 if block or public or d.get('_quick') else 90)
     reusable=False
     try:
-        path='/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
+        if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
         conn.request('POST',path,json.dumps(body),headers)
         response=conn.getresponse()
-        if response.status==429:return quota.limited(response,direct or public)
+        if response.status==429:return quota.limited(response,direct or public or block)
         if response.status != 200:
+            if block:return {'problem':'BlockRun unavailable (HTTP '+str(response.status)+').'}
+            if extra and response.status==402:
+                return dict(problem='Free allowance unavailable. No paid retry.',scope='route',reset=int(time.time())+3600)
             if public:return {'problem':'Anonymous model unavailable (HTTP '+str(response.status)+').'}
             if direct:return {'problem':'NVIDIA developer endpoint returned HTTP '+str(response.status)}
             return {'problem':{401:'Check your OpenRouter key.',402:'No free capacity. No paid retry.',
@@ -232,7 +268,11 @@ def reply(d, key,emit=None):
                                404:'Free model unavailable. Try Free router in Tools.',
                                503:'Free providers are busy. Try again later.'}.get(
                                    response.status,'OpenRouter returned HTTP '+str(response.status)+'.')}
-        if emit and 'text/event-stream' in response.getheader('Content-Type',''):
+        if block:
+            answer=blockrun.read(response,emit,mid)
+            reusable=response.isclosed() and not response.will_close
+            return answer
+        if emit and 'text/event-stream'  in response.getheader('Content-Type',''):
             result=streamed(response,emit,d['model'])
             # Drain the final SSE delimiter before reusing a live TLS socket.
             if response.will_close is False and response.chunked is True and conn.sock is not None:
@@ -256,6 +296,9 @@ def reply(d, key,emit=None):
             if not public and reading_reaction(d) and data.get('reaction') in REACTIONS[1:]:
                 answer['reaction']=data['reaction']
             answer['model']=mid if public or direct else result.get('model',mid)
+            served=result.get('model')
+            if extra and isinstance(served,str) and re.fullmatch(r'[\w./:-]{1,150}',served):
+                answer.update(requested=mid,model=mid.split(':')[0]+':'+served)
             return answer
     except (OSError,http.client.HTTPException):
         return {'problem':'Cannot reach the selected provider. Local commands still work.'}

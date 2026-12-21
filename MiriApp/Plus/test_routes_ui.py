@@ -2,8 +2,8 @@ import sys,json,threading,time,tempfile
 from pathlib import Path
 from unittest.mock import patch
 from playwright.sync_api import sync_playwright
-import miri,adil,quota,cloud
-def run(live):
+import miri,adil,quota,cloud,blockrun
+def run(live, extras=False):
     with tempfile.TemporaryDirectory() as tmp,patch.object(quota,'ROOT',Path(tmp)),sync_playwright() as pw:
         miri.vault=Path(tmp)/'test.miri'
         import organizer
@@ -16,7 +16,7 @@ def run(live):
         original=cloud.reply
         def ask(d,k,emit=None):
             seen.append(d['model'])
-            assert d['model'] in cloud.PUBLIC
+            assert d['model'] in cloud.PUBLIC or (extras and (d['model'] in cloud.EXTRA or d['model'] in blockrun.MODELS))
             if live:return original(d,k,emit)
             if len(seen)==1:return dict(problem='busy',scope='route')
             return dict(spoken='Practice scales for three minutes.',details='Play a song for nine minutes.',face='Calm',model=d['model'])
@@ -30,10 +30,14 @@ def run(live):
             p.wait_for_timeout(500)
             if not live:assert '0 of 50' in p.inner_text('#quotaState')
             p.check('#publicRoute')
+            if extras:
+                p.check('#extraRoutes')
+                assert not p.is_checked('#blockRoute') and not p.is_checked('#extraHistory')
+                if live:p.check('#blockRoute')
             p.uncheck('#cloudPreview')
             p.click('[data-tab=chat]')
             p.evaluate('setVolume(0)')
-            p.fill('#message','I have 12 minutes to practice piano. How should I split them?')
+            p.fill('#message','I am proud and scared. I just sang a duet in front of my class. Just listen.' if extras else 'I have 12 minutes to practice piano. How should I split them?')
             with patch.object(cloud,'reply',ask):
                 p.click('#go')
                 for i in range(750):
@@ -41,6 +45,11 @@ def run(live):
                     if p.evaluate('!request'):break
             result=p.locator('#feed .bubble').last.inner_text()
             print(seen,ascii(result[:320]),errors,flush=True)
+            if extras:
+                assert not errors and seen and any(prefix in result for prefix in ('freeai:', 'kilo:', 'block:', 'ovh:'))
+                p.evaluate('lock();true')
+                assert not p.is_checked('#extraRoutes') and not p.is_checked('#extraHistory')
+                return
             assert not errors and seen and 'ovh:' in result
             if not live:assert len(seen)==2 and seen[0]!=seen[1]
             if not live:
@@ -77,4 +86,4 @@ def run(live):
             browser.close()
             server.shutdown()
             server.server_close()
-if __name__=='__main__':run('--live' in sys.argv)
+if __name__=='__main__':run('--live' in sys.argv, '--extras' in sys.argv)

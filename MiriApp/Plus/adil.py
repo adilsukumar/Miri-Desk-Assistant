@@ -5,6 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
 import cloud
+import blockrun
 import adil_dialogue
 import catalog
 import quota
@@ -19,10 +20,10 @@ observations={}
 first_words={}
 public_requests={}
 
-def available_public():
+def available_public(models=cloud.PUBLIC):
     with lock:
         now=time.monotonic()
-        return [m for m in cloud.PUBLIC if cooldown.get(m,0)<=now and
+        return [m for m in models if cooldown.get(m,0)<=now and
                 sum(t>now-60 for t in public_requests.get(m,[]))<2]
 
 def results():
@@ -89,7 +90,7 @@ def ranking(task,nim=False):
 
 def call(d,key,model,emit=None):
     start=time.monotonic()
-    if model in cloud.PUBLIC:
+    if model in cloud.PUBLIC+blockrun.MODELS:
         with lock:
             recent=[t for t in public_requests.get(model,[]) if t>start-60]
             if len(recent)>=2:return {'problem':'Anonymous model cooling down.'}
@@ -109,7 +110,10 @@ def call(d,key,model,emit=None):
         response.update(quota.status(key))
     elif response.get('problem'):
         delay=max(1,response['reset']-time.time()) if response.get('reset') else 120
-        with lock:cooldown[model]=time.monotonic()+delay
+        with lock:
+            until=time.monotonic()+delay
+            group=blockrun.MODELS if model in blockrun.MODELS and response.get('scope')=='route' else [model]
+            for route in group:cooldown[route]=max(cooldown.get(route,0),until)
     else:
         pair=task_for(d),model
         elapsed=time.monotonic()-start
@@ -123,6 +127,22 @@ def routes(d,key,task):
     direct=[m for m in candidates if m.startswith(catalog.NIM)]
     normal=[m for m in candidates if not m.startswith(catalog.NIM)]
     public=available_public() if d.get('public') is True else []
+    independent=[]
+    if d.get('block') is True:
+        independent=available_public(blockrun.MODELS)
+        independent.sort(key=lambda m:first_words.get((task,m),2.5 if m==blockrun.MODELS[0] else 5))
+    extended=d.get('extraRoutes') is True and d.get('fallback') is True and d['model']==AUTO
+    if extended:
+        with lock:
+            extras=[m for m in cloud.EXTRA if cooldown.get(m,0)<=time.monotonic()]
+        # Prefer a provider with the permitted context on follow-ups.
+        followup=d.get("extraHistory") is True and d.get("context") is True and d.get("history")
+        backups=independent[:1]+public[:1]+extras
+        if followup:
+            backups=(independent[:1]+extras if d.get("blockHistory") is True
+                     else extras+independent[:1])+public[:1]
+        if blocked:return direct[:1]+backups
+    public=independent+public
     if blocked:
         if not d.get('fallback'):return public[:1] if not key else []
         return direct[:1]+public+direct[1:]
@@ -146,6 +166,8 @@ def routes(d,key,task):
         others=[m for m in normal[1:] if m.split('/')[0]!=family]
         others.sort(key=lambda m:(m.startswith('liquid/'),m=='openrouter/free',not (catalog.eligible(m) or {}).get('schema')))
         if others:normal.insert(1,normal.pop(normal.index(others[0])))
+    if extended and (direct or backups):
+        return normal[:1]+direct[:1]+backups
     return normal+(direct+public if d.get('fallback') else [])
 
 def live_answer(d,key,emit,task,models):
@@ -164,31 +186,41 @@ def live_answer(d,key,emit,task,models):
     limited=quota.status(key)
     reference=d.get('reference') is True and d.get('fallback') is True
     checked=False
-    if reference and (limited or not key) and not any(m.startswith(catalog.NIM) for m in models):
+    extended=d.get('extraRoutes') is True and d.get('fallback') is True and d.get('model')==AUTO
+    if reference and not extended and (limited or not key) and not any(m.startswith(catalog.NIM) for m in models):
         checked=True
         article=free_reference.lookup(d['text'])
         if article:return dict(article,attempted=[])
     answer=limited or {'problem':'Free routes are cooling down. Local tools still work.'}
     skip_router=False
+    skip_block=False
     for model in models:
-        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC and (skip_router or quota.status(key)):continue
+        if skip_block and model in blockrun.MODELS:continue
+        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and (skip_router or quota.status(key)):continue
         start=time.monotonic()
         attempted.append(model)
         answer=call(d,key,model,progress if emit else None)
-        if sent or 'problem' not in answer or len(attempted)>=2:break
+        if sent or 'problem' not in answer or (not extended and len(attempted)>=2):break
+        if model in blockrun.MODELS and answer.get('scope')=='route':
+            skip_block=True
         if 'key' in answer['problem'].lower() or 'No free capacity' in answer['problem']:
             skip_router=True
     if 'problem' in answer and not sent and reference and not checked:
         article=free_reference.lookup(d['text'])
         if article:return dict(article,attempted=attempted)
     if sent and 'problem' in answer:answer=dict(answer,partialSent=True)
+    if extended and not sent and 'problem' in answer and len(attempted)>1:
+        names=list(dict.fromkeys('Free.ai' if m.startswith('freeai:') else 'Kilo' if m.startswith('kilo:')
+                    else 'BlockRun' if m in blockrun.MODELS else 'OVHcloud' if m in cloud.PUBLIC
+                    else 'NVIDIA' if m.startswith(catalog.NIM) else 'OpenRouter' for m in attempted))
+        answer=dict(answer,problem='No complete AI answer from '+', '.join(names)+'. '+answer['problem'])
     return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))
 
 def reply(d,key,emit=None):
-    independent=d.get('fallback') is True and (d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
+    independent=d.get('fallback') is True and (d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
     if not d.get('cloud') or (not key and d.get('public') is not True and not independent):
         return {'problem':'Connect a free key first.'}
-    if d.get('model') in cloud.PUBLIC:return live_answer(d,key,emit,task_for(d),[d['model']])
+    if d.get('model') in cloud.PUBLIC+blockrun.MODELS:return live_answer(d,key,emit,task_for(d),[d['model']])
     if d.get('model') not in (AUTO,COMPARE):
         if not d['model'].startswith(catalog.NIM) and quota.status(key):return quota.status(key)
         return call(d,key,d['model'],emit)
@@ -196,7 +228,7 @@ def reply(d,key,emit=None):
     deep=bool(re.search(r'\b(?:cross[- ]?check|double[- ]?check|independently verify|compare (?:these|both)|weigh (?:the )?tradeoffs)\b',d['text'],re.I))
     d=dict(d,_quick=not deep and d['model']==AUTO and direct_answer(d,task))
     models=routes(d,key,task)
-    if d['model']==AUTO or len(models)<2 or any(m in cloud.PUBLIC for m in models[:2]):
+    if d['model']==AUTO or len(models)<2 or any(m in cloud.PUBLIC+blockrun.MODELS for m in models[:2]):
         return live_answer(d,key,emit,task,models if d.get('fallback') else models[:1])
     # Compare is deliberately opt-in. Never speak a draft before review.
     with ThreadPoolExecutor(max_workers=2) as pool:
