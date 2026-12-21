@@ -9,7 +9,7 @@ sys.path.insert(0,str(ROOT.parent/'vendor'))
 from faster_whisper import WhisperModel
 from faster_whisper.audio import decode_audio
 guard=threading.Lock()
-stt=classifier=None
+stt=classifier=indic=None
 classes=[]
 def recognize(raw,ambient=False,hint='auto'):
     global stt,classifier,classes
@@ -47,9 +47,21 @@ def load_ear():
     if stt is None:
         stt=WhisperModel(str(DIR),device='cpu',compute_type='int8',local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
 
+def load_indic():
+    global indic
+    directory = DIR/'small'
+    if indic is None and all((directory/file).is_file() for file in
+                             ('config.json','model.bin','tokenizer.json','vocabulary.txt')):
+        from indic_speech import ShortSpeech
+        indic=ShortSpeech(str(directory),device='cpu',compute_type='int8',
+                          local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
+    return indic
+
+
 def room(raw,language,path):
     if path=='/warm-ear':
         with guard:
+            if language in ('hi','ml','auto'):load_indic()
             cold = stt is None
             load_ear()
             if cold:
@@ -64,6 +76,13 @@ def room(raw,language,path):
     if len(samples)<3200 or np.max(np.abs(samples))<.008:return {'text':''}
     with guard:
         load_ear()
+        if language in ('hi','ml','auto') and load_indic():
+            if language=='auto':
+                language=indic.detect_language(audio=samples)[0]
+            if language in ('hi','ml'):
+                from indic_speech import translate
+                text=translate(indic,samples,language)
+                return dict(text=text,language=language,translated=True)
         # The worklet already segmented the utterance. Avoid a second VAD and translation pass.
         def decode(width):
             segments,meta=stt.transcribe(samples,language=None if language=='auto' else language,
