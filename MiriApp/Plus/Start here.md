@@ -2,6 +2,10 @@
 
 See the [quality checklist and examples](Quality%20checklist.md) for local answers, memory controls and the round display.
 
+## Conversation
+
+When a decision needs more context, Miri can ask one focused question. Reply with the missing detail and she should give her take. Say “Just listen” for comfort, or “No more questions” to move on. Keep recent chat sharing enabled for follow-ups that need context across providers. See [conversation trials](voice-test/results/Conversations.md) for results and limitations.
+
 ## Voice and backup history
 
 See the [live voice checks](voice-test/results/Guardrails.md) for the latest timings and failures. Auto prioritizes NVIDIA Super, then Free.ai Auto when permitted. When both are limited, Kilo can serve the same NVIDIA model. Each service has its own capacity limits.

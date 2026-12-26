@@ -2,6 +2,7 @@
 import re
 import unicodedata
 import answer_checks
+import natural_chat
 
 
 def voice_style(d):
@@ -20,7 +21,7 @@ def attune(text,history=()):
         guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
                    "opportunity, home, job or daily routine. Offer warmth through what the change "
                    "means to them. When drafting, leave out any backstory they did not give.")
-    return answer_checks.rules(text,history)+guidance
+    return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listening(text))
 
 
 def emotional_guidance(text,history=()):
@@ -40,17 +41,21 @@ def emotional_guidance(text,history=()):
                 "Otherwise stay curious without interrogating them.")
     if _REPAIR.search(t):
         return " Acknowledge the exact misunderstanding briefly. Accept the correction and rebuild your answer around it."
+    if _draft(t) and "കേൾക്കാമോ" in t and "റെക്കോർഡ" in t:
+        return (" Give only the sendable draft. Check who owns the recording. If the user is offering it, "
+                "ask whether the recipient would like to listen later. Do not ask to receive it instead. "
+                "Keep names in the original script or omit them.")
     if _draft(t) or _EDIT.search(t):
         return " Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
     feelings=r"\b(?:forgotten|missed|homesick|resentful|embarrassed|grateful|lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga|bura lag|khushi|darr|ghabrahat)\b|സങ്കട|സന്തോഷ|പേടി|വിഷമം"
     if not (listening(t) or _SENSITIVE.search(t) or re.search(feelings,t)
             or len(t.split())<16 and any(re.search(feelings,h) for h in prior)):
         return ""
-    note=(" Open with the specific human stakes in this moment. Use the user's own details and leave room for uncertainty. "
+    note=(" Speak to what matters here without recapping the story. Use the user's own details and leave room for uncertainty. "
           "If two feelings pull in different directions, make space for both. Avoid motivational slogans, generic validation, "
           "therapy jargon, diagnosing or taking sides. Never assume what another person intended.")
     if listening(t):
-        return note+" Stay with the feeling. Name the loss or change. Validate the feeling without confirming a fear as fact. No advice, questions or pressure to act. Respect any requested length."
+        return note+" Stay with the feeling. Never confirm a fear as fact. No advice, questions or pressure to act. Respect any requested length."
     if _ACTION.search(t):
         return note+" Start with why this specific situation may hurt, then offer a practical next step that respects their concerns. Include exact words if that would help."
     return note+" Let them set the pace. Give a warm, thoughtful reflection and at most one gentle invitation to say more."
@@ -205,8 +210,8 @@ def guidance(item,terms):
                          "silver linings, pity and pressure to respond. Offer connection in plain "
                          "words without claiming to know the recipient's feelings.")
     elif listening(text):
-        rules.append("Listen in this turn. Reflect both sides of mixed feelings in the spoken reply "
-                     "using the concrete event. Distinguish fears from facts. No advice, questions, "
+        rules.append("Listen in this turn. Leave room for any mixed feelings "
+                     "without listing them. Distinguish fears from facts. No advice, questions, "
                      "judgments or unsupported reassurance. Unless brevity is requested, use details for a gentle, specific reflection without suggestions.")
     elif _ACTION.search(text):
         rules.append("The user is asking for practical help now. This overrides an earlier listening "

@@ -1,0 +1,326 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        402,
+        "Miri, should I say yes?"
+      ],
+      [
+        "cloud",
+        805,
+        null
+      ],
+      [
+        "tts",
+        1851,
+        "What are you saying yes to?"
+      ],
+      [
+        "display",
+        1852,
+        null
+      ],
+      [
+        "audio",
+        1983,
+        null
+      ]
+    ],
+    "reply": [
+      "What are you saying yes to?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.83s · Answer ready 1.83s · AI voice 1.90s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 1.031,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, should I say yes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2587,
+        "Miri, my cousin wants me to sing at her wedding."
+      ],
+      [
+        "stt",
+        -1469,
+        "Miri, my cousin wants me to sing at her wedding. I want to."
+      ],
+      [
+        "stt",
+        399,
+        "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+      ],
+      [
+        "cloud",
+        775,
+        null
+      ],
+      [
+        "tts",
+        1404,
+        "Yeah, I'd say yes."
+      ],
+      [
+        "display",
+        1405,
+        null
+      ],
+      [
+        "audio",
+        1498,
+        null
+      ]
+    ],
+    "reply": [
+      "Yeah, I'd say yes.\n\nYou already want to do it — that's the part that matters. The nerves are just nerves, not a stop sign."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.39s · Answer ready 1.39s · AI voice 1.45s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.422,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 0.625,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3704,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -577,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone."
+      ],
+      [
+        "stt",
+        625,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        781,
+        null
+      ],
+      [
+        "tts",
+        1395,
+        "That's wonderful — and that little stumble at the end,"
+      ],
+      [
+        "display",
+        1398,
+        null
+      ],
+      [
+        "tts",
+        1514,
+        "reaching for her out of habit."
+      ],
+      [
+        "audio",
+        1547,
+        null
+      ]
+    ],
+    "reply": [
+      "That's wonderful — and that little stumble at the end, reaching for her out of habit.\n\nThat's the part that catches. Congratulations."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.37s · Answer ready 1.37s · AI voice 1.49s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.562,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 0.609,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2507,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        490,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        797,
+        null
+      ],
+      [
+        "tts",
+        1450,
+        "Here's one:"
+      ],
+      [
+        "audio",
+        1580,
+        null
+      ],
+      [
+        "display",
+        3411,
+        null
+      ]
+    ],
+    "reply": [
+      "Here's one:\n\n*For Grandma — who always had time for my birds.*\n\nIf you want it to land differently, tell me a little more about how she saw your work, or what she'd say, and I'll shape it closer to her voice."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.42s · AI voice 1.49s · Answer ready 3.38s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.656,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 2.609,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2045,
+        "Miri, a floating boat weighs 800 newtons."
+      ],
+      [
+        "stt",
+        374,
+        "Miri, a floating boat weighs 800 newtons. What is the weight of the displaced water?"
+      ],
+      [
+        "cloud",
+        772,
+        null
+      ],
+      [
+        "tts",
+        2173,
+        "800 newtons."
+      ],
+      [
+        "display",
+        2174,
+        null
+      ],
+      [
+        "audio",
+        2271,
+        null
+      ]
+    ],
+    "reply": [
+      "800 newtons.\n\nA floating boat displaces water equal to its own weight."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.16s · Answer ready 2.17s · AI voice 2.24s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.312,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.078,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.078,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a floating boat weighs eight hundred newtons. What is the weight of the displaced water?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2469,
+        "Miri, now I remove a box weighing 50 newtons."
+      ],
+      [
+        "stt",
+        378,
+        "Miri, now I remove a box weighing 50 newtons. How much water does it display by weight now?"
+      ],
+      [
+        "cloud",
+        780,
+        null
+      ],
+      [
+        "tts",
+        1827,
+        "750 newtons."
+      ],
+      [
+        "display",
+        1828,
+        null
+      ],
+      [
+        "audio",
+        1903,
+        null
+      ]
+    ],
+    "reply": [
+      "750 newtons.\n\nThe boat now weighs 750 newtons, so it displaces 750 newtons of water while floating."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.81s · Answer ready 1.81s · AI voice 1.88s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.921,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.031,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now I remove a box weighing fifty newtons. How much water does it displace by weight now?"
+  }
+]

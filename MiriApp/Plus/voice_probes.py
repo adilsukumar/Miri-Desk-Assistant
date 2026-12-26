@@ -43,6 +43,12 @@ QUESTIONS = [
     "Miri, actually I know he cares. I miss our evening walks. Can you help me say that gently?",
     "Miri, a printer makes eighteen pages in three minutes. How many pages can it print in eight minutes?",
     "Miri, what if it stops for two of those eight minutes? Explain the change.",
+    "Miri, should I say yes?",
+    "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage.",
+    "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen.",
+    "Miri, I used to draw birds for her. Can you write a short dedication for my painting?",
+    "Miri, a floating boat weighs eight hundred newtons. What is the weight of the displaced water?",
+    "Miri, now I remove a box weighing fifty newtons. How much water does it displace by weight now?",
 ]
 if __name__ == "__main__":
     import neural_voice

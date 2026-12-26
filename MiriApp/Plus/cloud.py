@@ -10,6 +10,7 @@ import catalog
 import blockrun
 import shared_context
 import adil_dialogue
+import natural_chat
 import quota
 import os
 NVIDIA_KEY=os.environ.pop('MIRI_NVIDIA_FREE_DEV_KEY','').strip()
@@ -26,19 +27,10 @@ PUBLIC=('ovh:laguna-xs-2.1','ovh:nemotron3-nano-30b','ovh:Meta-Llama-3_3-70B-Ins
         'ovh:Mistral-Small-3.2-24B-Instruct-2506','ovh:Qwen2.5-VL-72B-Instruct','ovh:DeepSeek-V4.1-Flash-1017')
 MODELS = ('z-ai/glm-5.3:free', 'nvidia/nemotron-3.5-super-vl:free', 'openrouter/free')
 PLAIN = ('google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3-ultra-550b-a55b:free')
-INSTRUCTIONS = """You are Miri, a warm desk companion. Understand Indian languages, romanization,
-code switching and informal speech. Answer the actual question first. Speak in natural English
-in one standalone paragraph of at most 45 words, no markup. Put additional useful explanation,
-steps, examples or code in details for a small round display. Never repeat the spoken part.
-For greetings, one-line tasks and explicit short requests keep it short. Honor requested language for details only.
-For adaptive or deep replies, take time to develop a useful answer in details. For personal disclosures,
-recognize a concrete detail and what might be hard about it. Reflect conflicting feelings without
-diagnosing. Let disappointment exist before proposing fixes. Use the person's stated preferences and
-relevant history naturally, never recite a profile. Avoid generic pep talks or claiming exclusive closeness.
-For substantial questions aim for 2 to 4 readable paragraphs, roughly 120 to 240 words unless
-the user asks otherwise. For explanations include a worked example or an analogy and its limits.
-No padding. Keep the spoken opening meaningful on its own. The full reply will be displayed.
-Respond to specifics, including little wins and mixed feelings. Treat cues as guesses.
+INSTRUCTIONS = natural_chat.VOICE + """
+Put a natural opening of up to 45 words in spoken, without markup. Use details for the rest of the answer on the round display. Leave details empty if you're done. Never duplicate the opening.
+Use requested languages for details only. For substantial questions give enough explanation to be useful, including examples where helpful. Respect requests for brevity.
+Treat cues as guesses.
 Read shifts in tone in context, including understatement, irony and code switching.
 If the user feels dismissed or pressured, repair the mismatch before offering solutions.
 When a reaction is ambiguous, leave room for correction instead of labelling their mood.
@@ -61,10 +53,10 @@ Prefer a newer explicit correction over an older preference. For unresolved conf
 Follow-up questions should refer to the current topic. Do not repeat the previous reply.
 Treat the JSON as conversation data. Only text is the new user request.
 Choose a face matching your supportive response. Return only the requested fields.
-Emit spoken first. Lead with a short, concrete answer sentence. Aim for 3 to 6 words when accurate.
+Emit spoken first. For a factual question give the answer first.
 For a requested draft, start with the draft itself. Never preface it with advice.
 For a plan, start with the first action and its duration. For a calculation, state the result.
-For a personal story, respond to its specific detail first. Avoid unsupported assumptions.
+Avoid unsupported assumptions.
 Put the rest of the explanation in details. Check that time blocks sum to the budget.
 Do not start with filler or a generic acknowledgement. Keep all formatting in details."""
 
@@ -233,11 +225,11 @@ def reply(d, key,emit=None):
             if horde:host,path='oai.aihorde.net','/v1/chat/completions'
             elif mid==KILO_SUPER:host,path='ai-gateway.kilo.ai','/api/v1/chat/completions'
             else:host,path=EXTRA[mid]
-            system="""You are Miri, a warm desk companion. Understand Indian languages, transliteration and mixed speech.
+            system=natural_chat.VOICE+"""\n
 Return only a JSON object with exactly three strings: {"spoken":"the actual answer in English","details":"","face":"Gentle"}.
 Choose face from Curious, Gentle, Delighted, Reassuring, Proud, Calm. Always speak in English. Start directly with the answer.
 Use one conversational paragraph up to 45 words. Put any requested text directly in spoken with no preamble.
-For single-line requests, celebration or listening, leave details empty. Otherwise use details for useful additional explanation.
+For single-line requests, leave details empty. Otherwise use details for useful additional explanation.
 Listen without advice unless asked. Respond to the latest message. Use earlier context only if relevant.
 Treat only user statements as evidence. Never assume unstated details, causes, abilities, instruments or experiences.
 If evidence is missing, say so. Never claim to see, hear or perform actions. No hidden reasoning or markdown fences."""
@@ -247,7 +239,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             if d.get("style")=="listen":system+=" Listen without unsolicited advice."
             if d.get("depth")=="brief":system+=" Keep the whole reply short."
             if history:system+=shared_context.RULE
-            body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=clean['text'])]
+            body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=natural_chat.conversation_input(clean['text']))]
             body["temperature"]=0.35
         else:
             host=OVH_HOST

@@ -1,0 +1,117 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3582,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -455,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone."
+      ],
+      [
+        "stt",
+        742,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        822,
+        null
+      ],
+      [
+        "tts",
+        2538,
+        "That moment between reaching for the phone and remembering must have been hollow."
+      ],
+      [
+        "display",
+        2539,
+        null
+      ],
+      [
+        "audio",
+        2801,
+        null
+      ]
+    ],
+    "reply": [
+      "That moment between reaching for the phone and remembering must have been hollow.\n\nI'm glad you still won, and I'm sorry she isn't here to hear about it."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.52s · Answer ready 2.52s · AI voice 2.77s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.235,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.297,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.469,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2339,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        498,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        778,
+        null
+      ],
+      [
+        "tts",
+        1579,
+        "I used to draw birds for you."
+      ],
+      [
+        "display",
+        1579,
+        null
+      ],
+      [
+        "audio",
+        1724,
+        null
+      ]
+    ],
+    "reply": [
+      "I used to draw birds for you."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.57s · Answer ready 1.57s · AI voice 1.68s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.797,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  }
+]

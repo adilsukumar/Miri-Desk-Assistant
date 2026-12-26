@@ -1,0 +1,331 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        1362,
+        "Miri, should I say yes?"
+      ],
+      [
+        "cloud",
+        1771,
+        null
+      ],
+      [
+        "tts",
+        3686,
+        "What are you deciding about?"
+      ],
+      [
+        "display",
+        3688,
+        null
+      ],
+      [
+        "audio",
+        4132,
+        null
+      ]
+    ],
+    "reply": [
+      "What are you deciding about?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.35s · First text 3.64s · Answer ready 3.66s · AI voice 4.06s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.89,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.938,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, should I say yes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2178,
+        "Miri, my cousin wants me to sing at her wedding."
+      ],
+      [
+        "stt",
+        -1079,
+        "Miri, my cousin wants me to sing at her wedding. I want to."
+      ],
+      [
+        "stt",
+        766,
+        "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+      ],
+      [
+        "cloud",
+        817,
+        null
+      ],
+      [
+        "tts",
+        2807,
+        "Say yes if you want to be there for her,"
+      ],
+      [
+        "display",
+        2813,
+        null
+      ],
+      [
+        "tts",
+        3088,
+        "but don't force yourself into something that'll make you miserable."
+      ],
+      [
+        "audio",
+        3106,
+        null
+      ]
+    ],
+    "reply": [
+      "Say yes if you want to be there for her, but don't force yourself into something that'll make you miserable.\n\nYou could ask to sing something short, or even record it ahead of time so you don't have to stand in front of everyone."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.77s · Answer ready 2.79s · AI voice 3.06s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.157,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.985,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3325,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -56,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone."
+      ],
+      [
+        "stt",
+        1041,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        1080,
+        null
+      ],
+      [
+        "tts",
+        1870,
+        "I'm here."
+      ],
+      [
+        "display",
+        1872,
+        null
+      ],
+      [
+        "audio",
+        2058,
+        null
+      ]
+    ],
+    "reply": [
+      "I'm here.\n\nI'm listening."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.01s · First text 1.83s · Answer ready 1.84s · AI voice 1.99s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.75,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.782,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2197,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        747,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        795,
+        null
+      ],
+      [
+        "tts",
+        1623,
+        "For my grandmother,"
+      ],
+      [
+        "display",
+        1627,
+        null
+      ],
+      [
+        "tts",
+        1813,
+        "who loved every bird I ever drew."
+      ],
+      [
+        "audio",
+        1832,
+        null
+      ]
+    ],
+    "reply": [
+      "For my grandmother, who loved every bird I ever drew."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.60s · Answer ready 1.61s · AI voice 1.79s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.813,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.813,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1168,
+        "Miri, a floating boat weighs 800 newtons."
+      ],
+      [
+        "stt",
+        735,
+        "Miri, a floating boat weighs 800 nutons. What is the weight of the displaced water?"
+      ],
+      [
+        "cloud",
+        786,
+        null
+      ],
+      [
+        "tts",
+        3120,
+        "800 newtons."
+      ],
+      [
+        "display",
+        3127,
+        null
+      ],
+      [
+        "audio",
+        3337,
+        null
+      ]
+    ],
+    "reply": [
+      "800 newtons.\n\nA floating boat displaces water equal to its own weight."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 3.10s · Answer ready 3.11s · AI voice 3.29s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 2.313,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.313,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a floating boat weighs eight hundred newtons. What is the weight of the displaced water?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2105,
+        "Miri, now I remove a box weighing 50 newtons."
+      ],
+      [
+        "stt",
+        761,
+        "Miri, now I remove a box weighing 50 newtons. How much water does it display by weight now?"
+      ],
+      [
+        "cloud",
+        796,
+        null
+      ],
+      [
+        "tts",
+        2144,
+        "750 newtons."
+      ],
+      [
+        "display",
+        2151,
+        null
+      ],
+      [
+        "audio",
+        2384,
+        null
+      ]
+    ],
+    "reply": [
+      "750 newtons.\n\nThe boat now weighs 750 newtons, so it displaces 750 newtons of water."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.12s · Answer ready 2.13s · AI voice 2.35s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.078,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.328,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now I remove a box weighing fifty newtons. How much water does it displace by weight now?"
+  }
+]

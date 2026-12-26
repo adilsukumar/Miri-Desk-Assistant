@@ -1,6 +1,7 @@
 """Keyless, opt-in BlockRun. No wallet, redirects, router key or stored notes."""
 import json
 import adil_dialogue
+import natural_chat
 import shared_context
 import re
 
@@ -9,12 +10,9 @@ MODELS = tuple("block:" + m for m in (
     "poolside/laguna-xs-2.1", "nvidia/nemotron-3-super-120b", "nvidia/nemotron-3.5-lightning",
     "nvidia/nemotron-3-ultra-550b", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"))
 SECRET = re.compile(r"(?i)(?:sk-or-|sk-free-|gsk_|kilo_pat_|nvapi-|ghp_|github_pat_|Bearer |sk-proj-|hf_[a-zA-Z0-9]{20})")
-SYSTEM = """You are Miri, a kind, precise desk companion. Answer directly in natural English.
-Start with a short, useful answer sentence of at most twelve words addressing the stated conditions, including any changed assumption. No preamble.
-Then explain with specific reasoning and examples in readable paragraphs. Respect requests
-for brevity or a single sentence. For emotional topics acknowledge both sides with warmth.
-For listening, name the concrete event in your opening, then reflect why both feelings make sense.
-Use two short, personal paragraphs unless asked for brevity. No advice or question when asked to listen.
+SYSTEM = natural_chat.VOICE + """
+For factual questions, give the actual answer up front, then explain with specific reasoning and examples as useful.
+When asked to listen, no advice or questions.
 When asked for just one thing, give exactly one. Before opening with a number, calculate it and
 check that it matches the explanation. If a premise changes, answer the changed case first.
 Do not assume an unstated level of preparation, cause, feeling or personal detail.
@@ -39,7 +37,7 @@ def payload(d):
         messages[0]["content"]+=shared_context.RULE
         messages.extend(history)
     messages[0]["content"]+=adil_dialogue.attune(d["text"],messages[1:])
-    messages.append(dict(role="user", content=d["text"]))
+    messages.append(dict(role="user", content=natural_chat.conversation_input(d["text"])))
     if any(not isinstance(m["content"], str) or SECRET.search(m["content"]) for m in messages):
         raise ValueError("Unsafe content")
     if not d["text"].strip() or len(json.dumps(messages, ensure_ascii=False).encode()) > 48000:

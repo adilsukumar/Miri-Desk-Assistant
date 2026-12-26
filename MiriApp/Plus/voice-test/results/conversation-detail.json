@@ -1,0 +1,117 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3589,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -431,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone."
+      ],
+      [
+        "stt",
+        810,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        876,
+        null
+      ],
+      [
+        "tts",
+        5720,
+        "That moment between reaching for the phone and remembering must have hollowed you out."
+      ],
+      [
+        "display",
+        5723,
+        null
+      ],
+      [
+        "audio",
+        6026,
+        null
+      ]
+    ],
+    "reply": [
+      "That moment between reaching for the phone and remembering must have hollowed you out.\n\nWinning the prize and wanting her to hear it first says everything about how much she meant to you. I'm holding that ache with you."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.79s · First text 5.69s · Answer ready 5.69s · AI voice 5.97s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.235,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 4.281,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 4.594,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2320,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        527,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        782,
+        null
+      ],
+      [
+        "tts",
+        1671,
+        "I drew sparrows on the kitchen table while you stirred tea."
+      ],
+      [
+        "display",
+        1671,
+        null
+      ],
+      [
+        "audio",
+        1886,
+        null
+      ]
+    ],
+    "reply": [
+      "I drew sparrows on the kitchen table while you stirred tea."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.66s · Answer ready 1.66s · AI voice 1.84s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.875,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  }
+]

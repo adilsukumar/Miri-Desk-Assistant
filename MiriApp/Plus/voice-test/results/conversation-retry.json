@@ -1,0 +1,113 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3615,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -466,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone."
+      ],
+      [
+        "stt",
+        738,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        818,
+        null
+      ],
+      [
+        "tts",
+        2170,
+        "I won't say anything."
+      ],
+      [
+        "display",
+        2171,
+        null
+      ],
+      [
+        "audio",
+        2324,
+        null
+      ]
+    ],
+    "reply": [
+      "I won't say anything.\n\nI'm here."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.14s · Answer ready 2.15s · AI voice 2.28s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.235,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.109,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.109,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2301,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        569,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        800,
+        null
+      ],
+      [
+        "display",
+        5123,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from Kilo, BlockRun. The reply lacked a grounded personal detail.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.797,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.797,
+        "problem": null,
+        "history": 2
+      },
+      {
+        "first": null,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": "block:poolside/laguna-xs-2.1",
+        "seconds": 3.5,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  }
+]

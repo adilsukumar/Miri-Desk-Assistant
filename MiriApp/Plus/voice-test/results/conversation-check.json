@@ -1,0 +1,317 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        558,
+        "Miri, should I say yes?"
+      ],
+      [
+        "cloud",
+        842,
+        null
+      ],
+      [
+        "tts",
+        2511,
+        "What are you deciding?"
+      ],
+      [
+        "display",
+        2513,
+        null
+      ],
+      [
+        "audio",
+        2749,
+        null
+      ]
+    ],
+    "reply": [
+      "What are you deciding?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.48s · Answer ready 2.50s · AI voice 2.68s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.765,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.875,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, should I say yes?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2413,
+        "Miri, my cousin wants me to sing at her wedding."
+      ],
+      [
+        "stt",
+        -1161,
+        "Miri, my cousin wants me to sing at her wedding. I want to."
+      ],
+      [
+        "stt",
+        689,
+        "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+      ],
+      [
+        "cloud",
+        793,
+        null
+      ],
+      [
+        "tts",
+        2835,
+        "Say yes if you want to, but keep it small."
+      ],
+      [
+        "display",
+        2838,
+        null
+      ],
+      [
+        "audio",
+        3024,
+        null
+      ]
+    ],
+    "reply": [
+      "Say yes if you want to, but keep it small.\n\nPick one short song you know cold, maybe sing with someone else beside you, and skip the big spotlight moment if you can. Your cousin will remember you were there more than whether your voice shook."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.81s · Answer ready 2.82s · AI voice 3.00s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.14,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.031,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, my cousin wants me to sing at her wedding. I want to, but I get nervous on stage."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -3419,
+        "Miri, I won the art prize."
+      ],
+      [
+        "stt",
+        -349,
+        "Miri, I won the art prize. I almost called my grandmother before I remember she was gone."
+      ],
+      [
+        "stt",
+        712,
+        "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+      ],
+      [
+        "cloud",
+        784,
+        null
+      ],
+      [
+        "tts",
+        2170,
+        "That moment when your hand reaches for the phone before your heart remembers—it catches you off guard."
+      ],
+      [
+        "display",
+        2175,
+        null
+      ],
+      [
+        "audio",
+        2707,
+        null
+      ]
+    ],
+    "reply": [
+      "That moment when your hand reaches for the phone before your heart remembers—it catches you off guard.\n\nShe would have lit up seeing your work win. I'm holding that bittersweetness with you."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.14s · Answer ready 2.15s · AI voice 2.66s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.125,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.375,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I won the art prize. I almost called my grandmother before I remembered she was gone. Just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2390,
+        "Miri, I used to draw birds for her."
+      ],
+      [
+        "stt",
+        554,
+        "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+      ],
+      [
+        "cloud",
+        805,
+        null
+      ],
+      [
+        "display",
+        2770,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from Kilo, BlockRun. The reply lacked a grounded personal detail.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 0.938,
+        "problem": null,
+        "history": 2
+      },
+      {
+        "first": 0.812,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": "block:poolside/laguna-xs-2.1",
+        "seconds": 1.031,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I used to draw birds for her. Can you write a short dedication for my painting?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1926,
+        "Miri, a floating boat weighs 800 newtons."
+      ],
+      [
+        "stt",
+        486,
+        "Miri, a floating boat weighs 800 newtons. What is the weight of the displaced water?"
+      ],
+      [
+        "cloud",
+        771,
+        null
+      ],
+      [
+        "tts",
+        2525,
+        "The displaced water weighs 800 newtons."
+      ],
+      [
+        "display",
+        2528,
+        null
+      ],
+      [
+        "audio",
+        2684,
+        null
+      ]
+    ],
+    "reply": [
+      "The displaced water weighs 800 newtons.\n\nA floating boat is in equilibrium, so the buoyant force pushing up must exactly balance its weight pulling down. Since buoyant force equals the weight of displaced water, the displaced water weighs 800 newtons."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.51s · Answer ready 2.52s · AI voice 2.65s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.281,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.75,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, a floating boat weighs eight hundred newtons. What is the weight of the displaced water?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2363,
+        "Miri, now I remove a box weighing 50 newtons."
+      ],
+      [
+        "stt",
+        448,
+        "Miri, now I remove a box weighing 50 newtons. How much water does it display by weight now?"
+      ],
+      [
+        "cloud",
+        767,
+        null
+      ],
+      [
+        "tts",
+        3714,
+        "The displaced water now weighs 750 newtons."
+      ],
+      [
+        "display",
+        3715,
+        null
+      ],
+      [
+        "audio",
+        3922,
+        null
+      ]
+    ],
+    "reply": [
+      "The displaced water now weighs 750 newtons.\n\nThe boat’s total weight dropped from 800 to 750 newtons, so it only needs to displace 750 newtons of water to stay afloat."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 3.70s · Answer ready 3.71s · AI voice 3.89s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 2.703,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.953,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, now I remove a box weighing fifty newtons. How much water does it displace by weight now?"
+  }
+]

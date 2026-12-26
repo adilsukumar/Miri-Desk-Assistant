@@ -8,6 +8,7 @@ import cloud
 import blockrun
 import route_health
 import answer_checks
+import natural_chat
 import adil_dialogue
 import catalog
 import quota
@@ -106,7 +107,13 @@ def call(d,key,model,emit=None):
     short_draft=adil_dialogue.single_message(d["text"])
     physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
     listen=adil_dialogue.listening(d["text"])
-    hold=bool(terms or schedule or short_draft or physics or listen)
+    # A name in the prompt need not be the recipient. For a Malayalam
+    # draft, keep an unverified Latin-script name out of the greeting.
+    check_greeting='സന്ദേശം' in d['text'] and 'എഴുത' in d['text']
+    limit=None if short_draft or listen or terms or check_greeting else natural_chat.question_limit(
+        d["text"],d.get("history",[]) if d.get("context") else [])
+    tribute=natural_chat.dedication(d["text"]) and not listen
+    hold=bool(tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
     forward=(lambda event: None) if hold and emit else emit
     started=route_health.start(model)
     response={}
@@ -116,6 +123,12 @@ def call(d,key,model,emit=None):
         route_health.finish(model,started,{})
         raise
     if hold and "problem" not in response:
+        if not natural_chat.specific(response,d["text"],listen,tribute):
+            route_health.finish(model,started,{})
+            return {"problem":"The reply lacked a grounded personal detail."}
+        if limit is not None and not natural_chat.check_questions(response,limit):
+            route_health.finish(model,started,{})
+            return {"problem":"The provider asked again without answering."}
         if physics and answer_checks.contradiction(response):
             route_health.finish(model,started,{})
             return {"problem":"The flotation explanation failed the force balance check."}
@@ -123,6 +136,15 @@ def call(d,key,model,emit=None):
                                 response["spoken"]+" "+response.get("details",""),re.I):
             route_health.finish(model,started,{})
             return {"problem":"The reply offered advice or a question after a request to listen."}
+        if check_greeting:
+            # Validate the whole withheld draft before sending any speech.
+            from draft_guard import check_offer
+            if not check_offer(d["text"],response):
+                route_health.finish(model,started,{})
+                return {"problem":"The draft changed who was offering the recording or introduced an unverified subject."}
+            response["spoken"]=re.sub(r"^((?:Hi|Hello|Hey) )([A-Z][a-zA-Z'-]{1,32})(?=[,!])",
+                                     lambda m:m[0] if re.search(r"\b"+re.escape(m[2])+r"\b",d["text"]) else m[1].strip(),
+                                     response["spoken"],count=1)
         if short_draft:
             # Strip a separate explanation, preserving punctuation and the actual draft.
             response["spoken"]=re.split(r"(?:<br\s*/?>|\n\s*\n)",response["spoken"],1,flags=re.I)[0].strip()

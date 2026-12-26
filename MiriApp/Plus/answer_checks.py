@@ -32,10 +32,11 @@ def rules(text,history):
     if CHANGE.search(text) and history:
         parts.append("Use the latest correction over older assumptions. Change only the specified condition. "
                      "Identify which facts remain true before computing or advising. Do not assume motives.")
-    if re.search(r"\d|\b(?:how many|minutes|hours|per|total|ratio|weighs|percent)\b",text,re.I):
+    if re.search(r"\b(?:commut\w*|travel\w*|trip|ride|drive)\b",text,re.I):
+        parts.append("Keep travel times as stated. Never assume each way, round trip, frequency or distance.")
+    if re.search(r"\b(?:how many|how much|how long|calculate|per|total|ratio|weighs|percent|average|what is the weight)\b|\d\s*[-+*/×÷]\s*\d",text,re.I):
         parts.append("Calculate before speaking. Check dimensions, units, excluded time and percentage bases. "
                      "Verify by substitution. Give the result first, then a concise check.")
-    if parts:
         parts.append("Put the answer in a short opening sentence. For a single calculation, show the units and check in two or three more sentences unless more depth was requested.")
     return "".join("\n"+p for p in parts)
 

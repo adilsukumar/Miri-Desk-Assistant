@@ -8,7 +8,7 @@ from voice_probes import QUESTIONS
 
 
 def audit(rows):
-    if [r["question"] for r in rows] not in (QUESTIONS[24:30],QUESTIONS[30:36],QUESTIONS[36:42]):
+    if [r["question"] for r in rows] not in (QUESTIONS[24:30],QUESTIONS[30:36],QUESTIONS[36:42],QUESTIONS[42:48],QUESTIONS[44:46]):
         raise ValueError("Expected a complete paired voice set")
     start=QUESTIONS.index(rows[0]["question"])
     onset = []
@@ -29,6 +29,9 @@ def audit(rows):
         shown = " ".join(row["reply"][0].replace("*","").replace("#","").split())
         if not voice or not shown.startswith(voice.strip()) or audio[0]<0:
             print(i+start, "unverified spoken opening")
+            continue
+        if voice.strip().lower().rstrip(":!.") in {"here’s one","here's one","i'm listening","i'm here","i won't say anything"}:
+            print(i+start, "generic opening excluded from answer timing")
             continue
         onset.append(audio[0])
         print(i+start, provider["model"], audio[0], "ms", voice)
