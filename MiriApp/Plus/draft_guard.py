@@ -21,6 +21,12 @@ def check_offer(text, response):
         return False
     if not re.search(r"\b(?:hear|listen|listening|check it out|give it a listen|take a listen)\b", draft, re.I):
         return False
-    if quoted:
+    # A generated signature must not impersonate the sender.
+    if "miri" not in text.casefold():
+        for field in ("spoken", "details"):
+            if response.get(field):
+                response[field] = re.sub(r"(?i)(?:^|\n+)\s*[-–—]?\s*Miri[.!]?\s*$", "", response[field]).strip()
+        draft = re.sub(r"(?i)\n+\s*[-–—]?\s*Miri[.!]?\s*$", "", draft).strip()
+    if quoted or not response["spoken"]:
         response.update(spoken=draft, details="")
     return True

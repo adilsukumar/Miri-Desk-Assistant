@@ -16,6 +16,11 @@ class DraftGuard(unittest.TestCase):
         self.assertTrue(check_offer(PROMPT,answer))
         self.assertEqual(answer,dict(spoken="Would you like to listen later?",details=""))
 
+    def test_signature(self):
+        answer=dict(spoken="Hi,",details="Would you like to listen later?\n\nMiri")
+        self.assertTrue(check_offer(PROMPT,answer))
+        self.assertEqual(answer["details"],"Would you like to listen later?")
+
     @patch("adil.cloud.reply")
     def test_no_early_audio(self, reply):
         def generate(d,key,emit):
