@@ -25,3 +25,18 @@ Miri also recognizes a limited set of explicit preferences from recent shared me
 **Feelings and routines** groups phrases in your own available messages by time of day, counting each day once. The examples are text cues, not verified feelings or a diagnosis. Enable automatic memory search to include enabled archived messages. Disable or correct a source to remove its influence. **Quiet suggestions** offers a button for a pattern seen on three or more days during the current time period. It never starts a timer or speaks on its own.
 
 This feature adapts preferences through retrieval and feedback. It does not retrain the cloud model, learn from room recordings or infer whether advice succeeded without your feedback.
+
+
+## Personal recall and listening preferences
+
+With learning enabled, try “What did I tell you about my green bike?” or “When is my interview?” Miri checks allowed records locally before asking a provider. Supported questions include names, topic quotes, some weekday schedules, entry fees and earlier drafting requests. The original wording appears under Sources. A correction can supersede an earlier schedule. If two dates disagree without a clear correction, Miri can ask you to choose.
+
+Local matching uses words and patterns. It can miss a paraphrase, confuse two events of the same kind or show an incomplete quote. Use Exact recall to review the original records. Quotes keep their original script, which an English voice may mispronounce.
+
+“When I am overwhelmed, just listen” can teach a local support preference without clicking Teach Miri. English, Hinglish and Malayalam have different coverage. A request for advice can override listening for that turn. Local preferences do not retrain the provider's model. The archive and automatic search switches reset on lock. Unlock the vault and turn them on for cross-session use. Cloud sharing is separate.
+
+### Checks
+
+From this folder run `node test_personal_memory.js` for corrections, missing evidence, multilingual preferences and recall across 1,000 unrelated records. Run `python -B test_adaptation_ui.py --long-memory` with Playwright and Edge for a disposable encrypted vault, a page reload and a mock provider.
+
+Two live runs each used 12 typed messages per language in English, Hinglish and Malayalam with a simulated OpenRouter cap. Both used fictional data. The second run returned 24 generated replies and 12 local answers. All three threads retrieved the corrected schedule and pet name, declined to infer an unstated entry fee and applied the listening preference on a later support turn. Delivery did not guarantee accuracy. A model attributed a photo series to a cat and another changed a Malayalam name. These cases motivated separate prompt filtering and local quotation of the draft request.

@@ -63,6 +63,32 @@ def run(live=False):
                 assert page.evaluate("historyTurns.at(-1).role==='assistant'"),page.inner_text('#notice')
                 return seen[-1]
             unlock(True)
+            if '--long-memory' in __import__('sys').argv:
+                assert not live
+                tab('vault')
+                page.check('#journal')
+                tab('chat')
+                send('My violin is called Juniper.')
+                send('When I am overwhelmed, just listen.')
+                assert b'Juniper' not in miri.vault.read_bytes()
+                unlock()
+                tab('vault')
+                page.check('#auto')
+                tab('chat')
+                def ask():
+                    before=len(seen)
+                    page.fill('#message','What is my violin called?')
+                    page.click('#go')
+                    wait('request===null')
+                    assert len(seen)==before
+                    return page.locator('#feed .bubble').last.inner_text()
+                assert 'Juniper' in ask()
+                assert send('I feel overwhelmed today.')['style']=='listen'
+                page.evaluate("cards.find(c=>c.text.includes('Juniper')).enabled=false")
+                assert 'Juniper' not in ask()
+                assert not errors,errors
+                print('PASS encrypted archive, restart, automatic preference, local evidence and disabled memory')
+                return
             if '--grounded' in __import__('sys').argv:
                 from mirilm.bench import CASES
                 from mirilm.v2_data import EXTRA

@@ -1323,7 +1323,7 @@ async function submitTurn(original,handsFree,ended=null){
  const declarative=!exact&&$('textActions').checked&&['working','resting'].includes(kind);
  const continuity=$('adaptReplies').checked;
  const known=!exact&&mode!=='strict'&&!action&&!command&&
-  (Dialogue.lookup(text,rows)||(continuity&&Mind.learning.continuity(rows).correction(text)));
+  (Dialogue.lookup(text,rows)||(continuity&&(Mind.learning.continuity(rows).correction(text)||Dialogue.grounded(text,rows))));
  const guided=checkIn.active&&!action&&!command&&!declarative&&!exact&&mode!=='strict'&&!known;
  const online=canChat()&&$('cloudOn').checked;
  const explicitRecall=/^(?:\/recall\b|recall\b|quote my\b|search (?:my )?(?:memory|memories|archive)\b|what(?:'s| is) my name[?.! ]*$)/i.test(text);
@@ -1463,6 +1463,8 @@ async function submitTurn(original,handsFree,ended=null){
   job.generating=false;
   if(request!==job)return;
   if(result.problem){
+   if(policy===cloudVersion&&plan.changes?.length)await learnReaction(plan,job);
+   if(request!==job)return;
    if(!generated&&!result.partialSent&&policy===cloudVersion){
     const backup=await check(true);
     if(request!==job)return;

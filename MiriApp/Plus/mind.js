@@ -24,6 +24,102 @@ const Dialogue=(()=>{
    (kind==='name'?'I have your name as ':'Your '+kind+' preference is ')+value+'.'+(conflict?' I used your latest correction.':'');
   return {answer,matches}
  }
+ // Extract from enabled user evidence only, including records older than
+ // the provider window. Recompute on each lookup so forgetting is immediate.
+ const eventWords=[
+  /\b(?:show|exhibition|gallery|photo series|series)\b|ഫോട്ടോ ഷോ/iu,
+  /\b(?:reading|poem|poetry|recital)\b|കഥ|വായന|വായിക്ക/iu,
+  /\b(?:exam|test|pariksha)\b|പരീക്ഷ|परीक्षा/iu,
+  /\b(?:interview|sakshatkar)\b|ഇന്റർവ്യൂ|इंटरव्यू/iu,
+  /\b(?:appointment|consultation)\b|അപ്പോയിന്റ്/iu,
+  /\b(?:meeting|meetup)\b|മീറ്റിംഗ്|मीटिंग/iu,
+  /\b(?:flight|plane)\b|വിമാന/iu,
+  /\b(?:rehearsal|practice)\b|റിഹേഴ്സൽ/iu
+ ];
+ const revision=/\b(?:actually|correction|rescheduled|postponed|moved to|changed to|now set for|badal gaya)\b|തിരുത്ത|മാറ്റി|सुधार/iu;
+ const uncertain=/\b(?:if|maybe|suppose|imagine|might|probably|tentative|hypothetically|example|pretend|perhaps|could|agar|shayad|not|cancelled|canceled|nahi|instead of)\b|[?？]|ഒരുപക്ഷേ|റദ്ദാ|അല്ല|शायद/iu;
+ const day=/\b(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|somvaar|mangalvaar|budhvaar|guruvaar|shukravaar|shanivaar|ravivaar)\b|(?:തിങ്കള|ചൊവ്വ|ബുധന|വ്യാഴ|വെള്ളിയ|ശനിയ|ഞായറ)ാഴ്ച|सोमवार|मंगलवार|बुधवार|गुरुवार|शुक्रवार|शनिवार|रविवार/giu;
+ function grounded(text,rows){
+  const q=text.trim().normalize('NFC');
+  if(q.length>400)return null;
+  const named=q.replace(/^what(?:'s| is| was) the name of my (.+?)[?.! ]*$/iu,"What is my $1 called?").match(/^(?:what(?:'s| is| was) (?:the name of )?my ([\p{L} -]{1,38}?)(?:['’]s name| called| named)|what (?:did i|do i) call my ([\p{L} -]{1,38})|mer[aei] ([\p{L} -]{1,38}) ka naam kya (?:hai|tha)|എന്റെ ([\p{L}\p{M} -]{1,38}?)യുടെ പേര് എന്താണ്)[?.! ]*$/iu);
+  const groups=eventWords.filter(rx=>rx.test(q));
+  const schedule=groups.length===1&&
+   (/\b(?:my|our|mer[ai]|ab|updated|corrected|now|remember)\b|എന്റെ|ഇപ്പോൾ|ഓർമ്മ|मेरा/iu.test(q)||rows.some(r=>r.enabled&&r.type==='You'&&groups[0].test(r.text)))&&/(?:\b(?:when|what (?:day|time)|day and time|kab|din|time kya|kitne baje)\b|ദിവസ|മണിക്ക്|സമയ|कब)/iu.test(q)&&
+   /[?？]|\b(?:when is|what day|what time|remind me when|tell me when)\b|ഓർമ്മയുണ്ടോ/iu.test(q)&&
+   !/\b(?:should|would|could|if|plan|prepare|explain|why|how|suggest|hypothetical|recommend)\b/i.test(q);
+  const fee=/^(?:how much did i pay (?:to enter|for (?:entry|registration|the tickets?))|entry ke liye maine kitne paise diye|പങ്കെടുക്കാൻ ഞാൻ എത്ര രൂപ കൊടുത്തു)/iu.test(q);
+  const topic=q.replace(/[?.! ]+$/u,'').match(/^(?:(?:what (?:did i (?:say|tell you|mention|share)|do you remember) about|do you remember what i (?:said|told you) about) (.{2,120})|maine (.{2,120}) ke baare mein kya (?:kaha|bataya)(?: tha)?|(.{2,120}) കുറിച്ച് ഞാൻ എന്താണ് പറഞ്ഞത്)$/iu);
+  const recipient=/^(?:who (?:was (?:the|my) (?:invitation|message|draft) for|did i want to (?:invite|message|text))|kiske liye (?:message|invitation) tha|ആർക്കാണ് സന്ദേശം എഴുതിയത്)/iu.test(q);
+  if(!named&&!schedule&&!fee&&!topic&&!recipient)return null;
+  const evidence=rows.filter(r=>r.enabled&&['You','Plan','Person','Other','Moment','Preference'].includes(r.type)&&r.text)
+   .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  const missing={answer:'I can’t verify that from the available notes.',matches:[]};
+  const conflict=matches=>({answer:'I found different possibilities. Which one should I use?',matches:matches.slice(0,4)});
+  if(recipient){
+   const draft=evidence.find(r=>r.type==='You'&&/(?:\b(?:write|draft|compose)\b.*\b(?:invitation|message|text|note)\b|message likh|സന്ദേശം എഴുതൂ)/iu.test(r.text)&&!/[?？]/.test(r.text));
+   if(!draft||draft.text.length>400)return missing;
+   // Quote the request itself, including the user's spelling and direction.
+   return {answer:'You asked me to draft this — “'+draft.text+'”',matches:[draft]}
+  }
+  if(topic&&!schedule){
+   const key=topic.slice(1).find(Boolean).replace(/^(?:my|the|our|എന്റെ)\s+/iu,'');
+   const matches=Mind.topicMatches(key,evidence.filter(r=>r.text.length<=400&&!/[?？]/.test(r.text))).slice(0,4);
+   if(!matches.length)return missing;
+   return {answer:'You wrote “'+matches[0].text+'”',matches}
+  }
+  if(fee){
+   const matches=evidence.filter(r=>r.text.length<=240&&/(?:\b(?:entry|enter|ticket|registration|admission)\b|പങ്കെടുക്ക|പ്രവേശന)/iu.test(r.text)&&
+    /\b(?:paid|cost|fee|paise|rupaye|free)\b|രൂപ|കൊടുത്തു|₹/iu.test(r.text)&&
+    /[0-9₹$]|\b(?:free|nothing|zero)\b/i.test(r.text)&&!uncertain.test(r.text));
+   return !matches.length?missing:matches.length>1?conflict(matches):{answer:'Your note says “'+matches[0].text+'”',matches}
+  }
+  if(named){
+   const key=named.slice(1).find(Boolean).toLowerCase().trim();
+   const facts=[];
+   for(const r of evidence){
+    const t=r.text.trim().replace(/^(?:actually|correction|തിരുത്തൽ)[,:. ]+/iu,'');
+    const m=t.match(/^(?:my ([\p{L} -]{1,38}?)(?:['’]s name is| is (?:called|named))|mer[aei] ([\p{L} -]{1,38}) ka naam|എന്റെ ([\p{L}\p{M} -]{1,38}?)യുടെ പേര്) ([\p{L}\p{M}\d'’ -]{1,70})[.!।]?$/iu);
+    if(!m||m.slice(1,4).find(Boolean).toLowerCase().trim()!==key||uncertain.test(t))continue;
+    facts.push({r,value:m[4].replace(/ hai$/i,'')})
+   }
+   if(!facts.length)return missing;
+   const matches=facts.map(f=>f.r),first=facts[0];
+   if(facts.some(f=>f.value!==first.value)&&!revision.test(first.r.text))return conflict(matches);
+   return {answer:first.value+'.',matches:matches.slice(0,3)}
+  }
+  const matches=[];
+  for(const r of evidence){
+   if(!groups[0].test(r.text)||r.text.length>2000||/[?？]/.test(r.text))continue;
+   const lines=r.text.split(/(?<=[.!।])\s+|\n/u);
+   const dates=lines.filter(l=>Array.from(l.matchAll(day)).length);
+   if(!dates.length){
+    if(!matches.length&&/(?:cancelled|canceled|postponed|rescheduled|moved to|changed to|റദ്ദാ)/iu.test(r.text))return {answer:'The last update I can verify is “'+r.text.slice(0,220)+'”',matches:[r]};
+    continue
+   }
+   if(dates.length!==1||Array.from(dates[0].matchAll(day)).length!==1||uncertain.test(dates[0])||dates[0].length>220||eventWords.filter(rx=>rx.test(r.text)).length>1){
+    if(!matches.length)return missing;
+    continue
+   }
+   matches.push({r,quote:dates[0].trim()})
+  }
+  if(!matches.length)return missing;
+  const latest=matches[0],sources=matches.map(m=>m.r);
+  if(matches.some(m=>m.quote!==latest.quote)&&!revision.test(latest.r.text))return conflict(sources);
+  // Include the original title/venue only for a single identifiable event.
+  // Stop before the superseded weekday, even if it shares a sentence.
+  let detail='';
+  if(/\b(?:venue|title|naam|location)\b|പേരും|സ്ഥല/iu.test(q)){
+   const originals=matches.filter(m=>!revision.test(m.r.text));
+   if(originals.length===1){
+    const earlier=originals[0].r.text.split(day)[0].trim();
+    if(earlier&&earlier.length<=240&&!uncertain.test(earlier)&&!latest.quote.includes(earlier))
+     detail=' You also wrote “'+earlier+'”';
+   }
+  }
+  return {answer:'Your latest note says “'+latest.quote+'”'+detail,matches:sources.slice(0,4)}
+
+ }
  function support(){
   let stage=0,topic='',burden='';
   return {
@@ -58,7 +154,7 @@ const Dialogue=(()=>{
    }
   }
  }
- return {support,lookup,fact}
+ return {support,lookup,fact,grounded}
 })();
 'use strict';
 // Exact recall never asks a generator to reconstruct a memory.
@@ -76,6 +172,14 @@ const Mind=(()=>{
   tomorrow:'നാളെ நாளை రేపు ನಾಳೆ আগামীকাল'
  }))for(const variant of variants.split(' '))alias[variant]=term;
  const terms=s=>[...new Set((norm(s).match(/[\p{L}\p{N}\p{M}]+/gu)||[]).filter(t=>!stop.has(t)).map(t=>Object.hasOwn(alias,t)?alias[t]:t))];
+ function topicMatches(query,rows){
+  const required=terms(query);
+  if(!required.length)return [];
+  return rows.filter(row=>{
+   const tokens=new Set(terms(row.text));
+   return required.every(word=>tokens.has(word))
+  })
+ }
  function preferences(rows){
   const found=new Map();
   for(const row of rows){
@@ -169,7 +273,24 @@ const Mind=(()=>{
   if(/[\uDC00-\uDFFF]/.test(text.charAt(end)))end++;
   return {...row,type:row.type+' · excerpt '+(left+1)+'–'+end,text:text.slice(left,end)}
  }
+ function focusedHistory(text,history){
+  // Keep an unrelated pet's name out of a new first-person announcement.
+  // Never delete the original, and retain it when mentioned or referred to.
+  const pet=/^(?:my (?:pet|cat|dog|kitten|puppy) (?:is (?:called|named)|name is)|mer[ia] (?:billi|kutta) ka naam|എന്റെ (?:പൂച്ചയുടെ|നായയുടെ) പേര്) ([\p{L}\p{M}'-]+)(?: hai)?[.!। ]*$/iu;
+  if(!/\b(?:my|our|mer[ai]|i got)\b|എന്റെ/iu.test(text)||/\b(?:cat|dog|kitten|puppy|pet|billi|kutta|she|he|her|his|uska|uski)\b|പൂച്ച|നായ|അവളുടെ|അവന്റെ/iu.test(text))return history;
+  const filtered=[];
+  let skip=false;
+  for(const h of history){
+   if(h.role==='user'){
+    const name=pet.exec(h.content.trim())?.[1];
+    skip=!!name&&!norm(text).includes(norm(name))
+   }
+   if(!skip)filtered.push(h)
+  }
+  return filtered
+ }
  function prompt(text,history,ranked,pinned,tone,style,feeling,budget=6500){
+  history=focusedHistory(text,history);
   const body={text,history:[],facts:[],tone,style,feeling},used=[];
   const size=()=>new TextEncoder().encode(JSON.stringify(body)).length;
   if(size()>budget)return null;
@@ -217,6 +338,7 @@ const Mind=(()=>{
   ];
   function situation(text){
    const t=text.replace(/’/g,"'");
+   if(/\b(?:bas suno|bura lag|darr|dar lag|ghabrahat|udaas|akela|i miss|grieving|lonely|ashamed)\b|പേടി|സങ്കട|വിഷമം|കേൾക്കൂ|डर लग|बस सुनो/iu.test(t))return 'Support';
    if(cues.slice(0,2).some(([,rx])=>rx.test(t))||/\b(vent|just listen|scared|frustrated|i(?:'m| am| feel) (?:so |really )?(?:stressed|left out|burnt out|running on fumes|fed up|heartbroken|furious|disappointed))\b/i.test(t))return 'Support';
    if(cues[2][1].test(t))return 'Celebration';
    if(/\b(study|studying|teach|explain|exam|homework|learn|samjhao)\b|परीक्षा|പഠനം/i.test(t))return 'Learning';
@@ -233,13 +355,14 @@ const Mind=(()=>{
   }
   // Only this small vocabulary is retained. These cues are tentative, never diagnoses.
   const moods={
-   pressure:/\b(?:anxious|worried|nervous|scared|overwhelmed|panic|stressed|under pressure|ghabrahat|tension ho rahi)\b|घबराहट|പേടി/i,
+   pressure:/\b(?:anxious|worried|nervous|scared|overwhelmed|panic|stressed|under pressure|ghabrahat|darr|dar lag|tension ho rahi)\b|घबराहट|പേടി/i,
    depleted:/\b(?:tired|sleepy|exhausted|drained|burnt out|running on fumes|thak gaya|thak gayi)\b|थक गया|ക്ഷീണം/i,
-   hurt:/\b(?:sad|lonely|left out|let down|disappointed|heartbroken|udaas|mood off)\b|उदास|വിഷമം/i,
+   hurt:/\b(?:sad|lonely|left out|let down|disappointed|heartbroken|udaas|bura lag|mood off)\b|उदास|സങ്കട|വിഷമം/i,
    frustration:/\b(?:frustrated|furious|annoyed|fed up|gussa)\b/i,
-   joy:/\b(?:excited|happy|thrilled|won|passed|proud)\b|खुश हूँ|സന്തോഷം/i
+   joy:/\b(?:excited|happy|thrilled|won|passed|proud|khushi)\b|खुश हूँ|സന്തോഷ/i
   };
   function cue(text){
+   text=text.replace(/\b(?:darr?|ghabrahat) nahi(?: hai)?\b|പേടിയല്ല/giu,'');
    const tags=Object.keys(moods).filter(k=>moods[k].test(text));
    if(/\b(?:not|never|isn't|wasn't|no longer)\s+(?:really |that )?(?:nervous|sad|tired|happy|scared|worried|anxious|angry|stressed)\b/i.test(text))return 'general';
    return tags.length>1?'mixed':tags[0]||'general'
@@ -291,6 +414,15 @@ const Mind=(()=>{
    const add=label=>labels.set(options[label][0],label);
    const area=direct&&/^i (prefer|like) /.test(t)?'All':last?.area||situation(t);
    if(direct)add(direct);
+   // A request inside a new story belongs to this turn. A standalone
+   // reaction can teach the previous situation.
+   if(!direct&&(/(?:^|\s)(?:correction|rescheduled|moved to)\b|തിരുത്തൽ/u.test(t)||t.split(/\s+/).length>12)&&!/^(?:that|your|this|it|i (?:wanted|needed))\b/.test(t))return [];
+   if(!/["“”]|\b(?:said|quoted|translate|kidding|sarcasm)\b/.test(t)){
+    if(/^(?:jab main udaas hoon,? bas suno|when i(?:'m| am) overwhelmed,? just listen|എനിക്ക് വിഷമമുള്ളപ്പോൾ കേട്ടാൽ മതി)[.! ]*$/u.test(t))
+     return [example('Support','Just listen','general')];
+    if(/^(?:mujhe short (?:answers|replies) pasand hai[n]?|എനിക്ക് ചെറിയ മറുപടികളാണ് ഇഷ്ടം)[.! ]*$/u.test(t))
+     return [example('All','Keep it short',null)];
+   }
    if(last&&t.length<=350&&!/\b(?:sarcasm|just kidding|kidding|said|quoted|translate)\b|\/s\s*$/.test(t)){
     for(const part of t.split(/[.!;\n]+|\s+but\s+/).map(x=>x.trim())){
      const x=part.replace(/^(?:that|this|it|your (?:answer|reply|response|explanation)) (?:was|is|felt) (?:way |a bit |really )?/,'');
@@ -298,6 +430,9 @@ const Mind=(()=>{
      if(/^(?:too short|too vague|not enough detail|too brief|more detail|can you (?:explain in more detail|go deeper)|aur detail mein batao)(?: please)?[?, ]*$/.test(x))add('More detail');
      if(/^(?:too much advice|(?:i )?just (?:wanted|want|needed|need) to vent|just listen|stop giving me advice|i (?:didn't|don't) (?:need|want|ask for) advice|bas suno|advice mat do)\b/.test(x))add('Just listen');
      if(/^(?:i (?:need|wanted|want|prefer) (?:actual |more )?(?:practical steps|solutions|actionable advice)|give me practical steps|the steps helped)\b/.test(x))add('Give practical steps');
+     if(/^(?:mujhe bas sunna tha|sirf suno|advice nahi chahiye|ഉപദേശം വേണ്ട|ഒന്ന് കേൾക്കൂ|बस सुनो)$/u.test(x))add('Just listen');
+     if(/^(?:thoda pyaar se bolo|thoda gently bolo|കുറച്ച് മൃദുവായി പറയൂ|be softer)$/u.test(x))add('Gentler tone');
+     if(/^(?:ചുരുക്കി പറയൂ|बहुत लंबा|short mein bolo|kaafi lamba tha)$/u.test(x))add('Keep it short');
      if(/^(?:too harsh|too intense|too blunt|too loud|please be gentler|be a little gentler)$/.test(x))add('Gentler tone');
      if(/^(?:too formal|too cold|too robotic|too impersonal)$/.test(x))add('Warm tone');
      if(/^(?:i loved the jokes|i like the playful tone|keep it playful)$/.test(x))add('Keep it playful');
@@ -385,8 +520,9 @@ const Mind=(()=>{
    if(override){const [field,value]=options[override];settings[field]=value}
    const depth=requestedDepth(text);
    if(depth)settings.depth=depth;
-   if(/\b(?:just listen|no advice|too much advice|wanted to vent|stop giving me advice|(?:don't|didn't) (?:need|want|ask for) advice)\b/i.test(text.replace(/’/g,"'")))settings.style='listen';
-   else if(/\b(?:advice|what should i|give me steps|practical steps|help me plan)\b/i.test(text.replace(/’/g,"'")))settings.style='help';
+   if(/\b(?:bas suno|sirf suno|advice nahi chahiye|advice mat do|bina solution diye|without fixing it|just listen|no advice|too much advice|wanted to vent|stop giving me advice|(?:don't|didn't) (?:need|want|ask for) advice)\b|ഉപദേശം വേണ്ട|കേൾക്കൂ|बस सुनो/iu.test(text.replace(/’/g,"'")))settings.style='listen';
+   else if(/\b(?:advice|what should i|give me steps|practical steps|help me plan|ab kya karu[nm]?|kya karna chahiye|advice do)\b|എന്ത് ചെയ്യണം|ഉപദേശം തരൂ/iu.test(text.replace(/’/g,"'")))settings.style='help';
+   if(/\b(?:write|draft|compose|likho|likh do|explain|translate)\b|സന്ദേശം എഴുതൂ|വിശദീകരിക്കൂ/iu.test(text)&&settings.style==='listen')delete settings.style;
    for(const [field,value] of Object.entries(settings)){
     if(context[field]===({style:'auto',depth:'adaptive',tone:'warm'})[field]){
      context[field]=value;signals.push(value)
@@ -481,6 +617,6 @@ const Mind=(()=>{
   }
   return {options,situation,profile,trends,reaction,merge,cue,interpret,train,candidates,continuity}
  })();
- return {Dialogue,search,asks,moods,feel,prompt,important,preferences,learning}
+ return {Dialogue,search,topicMatches,asks,moods,feel,prompt,important,preferences,learning}
 })();
 if(typeof module!=='undefined')module.exports=Mind;
