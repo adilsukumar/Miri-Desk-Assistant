@@ -1,0 +1,321 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        487,
+        "Miri, should I go for it?"
+      ],
+      [
+        "cloud",
+        820,
+        null
+      ],
+      [
+        "tts",
+        2624,
+        "Go for what?"
+      ],
+      [
+        "display",
+        2628,
+        null
+      ],
+      [
+        "audio",
+        2735,
+        null
+      ]
+    ],
+    "reply": [
+      "Go for what?\n\nI don't know what you're looking at yet."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.61s · Answer ready 2.63s · AI voice 2.71s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.781,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.016,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.016,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, should I go for it?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -4711,
+        "Miri, I want to enter a short film contest."
+      ],
+      [
+        "stt",
+        -1339,
+        "Miri, I want to enter a short film contest. I only have a phone and my friends have real cameras."
+      ],
+      [
+        "stt",
+        541,
+        "Miri, I want to enter a short film contest. I only have a phone and my friends have real cameras. Give me your honest opinion."
+      ],
+      [
+        "cloud",
+        787,
+        null
+      ],
+      [
+        "tts",
+        1502,
+        "Go for it."
+      ],
+      [
+        "audio",
+        1578,
+        null
+      ],
+      [
+        "display",
+        3619,
+        null
+      ]
+    ],
+    "reply": [
+      "Go for it.\n\nA phone is enough to tell a story, and contests usually care more about what you say than what you shot it on.\n\nYour friends having better gear doesn't cancel out your idea. Some of the best short films were made on phones because the limits force you to be clever with light, sound, and framing instead of relying on equipment. You can lock exposure, use natural light, and record audio separately if you need to.\n\nThe real risk isn't losing to people with cameras. It's not entering and wondering what would've happened. Pick one simple story you can finish this weekend, shoot it on your phone, and submit it. If it doesn't place, you still made something.\n\nWhat's the story you want to tell?"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.48s · AI voice 1.53s · Answer ready 3.60s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.703,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.828,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, I want to enter a short film contest. I only have a phone and my friends have real cameras. Give me your honest opinion."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1119,
+        "Miri, I have four evenings of two hours each."
+      ],
+      [
+        "stt",
+        502,
+        "Miri, I have four evenings of two hours each. How would you use that time?"
+      ],
+      [
+        "cloud",
+        769,
+        null
+      ],
+      [
+        "tts",
+        1774,
+        "Spend night one writing and blocking."
+      ],
+      [
+        "audio",
+        1927,
+        null
+      ],
+      [
+        "display",
+        5325,
+        null
+      ]
+    ],
+    "reply": [
+      "Spend night one writing and blocking.\n\nPick one scene, two characters, one location. Write a two-page script, then walk through it with your phone in hand to figure out where everyone stands and where the camera goes. Night two is for shooting. Film in chronological order so you don't have to move lights or reset the set. Use one corner of a room with a window, turn off overhead lights, and put your phone on a stack of books or a cheap tripod. Record audio on a second phone tucked in a pocket if you have one. Night three is for pickups and sound. Shoot any close-ups or cutaways you missed, then record room tone—thirty seconds of silence where you filmed—and any lines that didn't come out clean. Night four is for editing on your phone. Cut the scene tight, add the room tone underneath so it doesn't feel dead, and export. Don't color grade or add music unless you have time left over. If your friends have cameras, ask them to hold the phone or read lines, not to shoot. One finished two-minute film beats four nights of planning something bigger."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.76s · AI voice 1.90s · Answer ready 5.31s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.0,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 4.547,
+        "problem": null,
+        "history": 4
+      }
+    ],
+    "question": "Miri, I have four evenings of two hours each. How would you use that time?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1695,
+        "Miri, actually I lost one evening."
+      ],
+      [
+        "stt",
+        469,
+        "Miri, actually I lost one evening. How would you change the plan and why?"
+      ],
+      [
+        "cloud",
+        781,
+        null
+      ],
+      [
+        "tts",
+        1907,
+        "Cut the script down to one page and shoot only one continuous take."
+      ],
+      [
+        "audio",
+        2092,
+        null
+      ],
+      [
+        "display",
+        4136,
+        null
+      ]
+    ],
+    "reply": [
+      "Cut the script down to one page and shoot only one continuous take.\n\nYou now have three evenings instead of four, so you can't afford setup changes, multiple angles, or separate audio recording. Write a single scene with two people in one spot, block it once, and record it straight through on your phone. If someone flubs a line, keep rolling and restart from the top of the scene rather than cutting to a new setup. Use the second evening for one or two full takes and pick the best one. Spend the third evening doing a quick trim on your phone—just cut the heads and tails—and submit.\n\nThe reason is simple: every time you move the camera or change a setup, you eat an evening. One take removes all of that. A clean, simple scene finished in three nights beats an ambitious film you never finish."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 1.90s · AI voice 2.07s · Answer ready 4.13s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.125,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 3.36,
+        "problem": null,
+        "history": 6
+      }
+    ],
+    "question": "Miri, actually I lost one evening. How would you change the plan and why?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2313,
+        "Miri, I showed my sister the first scene and she laughed."
+      ],
+      [
+        "stt",
+        -740,
+        "Miri, I showed my sister the first scene and she laughed. It was meant to be sad."
+      ],
+      [
+        "stt",
+        505,
+        "Miri, I showed my sister the first scene and she laughed. It was meant to be sad. Please just listen."
+      ],
+      [
+        "cloud",
+        794,
+        null
+      ],
+      [
+        "tts",
+        2169,
+        "That stings."
+      ],
+      [
+        "display",
+        2170,
+        null
+      ],
+      [
+        "audio",
+        2243,
+        null
+      ]
+    ],
+    "reply": [
+      "That stings.\n\nYou poured something tender into that scene, and her laughter landed where you needed it to be gentle instead. I'm sorry it didn't go the way you hoped."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.14s · Answer ready 2.14s · AI voice 2.19s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.937,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.375,
+        "problem": null,
+        "history": 8
+      }
+    ],
+    "question": "Miri, I showed my sister the first scene and she laughed. It was meant to be sad. Please just listen."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1238,
+        "Miri, help me ask her what felt funny without sounding angry."
+      ],
+      [
+        "stt",
+        526,
+        "Miri, help me ask her what felt funny without sounding angry. Just one sentence."
+      ],
+      [
+        "cloud",
+        780,
+        null
+      ],
+      [
+        "tts",
+        3053,
+        "\"I was going for sad in that scene—what made it feel funny to you?\""
+      ],
+      [
+        "display",
+        3054,
+        null
+      ],
+      [
+        "audio",
+        3285,
+        null
+      ]
+    ],
+    "reply": [
+      "\"I was going for sad in that scene—what made it feel funny to you?\""
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · Answer ready 3.03s · AI voice 3.25s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.265,
+        "problem": null,
+        "history": 10
+      }
+    ],
+    "question": "Miri, help me ask her what felt funny without sounding angry. Just one sentence."
+  }
+]

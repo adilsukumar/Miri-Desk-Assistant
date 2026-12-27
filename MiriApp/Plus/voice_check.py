@@ -78,6 +78,10 @@ with sync_playwright() as pw:
    if(extra&&!$('extraHistory').checked)$('extraHistory').click();
    $('cloudPreview').checked=false;$('earlyVoice').checked=true
   }""",['--block' in sys.argv,'--extra' in sys.argv])
+ if '--long' in sys.argv:
+  assert fresh and '--pairs' not in sys.argv and '--capped' in sys.argv
+  p.evaluate("()=>{if(!$('continuity').checked)$('continuity').click()}")
+  assert p.is_checked('#continuity')
  if '--public' in sys.argv:
   if live or not fresh:raise ValueError('Public test is separate from --live')
   p.evaluate('''()=>{
@@ -153,7 +157,7 @@ with sync_playwright() as pw:
   if i.startswith('!'):
    p.evaluate("say('The first thing to remember is that the Moon goes around Earth once every month. Let us look at this a little more carefully. This is a long explanation that should get interrupted.',true)")
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
-  if '--pairs' in sys.argv and len(report)%2==0:p.evaluate('clearChat()')
+  if ('--pairs' in sys.argv and len(report)%2==0) or ('--long' in sys.argv and len(report)%6==0):p.evaluate('clearChat()')
   attempts.clear()
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
@@ -168,6 +172,7 @@ with sync_playwright() as pw:
    row=p.evaluate("""()=>({events:events.map(([k,t,s])=>[k,Math.round(t-t0),s]),
     reply:historyTurns.slice(beforeTurns).filter(h=>h.role==='assistant').map(h=>h.content),voice:$('voice').value,timing:$('timing').textContent,notice:$('notice').textContent})""")
    row['attempts']=attempts.copy()
+   row['calculator']=p.evaluate("""()=>document.querySelector('#feed .bubble:last-child small')?.textContent.includes('Local calculator')===true""")
    row['question']=QUESTIONS[int(i[5:])]
    print(i,json.dumps(row['events']),flush=True)
    report.append(row)

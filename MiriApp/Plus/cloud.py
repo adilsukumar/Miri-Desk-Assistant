@@ -302,9 +302,10 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             send=emit
             def emit(event):
                 if expired.is_set():raise TimeoutError
+                if send(event) is False:
+                    return
                 timer.cancel()
                 if conn.sock:conn.sock.settimeout(15)
-                send(event)
         if block or free_stream or (emit and 'text/event-stream' in response.getheader('Content-Type','')):
             plain=block or free_stream
             result=blockrun.read(response,emit,mid) if plain else streamed(response,emit,mid)

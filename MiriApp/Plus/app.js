@@ -8,7 +8,7 @@ let toast;
 function tell(text){clearTimeout(toast);$('notice').textContent=text;toast=setTimeout(()=>$('notice').textContent='',6500)}
 async function api(path,body={},signal){
  const audio=body instanceof Blob;
- const r=await fetch('/'+path,{method:'POST',signal,keepalive:path==='memory-settings',headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
+ const r=await fetch('/'+path,{method:'POST',signal,keepalive:path==='memory-settings'||path==='chat-settings',headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
  if(!r.ok)throw Error(path);return r.json()
 }
 function tab(id){
@@ -85,7 +85,7 @@ function react(name,text,duration=4000){
  mood=name;until=performance.now()+duration;$('mood').textContent=name;$('reaction').textContent=text
 }
 function pet(){if(sleep)return wake();chime();petTime=performance.now();react('Loved','Mmm. Right there, please. ♡')}
-function wake(){sleep=false;$('rest').textContent='Sleep';react('Curious','Hi again, you.')}
+function wake(){sleep=false;if(resumeChat)restoreChat();$('rest').textContent='Sleep';react('Curious','Hi again, you.')}
 on('pet',pet);on('hug',()=>{brake();react('Snuggled','A little longer like this?',5500)});
 on('yay',()=>react('Delighted','Tiny parade time! ✦'));
 on('rest',()=>{if(sleep)return wake();brake();if(cycle.running)changeCycle('pause');lock();sleep=true;$('rest').textContent='Wake up';react('Asleep','Z z z',Infinity)});
@@ -289,6 +289,7 @@ function rememberSettings(){
 function privateReset(){
  resetLearning();
  disableCloud();
+ if(chatDefaults)rememberChat({target:$('cloudOn')});
  $('auto').checked=false;$('journal').checked=false;rememberSettings();selected.clear();clearChat();render()
 }
 $('filter').onchange=render;
@@ -303,6 +304,8 @@ async function archive(text,type,job){
  if(v===version){cards.unshift(item);render();return item.id}
 }
 function lock(idle=false){
+ if(!resumeChat)resumeVoice=$('voice').value;
+ resumeChat=!!chatDefaults;
  resetLearning();
  stopTrial();$('results').replaceChildren();
  $('freeKey').value='';
@@ -313,7 +316,8 @@ function lock(idle=false){
  quietRoom(true);$('consent').checked=false;
  endRitual();$('journal').checked=$('auto').checked=false;$('signal').textContent='No current guess.';$('override').value='';version++;password='';cards=[];selected.clear();clearChat();resetEditor();
  $('unlock').reset();for(const id of ['search','newpass','newpass2','filepass','file'])$(id).value='';
- $('review').replaceChildren();$('voice').value='';status()
+ $('review').replaceChildren();$('voice').value='';status();
+ if(idle===true&&resumeChat&&!sleep)restoreChat()
 }
 for(const name of ['keydown','pointerdown','wheel'])document.addEventListener(name,()=>inactive=Date.now());
 setInterval(()=>{if(Date.now()-inactive>=600000){lock(true);brake();inactive=Date.now();tell('Session cleared after inactivity.')}},5000);
@@ -334,6 +338,7 @@ $('unlock').onsubmit=async e=>{
   await settingsSaved;if(v!==version)return;
   const r=await api(exists?'open':'create',{password:pass});if(v!==version)return;
   password=pass;cards=r.cards;exists=true;
+  if(resumeChat)restoreChat();
   for(const id of memorySwitches)$(id).checked=r.settings?.[id]??['adaptReplies','persistLearning'].includes(id);
   $('memoryStatus').textContent='Changes here are remembered on this device.';
   lastReply=null;status()
@@ -1710,7 +1715,31 @@ function prepareChat(){
   block:$('blockRoute').checked,public:$('publicRoute').checked,extraRoutes:$('extraRoutes').checked}).catch(()=>{})
 }
 $('message').addEventListener('input',()=>{if($('message').value.trim().length>=3)prepareChat()});
+let chatDefaults=null,chatSaved=Promise.resolve(),resumeChat=false,resumeVoice='';
+function restoreChat(){
+ if(!chatDefaults)return;
+ if(resumeChat)$('voice').value=resumeVoice;
+ for(const [id,value] of Object.entries(chatDefaults))$(id).checked=value;
+ $('cloudOn').disabled=!canChat();
+ if(!canChat())$('cloudOn').checked=false;
+ syncCloud();showLimit(limitState);
+ $('chatSave').hidden=false;$('chatSave').textContent='Conversation settings are remembered on this PC.';
+ resumeChat=false
+}
+function rememberChat(event){
+ const id=event.target.id;
+ if(!chatDefaults||!Object.hasOwn(chatDefaults,id))return;
+ chatDefaults[id]=$(id).checked;
+ // Remember the individual choice. Dependent boxes can be temporarily
+ // disabled without wiping the user's choices for future sessions.
+ const next={...chatDefaults};
+ chatSaved=chatSaved.then(()=>api('chat-settings',next)).then(()=>{
+  $('chatSave').textContent='Conversation settings saved on this PC.'
+ }).catch(()=>{$('chatSave').textContent='Could not save. This change applies to this tab only.'})
+}
+document.addEventListener('change',rememberChat);
 function startChat(keyless=false,shared=false){
+ if(chatDefaults)return restoreChat();
  $('cloudOn').disabled=!canChat();
  if(!canChat()||(!ready&&!keyless))return disableCloud();
  $('cloudOn').checked=true;$('shareHistory').checked=!!ready||shared;
@@ -1775,11 +1804,12 @@ function routeChanged(){
  if($('blockHistory').disabled)$('blockHistory').checked=false;
  const active=canChat();
  $('cloudOn').disabled=!ready&&!active;
- if(!ready){$('cloudOn').checked=active;$('shareHistory').checked=false;$('shareMemory').checked=false}
+ if(!ready&&!chatDefaults){$('cloudOn').checked=active;$('shareHistory').checked=false;$('shareMemory').checked=false}
  syncCloud();showLimit(limitState)
 };
 for(const id of ['publicRoute','reference','freeFallback','blockRoute','extraRoutes','horde'])$(id).onchange=routeChanged;
 api('status').then(data=>{
+ if(location.hash!=='#setup')chatDefaults=data.chatSettings||null;
  nimAvailable=!!data.nim;showLimit(data.quota);
  if(data.fastVoice)presets.unshift(['lessac','Lessac · real time']);
  neural=!!data.neural;listVoices();

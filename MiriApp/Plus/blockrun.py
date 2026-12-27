@@ -80,12 +80,16 @@ def read(response, emit, requested):
             if raw.lstrip().startswith(("<", "{", "[", "```")):
                 raise ValueError("Unexpected reply format")
             boundary = re.search(r"(?<=[.!?])\s+|\n\n",raw)
-            if not boundary and len(raw)>38:
+            if not boundary and len(raw)>18:
                 # Let the existing browser speech queue start on a complete clause.
-                clause=re.search(r"^.{18,70}?[,;:]\s+\S",raw)
+                clause=re.search(r"^.{18,70}?(?:[,;:]\s+\S|\s+(?:because|but|since|so that)\s+\S)",raw,re.I)
                 if clause and emit and not sent_clause:
                     emit({"partial":dict(spoken=raw.strip(),details="")})
                     sent_clause=True
+            if boundary and re.fullmatch(r"(?:hey|hi|hello|sure|okay|of course)[.!]+",raw[:boundary.start()].strip(),re.I):
+                # A greeting alone is not an answer. Keep the next sentence
+                # in the same spoken opening, including across paragraphs.
+                boundary=re.compile(r"(?<=[.!?])\s+|\n\n").search(raw,boundary.end())
             if boundary and raw[:boundary.start()].strip():
                 spoken = raw[:boundary.start()].strip()
                 if emit:

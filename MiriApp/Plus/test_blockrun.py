@@ -42,6 +42,14 @@ class BlockRun(unittest.TestCase):
         self.assertIn("prior2", body)
         self.assertIn("prior7", body)
 
+    def test_greeting_includes_substance(self):
+        events=[]
+        r=blockrun.read(packets("Hey!", "\n\n", "Thanks for stepping up.", " More.", None),
+                        events.append,self.d["model"])
+        self.assertEqual(r["spoken"].split(), "Hey! Thanks for stepping up.".split())
+        self.assertEqual(r["details"],"More.")
+        self.assertTrue(all("stepping up" in e["partial"]["spoken"] for e in events))
+
     def test_stream(self):
         emitted = []
         r = blockrun.read(packets("It is 1.", "5 degrees.", " The air cools.", None),

@@ -1,0 +1,319 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3633,
+        "Miri, I want to start a book club at school."
+      ],
+      [
+        "stt",
+        -622,
+        "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly."
+      ],
+      [
+        "stt",
+        1099,
+        "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly, make a convincing case."
+      ],
+      [
+        "cloud",
+        1204,
+        null
+      ],
+      [
+        "tts",
+        2520,
+        "Start monthly."
+      ],
+      [
+        "audio",
+        2760,
+        null
+      ],
+      [
+        "display",
+        7375,
+        null
+      ]
+    ],
+    "reply": [
+      "Start monthly.\n\nWeekly will burn you out before the club even finds its rhythm.\n\nMost students are already juggling classes, homework, and activities. Asking them to finish a book every week turns reading into another deadline, and people will start skipping meetings because they fell behind. Monthly gives everyone breathing room to actually enjoy the book instead of racing through it.\n\nYou'll also have time to pick something people are genuinely excited about, rather than grabbing whatever is short enough to fit a seven-day window. The first few meetings set the tone, and a relaxed, well-attended monthly gathering builds momentum faster than a stressed weekly one that slowly empties out.\n\nIf you find the group is finishing books early and begging for more, you can always switch to weekly later. It's much harder to go the other direction without people feeling like they signed up for more than they bargained for. Start slow, see who shows up, and let the club tell you what pace it wants."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.09s · First text 2.49s · AI voice 2.73s · Answer ready 7.36s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.266,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 0
+      },
+      {
+        "first": 1.015,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 5.89,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "calculator": false,
+    "question": "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly. Make a convincing case."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -693,
+        "Miri, the library only lets us meet twice a month."
+      ],
+      [
+        "stt",
+        741,
+        "Miri, the library only lets us meet twice a month. What would you choose now?"
+      ],
+      [
+        "cloud",
+        791,
+        null
+      ],
+      [
+        "tts",
+        1506,
+        "Twice a month."
+      ],
+      [
+        "audio",
+        1665,
+        null
+      ],
+      [
+        "display",
+        2981,
+        null
+      ]
+    ],
+    "reply": [
+      "Twice a month.\n\nThat's the sweet spot. It keeps the book fresh in everyone's mind without turning reading into homework, and it respects the library's limit without forcing you to choose between too often or too far apart.\n\nPick two books a month, or stretch one longer book across both meetings if the group wants to go deeper. Either way, you've got a steady rhythm that won't burn people out."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.49s · AI voice 1.64s · Answer ready 2.97s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.719,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.188,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "calculator": false,
+    "question": "Miri, the library only lets us meet twice a month. What would you choose now?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -4477,
+        "Miri, we have 12 members."
+      ],
+      [
+        "stt",
+        -2330,
+        "Miri, we have 12 members. Each person gets three minutes to speak."
+      ],
+      [
+        "stt",
+        -464,
+        "Miri, we have 12 members. Each person gets three minutes to speak. We have 40 minutes in total."
+      ],
+      [
+        "stt",
+        837,
+        "Miri, we have 12 members. Each person gets three minutes to speak. We have 40 minutes in total. Is there enough time?"
+      ],
+      [
+        "cloud",
+        876,
+        null
+      ],
+      [
+        "tts",
+        884,
+        "You have 4 minutes left."
+      ],
+      [
+        "display",
+        885,
+        null
+      ],
+      [
+        "audio",
+        1128,
+        null
+      ]
+    ],
+    "reply": [
+      "You have 4 minutes left.\n\n12 × 3 minutes = 36 minutes. Your total is 40 minutes."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.83s · Answer ready 0.87s · AI voice 1.08s",
+    "notice": "",
+    "attempts": [],
+    "calculator": true,
+    "question": "Miri, we have twelve members. Each person gets three minutes to speak. We have forty minutes in total. Is there enough time?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1649,
+        "Miri, two people cannot come."
+      ],
+      [
+        "stt",
+        1783,
+        "Miri, two people cannot come. How much time is left for discussion now?"
+      ],
+      [
+        "cloud",
+        1983,
+        null
+      ],
+      [
+        "tts",
+        2033,
+        "You have 10 minutes left."
+      ],
+      [
+        "display",
+        2035,
+        null
+      ],
+      [
+        "audio",
+        2300,
+        null
+      ]
+    ],
+    "reply": [
+      "You have 10 minutes left.\n\n10 × 3 minutes = 30 minutes. Your total is 40 minutes."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.76s · Answer ready 2.01s · AI voice 2.25s",
+    "notice": "",
+    "attempts": [],
+    "calculator": true,
+    "question": "Miri, two people cannot come. How much time is left for discussion now?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -119,
+        "Miri, my quietest friend, volunteer to lead the first meeting."
+      ],
+      [
+        "stt",
+        1088,
+        "Miri, my quietest friend, volunteer to lead the first meeting. I am so proud of her."
+      ],
+      [
+        "cloud",
+        1113,
+        null
+      ],
+      [
+        "tts",
+        2867,
+        "That's such a sweet thing to notice."
+      ],
+      [
+        "audio",
+        3195,
+        null
+      ],
+      [
+        "display",
+        3722,
+        null
+      ]
+    ],
+    "reply": [
+      "That's such a sweet thing to notice.\n\nStepping up to lead when you're usually quiet takes real courage, and it sounds like she's doing something meaningful for herself and the group. I'm glad you're there to see it and cheer her on."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.07s · First text 2.84s · AI voice 3.16s · Answer ready 3.70s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.75,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 2.593,
+        "problem": null,
+        "history": 8
+      }
+    ],
+    "calculator": false,
+    "question": "Miri, my quietest friend volunteered to lead the first meeting. I am so proud of her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2393,
+        "Miri, write her a warm message."
+      ],
+      [
+        "stt",
+        756,
+        "Miri, write her a warm message. Mention the book club, but leave out how quiet she is."
+      ],
+      [
+        "cloud",
+        806,
+        null
+      ],
+      [
+        "tts",
+        2027,
+        "Hey!"
+      ],
+      [
+        "display",
+        2030,
+        null
+      ],
+      [
+        "audio",
+        2206,
+        null
+      ]
+    ],
+    "reply": [
+      "Hey!\n\nI'm so proud of you for volunteering to lead the first book club meeting. You're going to do a great job, and I can't wait to see what you pick for us to read. I'll be there cheering you on!"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.76s · First text 2.00s · Answer ready 2.01s · AI voice 2.16s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.735,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.203,
+        "problem": null,
+        "history": 10
+      }
+    ],
+    "calculator": false,
+    "question": "Miri, write her a warm message. Mention the book club but leave out how quiet she is."
+  }
+]

@@ -9,6 +9,8 @@ import blockrun
 import route_health
 import answer_checks
 import natural_chat
+import slot_math
+import shared_context
 import adil_dialogue
 import catalog
 import quota
@@ -104,6 +106,15 @@ def call(d,key,model,emit=None):
     # Verify contradictory time deficits before speaking any part of a schedule.
     schedule=bool(re.search(r"\b(?:minutes?|hours?)\b",d['text'],re.I) and
                   re.search(r"\b(?:slack|enough time|make it|on time|late|deadline|closes)\b",d['text'],re.I))
+    history=d.get("history",[]) if d.get("context") is True else []
+    if model in blockrun.MODELS:
+        history=shared_context.shared(d,"blockHistory",6)
+    elif model in cloud.EXTRA or model==cloud.KILO_SUPER:
+        history=shared_context.shared(d,"extraHistory",4)
+    elif model in cloud.PUBLIC+cloud.HORDE:
+        history=[]
+    timing=slot_math.slots(d["text"],history)
+    schedule=schedule or timing is not None
     short_draft=adil_dialogue.single_message(d["text"])
     physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
     listen=adil_dialogue.listening(d["text"])
@@ -114,11 +125,23 @@ def call(d,key,model,emit=None):
         d["text"],d.get("history",[]) if d.get("context") else [])
     tribute=natural_chat.dedication(d["text"]) and not listen
     hold=bool(tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
-    forward=(lambda event: None) if hold and emit else emit
+    # After a clarification, release a complete declarative opening while the
+    # longer explanation loads. Keep all other withheld categories atomic.
+    early=bool(emit and limit==0 and not (tribute or schedule or physics or listen or short_draft or terms or check_greeting))
+    released=False
+    def statement(event):
+        nonlocal released
+        part=event.get("partial",{})
+        intro=part.get("spoken","").strip()
+        if released or not part.get("introComplete") or not intro.endswith((".","!")) or re.search(r"[?？؟]",intro):
+            return False
+        released=True
+        emit({"partial":dict(spoken=intro,details="",introComplete=True)})
+    forward=statement if early else (lambda event: None) if hold and emit else emit
     started=route_health.start(model)
     response={}
     try:
-        response=cloud.reply(dict(d,model=model,_hold=hold),key,forward)
+        response=cloud.reply(dict(d,model=model,_hold=hold and not early),key,forward)
     except Exception:
         route_health.finish(model,started,{})
         raise
@@ -155,6 +178,9 @@ def call(d,key,model,emit=None):
                 or re.match(r"(?i)^(?:this (?:approach|wording|message)|here.s why|i find it helpful|word count|this works)",rest)):
                 response["details"]=""
         if schedule:
+            if not slot_math.matches(response,timing):
+                route_health.finish(model,started,{})
+                return {"problem":"The answer did not match the verified time available."}
             deficits=set(re.findall(r"\b(\d+)\s+minutes?\s+short\b",
                                     response['spoken']+" "+response.get('details',''),re.I))
             if len(deficits)>1:
@@ -170,7 +196,7 @@ def call(d,key,model,emit=None):
         quota.remember(key,response)
         response.update(quota.status(key))
     elif response.get('problem'):
-        delay=max(1,response['reset']-time.time()) if response.get('reset') else (5 if response.get('timeout') else 120)
+        delay=max(1,response['reset']-time.time()) if response.get('reset') else ((75 if model=='freeai:auto' else 5) if response.get('timeout') else 120)
         with lock:
             until=time.monotonic()+delay
             group=blockrun.MODELS if model in blockrun.MODELS and response.get('scope')=='route' else [model]
@@ -322,6 +348,9 @@ def live_answer(d,key,emit,task,models):
     return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))
 
 def reply(d,key,emit=None):
+    if d.get("model")==AUTO and d.get("cloud") is True and isinstance(d.get("text"),str):
+        arithmetic=slot_math.calculate(d["text"],d.get("history",[]) if d.get("context") is True else [])
+        if arithmetic:return arithmetic
     independent=d.get('fallback') is True and (d.get('horde') is True or d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
     if not d.get('cloud') or (not key and d.get('public') is not True and not independent):
         return {'problem':'Connect a free key first.'}

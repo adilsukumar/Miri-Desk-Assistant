@@ -37,7 +37,7 @@
 <div id="modelRows"></div></details>
 <details id="board"><summary>Adil API &middot; Model comparisons</summary><p>Three fictional tasks. Scores count keyword checks passed. Times include the entire response. These are small samples.</p><div id="scores"></div></details>
 <p>Free models only. Quotas and availability vary. OpenRouter and the selected provider receive addressed chat text, settings and any shared context. Direct NVIDIA developer access requires a separate developer key. Providers may retain or train on input. Raw microphone audio stays here.</p>
-<label><input type="checkbox" id="cloudOn" disabled autocomplete="off"> Enable cloud conversation for this session</label>
+<label><input type="checkbox" id="cloudOn" disabled autocomplete="off"> Enable cloud conversation</label><small id="chatSave" hidden></small>
 <label><input type="checkbox" id="freeFallback" checked> Allow automatic backups before an answer starts. Each attempted provider may receive your text and use quota.</label>
 <p id="quotaState" role="status"></p>
 <details id="routeHealth"><summary>Live provider health</summary>
@@ -46,14 +46,14 @@
 <label><input id="horde" type="checkbox" autocomplete="off"> Allow AI Horde as a last resort. Volunteer workers see this question. No history. Avoid private details.</label>
 <label><input id="factCache" type="checkbox" checked> Reuse repeated standalone definitions for 30 minutes in this tab</label>
 <button type="button" id="forgetFacts">Clear cached answers</button>
-<label><input id="blockRoute" type="checkbox" autocomplete="off"> Allow free BlockRun AI in this tab. Sends the current message to third-party models. Avoid sensitive information.</label>
+<label><input id="blockRoute" type="checkbox" autocomplete="off"> Allow free BlockRun AI. Sends the current message to third-party models. Avoid sensitive information.</label>
 <label><input id="blockHistory" type="checkbox" disabled autocomplete="off"> Include six recent shared messages with BlockRun</label>
-<label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat in this tab</label>
-<label><input id="extraRoutes" type="checkbox" autocomplete="off"> Use Free.ai and Kilo as automatic backups in Adil Auto for this tab</label>
+<label><input id="publicRoute" type="checkbox" autocomplete="off"> Allow anonymous OVHcloud chat</label>
+<label><input id="extraRoutes" type="checkbox" autocomplete="off"> Use Free.ai and Kilo as automatic backups in Adil Auto</label>
 <p>Tries anonymous free models before scripted conversation. Both services and their model providers may receive and retain the current message. No API keys or vault fields are sent. Limits vary. If all models fail, Miri reports the outage.</p>
 <label><input id="extraHistory" type="checkbox" disabled autocomplete="off"> Include four recent shared messages with Free.ai and Kilo.</label>
 <label><input id="continuity" type="checkbox" disabled autocomplete="off"> Extend the selected backup histories to 24 shared messages in this chat (up to 16 KB). These can contain personal details. Turn off history or clear the chat to reset.</label>
-<label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia when AI is unavailable. Sends the topic of simple English questions in this tab.</label>
+<label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia when AI is unavailable. Sends the topic of simple English questions.</label>
 <p>Works without a login or as a backup during an OpenRouter outage. OVHcloud receives your current message, including any personal information in it. Miri excludes chat history, vault records and API keys from this route. Use standalone questions. Availability varies.</p>
 <details><summary>Independent fallback · NVIDIA developer access</summary>
 <p>Only use an eligible free developer key from <a href="https://build.nvidia.com/" target="_blank" rel="noreferrer">NVIDIA Build</a>. Direct NVIDIA has separate limits. Miri cannot verify billing on a developer account. Approved requests and their selected context can go directly to NVIDIA when OpenRouter is limited.</p>

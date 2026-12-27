@@ -4,6 +4,7 @@ os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
 os.environ.setdefault('OMP_NUM_THREADS','2')
 import cloud
 import adil
+import chat_settings
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -196,7 +197,10 @@ class Handler(BaseHTTPRequestHandler):
                     with adil.lock:
                         result=dict(rows=adil.route_health.snapshot(adil.cooldown,adil.quota.status(self.server.api_key)))
                 elif self.path=='/quota':result=adil.quota.status(self.server.api_key)
-                elif self.path=='/status': result=dict(sharedDefaults=getattr(self.server,'shared_defaults',False),freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
+                elif self.path=='/chat-settings':
+                    chat_settings.save(getattr(self.server,'chat_settings',None),d)
+                    result=dict(saved=True)
+                elif self.path=='/status': result=dict(chatSettings=chat_settings.load(getattr(self.server,'chat_settings',None)),sharedDefaults=getattr(self.server,'shared_defaults',False),freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':
                     from neural_voice import synthesize
                     self.send(synthesize(d['text'],d['voice'],float(d['rate'])),'audio/wav')
@@ -296,6 +300,8 @@ def run(open_window=True):
         # Per-install permission, never distributed with the public project.
         server.free_defaults=(ROOT/'private/free-ai.enabled').is_file() and '--test' not in sys.argv
         server.shared_defaults=server.free_defaults and (ROOT/'private/shared-turns.enabled').is_file()
+        preferences=ROOT/'private'/'chat-settings.json'
+        server.chat_settings=preferences if preferences.exists() and '--test' not in sys.argv else None
         server.api_key=''
         with contextlib.suppress(Exception):
             server.api_key=load_secret()

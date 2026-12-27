@@ -3,6 +3,7 @@ import re
 import unicodedata
 import answer_checks
 import natural_chat
+import slot_math
 
 
 def voice_style(d):
@@ -21,7 +22,7 @@ def attune(text,history=()):
         guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
                    "opportunity, home, job or daily routine. Offer warmth through what the change "
                    "means to them. When drafting, leave out any backstory they did not give.")
-    return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listening(text))
+    return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listening(text))+slot_math.guidance(text,history)
 
 
 def emotional_guidance(text,history=()):

@@ -69,3 +69,34 @@ class Conversation(unittest.TestCase):
         q="I used to write poems for him. Write a short dedication."
         self.assertFalse(natural_chat.specific(dict(spoken="I wrote sonnets for you under the oak."),q,False,True))
         self.assertTrue(natural_chat.specific(dict(spoken="I used to write poems for you."),q,False,True))
+
+    def test_declarative_opening_precedes_long_followup(self):
+        import adil
+        from unittest.mock import patch
+        events=[]
+        d=dict(text="A local music class. The first lesson is free.", context=True,
+               history=[dict(role="assistant",content="What are you considering?")])
+        def reply(request,key,emit):
+            self.assertFalse(request["_hold"])
+            self.assertIs(emit(dict(partial=dict(spoken="Try the"))),False)
+            self.assertEqual(events,[])
+            emit(dict(partial=dict(spoken="Try the free class.",introComplete=True)))
+            self.assertEqual(events[0]["partial"]["spoken"],"Try the free class.")
+            return dict(spoken="Try the free class.",details="You can judge the teaching before committing. Can you go tomorrow?")
+        with patch.object(adil.cloud,"reply",reply):
+            out=adil.call(d,"",cloud.KILO_SUPER,events.append)
+        self.assertNotIn("?",str(events))
+        self.assertIn("teaching",out['details'])
+
+    def test_no_second_question_leaks(self):
+        import adil
+        from unittest.mock import patch
+        events=[]
+        d=dict(text="The club.",context=True,history=[dict(role="assistant",content="Which one?")])
+        def reply(request,key,emit):
+            emit(dict(partial=dict(spoken="Why?",introComplete=True)))
+            return dict(spoken="Why?",details="")
+        with patch.object(adil.cloud,"reply",reply):
+            out=adil.call(d,"",cloud.KILO_SUPER,events.append)
+        self.assertIn("problem",out)
+        self.assertEqual(events,[])

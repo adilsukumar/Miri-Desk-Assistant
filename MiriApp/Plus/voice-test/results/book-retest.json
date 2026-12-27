@@ -1,0 +1,327 @@
+[
+  {
+    "events": [
+      [
+        "stt",
+        -3040,
+        "Miri, I want to start a book club at school."
+      ],
+      [
+        "stt",
+        -440,
+        "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly."
+      ],
+      [
+        "stt",
+        797,
+        "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly, make a convincing case."
+      ],
+      [
+        "cloud",
+        889,
+        null
+      ],
+      [
+        "tts",
+        1594,
+        "Go monthly."
+      ],
+      [
+        "audio",
+        1916,
+        null
+      ],
+      [
+        "display",
+        4832,
+        null
+      ]
+    ],
+    "reply": [
+      "Go monthly.\n\nHere's why: starting a book club is already a big lift — you're recruiting people, picking books, creating a space where strangers show up and talk about things they might not care about yet. A weekly cadence stacks a brutal demand on top of that. School is already packed, and asking people to carve out the same day every week means the first scheduling conflict kills momentum. People drop out, you're left meeting with half a group, and it starts to feel like homework.\n\nMonthly hits the sweet spot. There's enough time between meetings to actually finish the book without rushing, but not so much time that people forget what they were reading or stop caring. You can assign chapters with loose deadlines, and the gap gives people something to look forward to rather than something to squeeze in. Think of it like a treat instead of a chore.\n\nMonthly also gives you flexibility as the club grows. You can rotate who picks the book, experiment with genres, or even skip a month if everyone's swamped with exams — without the whole thing collapsing because you \"owe\" each other a weekly meeting.\n\nThe one thing that would change my mind: if you've got a tight group of five or six people who are genuinely voracious readers and already have a standing free period together. In that case weekly could work because the social pull is strong enough to carry it. But for a new club trying to attract a broader crowd? Monthly keeps the door open."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.78s · First text 1.55s · AI voice 1.87s · Answer ready 4.81s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.656,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 3.922,
+        "problem": null,
+        "history": 0
+      }
+    ],
+    "question": "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly. Make a convincing case."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -218,
+        "Miri, the library only lets us meet twice a month."
+      ],
+      [
+        "stt",
+        926,
+        "Miri, the library only lets us meet twice a month. What would you choose now?"
+      ],
+      [
+        "cloud",
+        953,
+        null
+      ],
+      [
+        "tts",
+        2720,
+        "Twice a month changes the math a bit — now it's not about whether the club survives, it's about how you use the time you've got."
+      ],
+      [
+        "audio",
+        4552,
+        null
+      ],
+      [
+        "display",
+        6305,
+        null
+      ]
+    ],
+    "reply": [
+      "Twice a month changes the math a bit — now it's not about whether the club survives, it's about how you use the time you've got.\n\nI'd still lean toward the lighter end of that, meaning two meetings per book rather than one. Here's why: a single meeting per book means you get maybe 40 minutes of real conversation before everyone's ready to move on. That's enough for a quick check-in but not enough to go deep. Two meetings per book lets you split it — first meeting covers themes and reactions, second meeting does the bigger discussion and then you pick the next read. You get depth without cramming everything into one sitting.\n\nThe practical version: meet the first week to make sure people are actually reading and to talk about what's landing so far, then meet again closer to the end for the full discussion. That second meeting becomes the social event — snacks, bigger debates, maybe a fun activity tied to the book.\n\nThe thing that would flip me back to one meeting per book: if your school's reading levels vary a lot and some people will struggle to finish on their own. In that case, using both meetings as guided reading sessions — reading together, pausing to talk — keeps everyone on the same page and makes the club more welcoming. But if most people can handle the reading independently, two meetings per book gives you richer conversations."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.92s · First text 2.71s · AI voice 4.52s · Answer ready 6.29s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.75,
+        "requested": "freeai:auto",
+        "model": "freeai:Qwen/Qwen3-30B-A3B-Instruct",
+        "seconds": 5.343,
+        "problem": null,
+        "history": 2
+      }
+    ],
+    "question": "Miri, the library only lets us meet twice a month. What would you choose now?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -4438,
+        "Miri, we have 12 members."
+      ],
+      [
+        "stt",
+        -2335,
+        "Miri, we have 12 members. Each person gets three minutes to speak."
+      ],
+      [
+        "stt",
+        -351,
+        "Miri, we have 12 members. Each person gets three minutes to speak. We have 40 minutes in total."
+      ],
+      [
+        "stt",
+        1227,
+        "Miri, we have 12 members. Each person gets three minutes to speak. We have 40 minutes in total. Is there enough time?"
+      ],
+      [
+        "cloud",
+        1258,
+        null
+      ],
+      [
+        "tts",
+        3195,
+        "4 minutes left."
+      ],
+      [
+        "display",
+        3202,
+        null
+      ],
+      [
+        "audio",
+        3470,
+        null
+      ]
+    ],
+    "reply": [
+      "4 minutes left.\n\n12 members × 3 minutes = 36 minutes. That leaves 4 minutes out of your 40-minute budget. So yes, everyone can speak, but it's tight — you won't have much room for introductions, transitions, or going over."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 1.20s · First text 3.16s · Answer ready 3.17s · AI voice 3.41s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": null,
+        "requested": "freeai:auto",
+        "model": null,
+        "seconds": 0.25,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 4
+      },
+      {
+        "first": 0.969,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.672,
+        "problem": null,
+        "history": 4
+      }
+    ],
+    "question": "Miri, we have twelve members. Each person gets three minutes to speak. We have forty minutes in total. Is there enough time?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -1624,
+        "Miri, two people cannot come."
+      ],
+      [
+        "stt",
+        1241,
+        "Miri, two people cannot come. How much time is left for discussion now?"
+      ],
+      [
+        "cloud",
+        1265,
+        null
+      ],
+      [
+        "display",
+        3577,
+        null
+      ]
+    ],
+    "reply": [],
+    "voice": "lessac",
+    "timing": "No complete AI answer from Kilo, BlockRun. Free limit reached. Try another available route.",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.688,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.625,
+        "problem": null,
+        "history": 6
+      },
+      {
+        "first": null,
+        "requested": "block:poolside/laguna-xs-2.1",
+        "model": null,
+        "seconds": 0.672,
+        "problem": "Free limit reached. Try another available route.",
+        "history": 6
+      }
+    ],
+    "question": "Miri, two people cannot come. How much time is left for discussion now?"
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -757,
+        "Miri, my quietest friend, volunteer to lead the first meeting."
+      ],
+      [
+        "stt",
+        704,
+        "Miri, my quietest friend, volunteer to lead the first meeting. I am so proud of her."
+      ],
+      [
+        "cloud",
+        786,
+        null
+      ],
+      [
+        "tts",
+        1755,
+        "That's such a sweet detail."
+      ],
+      [
+        "audio",
+        2096,
+        null
+      ],
+      [
+        "display",
+        2274,
+        null
+      ]
+    ],
+    "reply": [
+      "That's such a sweet detail.\n\nLeading a meeting is a big step for someone who usually stays quiet, and it sounds like she trusted you enough to say yes.\n\nI love that you're proud of her — that kind of support matters. She's lucky to have a friend who notices her stepping up and celebrates it."
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 1.74s · AI voice 2.07s · Answer ready 2.26s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 0.953,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.468,
+        "problem": null,
+        "history": 6
+      }
+    ],
+    "question": "Miri, my quietest friend volunteered to lead the first meeting. I am so proud of her."
+  },
+  {
+    "events": [
+      [
+        "stt",
+        -2381,
+        "Miri, write her a warm message."
+      ],
+      [
+        "stt",
+        722,
+        "Miri, write her a warm message. Mention the book club but leave out how quiet she is."
+      ],
+      [
+        "cloud",
+        790,
+        null
+      ],
+      [
+        "tts",
+        2566,
+        "Hey — I’m so proud of you for stepping up to lead our first book club meeting."
+      ],
+      [
+        "display",
+        2568,
+        null
+      ],
+      [
+        "audio",
+        3134,
+        null
+      ]
+    ],
+    "reply": [
+      "Hey — I’m so proud of you for stepping up to lead our first book club meeting.\n\nI can’t wait to hear what you have planned, and I know everyone’s going to love it. You’ve got this!"
+    ],
+    "voice": "lessac",
+    "timing": "End of speech → recognized 0.75s · First text 2.55s · Answer ready 2.56s · AI voice 3.09s",
+    "notice": "",
+    "attempts": [
+      {
+        "first": 1.64,
+        "requested": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "model": "kilo:nvidia/nemotron-3.5-super-vl:free",
+        "seconds": 1.75,
+        "problem": null,
+        "history": 8
+      }
+    ],
+    "question": "Miri, write her a warm message. Mention the book club but leave out how quiet she is."
+  }
+]

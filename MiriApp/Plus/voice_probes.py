@@ -49,6 +49,18 @@ QUESTIONS = [
     "Miri, I used to draw birds for her. Can you write a short dedication for my painting?",
     "Miri, a floating boat weighs eight hundred newtons. What is the weight of the displaced water?",
     "Miri, now I remove a box weighing fifty newtons. How much water does it displace by weight now?",
+    "Miri, should I go for it?",
+    "Miri, I want to enter a short film contest. I only have a phone and my friends have real cameras. Give me your honest opinion.",
+    "Miri, I have four evenings of two hours each. How would you use that time?",
+    "Miri, actually I lost one evening. How would you change the plan and why?",
+    "Miri, I showed my sister the first scene and she laughed. It was meant to be sad. Please just listen.",
+    "Miri, help me ask her what felt funny without sounding angry. Just one sentence.",
+    "Miri, I want to start a book club at school. I am torn between meeting weekly or monthly. Make a convincing case.",
+    "Miri, the library only lets us meet twice a month. What would you choose now?",
+    "Miri, we have twelve members. Each person gets three minutes to speak. We have forty minutes in total. Is there enough time?",
+    "Miri, two people cannot come. How much time is left for discussion now?",
+    "Miri, my quietest friend volunteered to lead the first meeting. I am so proud of her.",
+    "Miri, write her a warm message. Mention the book club but leave out how quiet she is.",
 ]
 if __name__ == "__main__":
     import neural_voice
