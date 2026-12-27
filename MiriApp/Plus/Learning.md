@@ -2,7 +2,7 @@
 
 ## Everyday learning in V2
 
-Leave learning and recent chat on to use the current session. Every eligible cloud chat turn receives a local ID and can link to the previous turn for up to 15 minutes. For reuse after a restart, unlock Memory, enable archiving before the conversation, then unlock it and turn on automatic recall when needed. Chat history and vault sharing have separate controls. The app rebuilds its local index from available messages whenever you ask a question.
+Leave learning and recent chat on to use the current session. Every eligible cloud chat turn receives a local ID and can link to the previous turn for up to 15 minutes. For reuse after a restart, set archiving and automatic recall once while Memory is unlocked. Unlocking restores your saved switches. Chat history and vault sharing have separate controls. The app rebuilds its local index from available messages whenever you ask a question.
 
 - Repeat a question after a reply you corrected with “Correction: …”. Miri quotes your correction locally, including its source. Conflicting corrections prompt clarification. Matching ignores case and terminal punctuation. English, Hindi and Malayalam correction prefixes are supported for recognized questions.
 - Two distinct requests for the same level of detail on a shared topic can set a default. For example, ask “Explain optics in detail” and “Explain optics and lasers detail mein”, then “Explain optics again”. The model receives a depth setting when the prior turns are allowed as evidence. Conflicting signals for that topic cancel the guess. Today's instruction and explicit controls take priority.
@@ -33,7 +33,7 @@ With learning enabled, try “What did I tell you about my green bike?” or “
 
 Local matching uses words and patterns. It can miss a paraphrase, confuse two events of the same kind or show an incomplete quote. Use Exact recall to review the original records. Quotes keep their original script, which an English voice may mispronounce.
 
-“When I am overwhelmed, just listen” can teach a local support preference without clicking Teach Miri. English, Hinglish and Malayalam have different coverage. A request for advice can override listening for that turn. Local preferences do not retrain the provider's model. The archive and automatic search switches reset on lock. Unlock the vault and turn them on for cross-session use. Cloud sharing is separate.
+“When I am overwhelmed, just listen” can teach a local support preference without clicking Teach Miri. English, Hinglish and Malayalam have different coverage. A request for advice can override listening for that turn. Local preferences do not retrain the provider's model. Locking clears the open session. After you unlock, Miri restores archiving, automatic search, adaptation and preference storage. Private reset pauses archiving, automatic search and preference storage across unlocks. Only the four on/off choices live in the local settings file. They are excluded from backups. Erasing the vault clears those choices. Cloud sharing is separate.
 
 ### Checks
 

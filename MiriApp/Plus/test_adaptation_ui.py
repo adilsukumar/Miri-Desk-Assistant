@@ -42,7 +42,7 @@ def run(live=False):
                     if errors:raise AssertionError(errors)
                     page.wait_for_timeout(50)
                 raise AssertionError((expr,page.inner_text('#notice')))
-            def unlock(create=False):
+            def unlock(create=False, persist=True):
                 page.goto(url)
                 wait('ready && tasksReady')
                 page.evaluate('setVolume(0)')
@@ -51,7 +51,7 @@ def run(live=False):
                 if create:page.fill('#again','fictional sample')
                 page.click('#openVault')
                 wait('!!password')
-                assert page.is_checked('#persistLearning')
+                assert page.is_checked('#persistLearning') == persist
                 tab('chat')
             def send(text):
                 count=len(seen)
@@ -66,15 +66,17 @@ def run(live=False):
             if '--long-memory' in __import__('sys').argv:
                 assert not live
                 tab('vault')
+                assert not page.is_checked('#journal') and not page.is_checked('#auto')
                 page.check('#journal')
+                page.check('#auto')
+                page.evaluate('settingsSaved')
                 tab('chat')
                 send('My violin is called Juniper.')
                 send('When I am overwhelmed, just listen.')
                 assert b'Juniper' not in miri.vault.read_bytes()
                 unlock()
-                tab('vault')
-                page.check('#auto')
-                tab('chat')
+                assert page.is_checked('#journal') and page.is_checked('#auto')
+                assert not page.is_checked('#shareMemory')
                 def ask():
                     before=len(seen)
                     page.fill('#message','What is my violin called?')
@@ -86,6 +88,25 @@ def run(live=False):
                 assert send('I feel overwhelmed today.')['style']=='listen'
                 page.evaluate("cards.find(c=>c.text.includes('Juniper')).enabled=false")
                 assert 'Juniper' not in ask()
+                tab('vault')
+                page.uncheck('#journal')
+                page.uncheck('#auto')
+                page.uncheck('#persistLearning')
+                page.uncheck('#adaptReplies')
+                page.evaluate('settingsSaved')
+                before=miri.vault.read_bytes()
+                unlock(persist=False)
+                assert not page.evaluate('memorySwitches.some(id=>$(id).checked)')
+                send('My piano is called Iris.')
+                assert miri.vault.read_bytes()==before
+                tab('vault')
+                for switch in ['adaptReplies','persistLearning','journal','auto']:
+                    page.check('#'+switch)
+                page.evaluate('settingsSaved')
+                page.click('#lock')
+                assert page.evaluate("!password && !cards.length && !$('journal').checked && !$('auto').checked")
+                unlock()
+                assert page.evaluate('memorySwitches.every(id=>$(id).checked)')
                 assert not errors,errors
                 print('PASS encrypted archive, restart, automatic preference, local evidence and disabled memory')
                 return

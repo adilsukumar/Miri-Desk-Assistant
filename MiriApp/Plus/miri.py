@@ -57,6 +57,43 @@ def check(cards):
     if len({c['id'] for c in cards})!=len(cards): raise ValueError
     return cards
 
+# Local consent follows this installation, never a backup or cloud account.
+# Only four booleans live outside the vault. Never persist the passphrase.
+MEMORY_DEFAULTS = dict(journal=False, auto=False, adaptReplies=True, persistLearning=True)
+
+
+def memory_settings_file():
+    return vault.parent / 'private' / (vault.stem + '-memory-settings.json')
+
+
+def valid_settings(value):
+    return (type(value) is dict and value.keys() == MEMORY_DEFAULTS.keys()
+            and all(type(flag) is bool for flag in value.values()))
+
+
+def memory_settings():
+    try:
+        value = json.loads(memory_settings_file().read_text(encoding='utf8'))
+        if valid_settings(value):
+            return value
+    except FileNotFoundError:
+        return MEMORY_DEFAULTS.copy()
+    except (OSError, ValueError):
+        pass
+    # If a saved choice is unreadable, never silently restart recording.
+    return dict.fromkeys(MEMORY_DEFAULTS, False)
+
+
+def save_memory_settings(settings):
+    if not valid_settings(settings):
+        raise ValueError('Invalid memory settings')
+    path = memory_settings_file()
+    path.parent.mkdir(exist_ok=True)
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(settings), encoding='utf8')
+    tmp.replace(path)
+
+
 def memory(op,d):
     with gate:
         raw=vault.read_bytes() if vault.exists() else b''
@@ -68,9 +105,13 @@ def memory(op,d):
             cards=[]
         else:
             cards=check(decrypt(password,raw))
-            if op=='open': return dict(cards=cards)
+            if op=='open': return dict(cards=cards,settings=memory_settings())
+            if op=='memory-settings':
+                save_memory_settings(d['settings'])
+                return dict(ok=True)
             if op=='backup': return dict(data=base64.b64encode(raw).decode())
             if op=='erase':
+                memory_settings_file().unlink(missing_ok=True)
                 vault.unlink()
                 return dict(ok=True)
             if op=='append':
@@ -86,6 +127,7 @@ def memory(op,d):
         tmp=vault.with_suffix('.tmp')
         tmp.write_bytes(encrypt(password,cards))
         tmp.replace(vault)
+        if op=='create': return dict(cards=cards,settings=memory_settings())
         return dict(ok=True) if op=='append' else dict(cards=cards)
 
 def transcribe(data,ambient=False,hint='auto'):

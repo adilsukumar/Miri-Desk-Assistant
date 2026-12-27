@@ -63,7 +63,7 @@ For later launches, use [Start Miri Plus.cmd](MiriApp/Plus/Start%20Miri%20Plus.c
 ## Memory and privacy
 
 - **Your words.** The microphone starts off. Room processes short audio windows locally. Optional background observations are temporary. A request addressed to Miri can enter chat and the optional archive. Details typed into a cloud question leave the computer.
-- **Your records.** The password-protected vault uses AES-GCM. Tasks use Windows account protection in a separate file. For later recall, unlock Memory and enable archiving before the conversation. Unlock again and enable automatic recall when needed.
+- **Your records.** The password-protected vault uses AES-GCM. Tasks use Windows account protection in a separate file. Set archiving and automatic recall once in Memory. Unlocking the vault restores your choices on this device.
 - **Your corrections.** Start a follow-up with “Correction:” and the right answer. When you repeat the question, Miri can quote that correction from available sources. [Local learning](MiriApp/Plus/Learning.md) also uses reactions and repeated requests for detail. It does not automatically retrain the 4B model.
 - **Your files.** Keep keys, vaults, recordings, databases, personal training exports and model weights out of Git. Review staged changes even with the [ignore rules](.gitignore) in place.
 

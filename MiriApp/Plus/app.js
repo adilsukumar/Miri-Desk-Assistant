@@ -8,7 +8,7 @@ let toast;
 function tell(text){clearTimeout(toast);$('notice').textContent=text;toast=setTimeout(()=>$('notice').textContent='',6500)}
 async function api(path,body={},signal){
  const audio=body instanceof Blob;
- const r=await fetch('/'+path,{method:'POST',signal,headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
+ const r=await fetch('/'+path,{method:'POST',signal,keepalive:path==='memory-settings',headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
  if(!r.ok)throw Error(path);return r.json()
 }
 function tab(id){
@@ -270,14 +270,30 @@ function updateLedger(){
  $('ledger').textContent=($('journal').checked?'Archive on':'Archive off')+($('auto').checked?' · Auto recall':'');
  $('context').textContent=selected.size+' pinned · '+historyTurns.length+' turns · Review context';
 }
+let settingsSaved=Promise.resolve();
+const memorySwitches=['journal','auto','adaptReplies','persistLearning'];
+function rememberSettings(){
+ if(!password)return;
+ const settings=Object.fromEntries(memorySwitches.map(id=>[id,$(id).checked]));
+ const auth=password,epoch=version;
+ $('memoryStatus').textContent='Saving preferences…';
+ settingsSaved=settingsSaved.then(()=>api('memory-settings',{password:auth,settings})).then(()=>{
+  if(version===epoch)$('memoryStatus').textContent='Saved for the next unlock.'
+ }).catch(()=>{
+  if(version===epoch){
+   $('memoryStatus').textContent='Settings only changed for this session. Check local storage and try again.';
+   tell('Memory preferences could not be saved.')
+  }
+ })
+}
 function privateReset(){
  resetLearning();
  disableCloud();
- $('auto').checked=false;$('journal').checked=false;selected.clear();clearChat();render()
+ $('auto').checked=false;$('journal').checked=false;rememberSettings();selected.clear();clearChat();render()
 }
 $('filter').onchange=render;
-$('journal').onchange=()=>{updateLedger();tell($('journal').checked?'New messages and replies will be saved in the vault.':'Archiving paused. Saved entries remain.')};
-$('auto').onchange=()=>{if(!$('auto').checked)clearChat();render()};
+$('journal').onchange=()=>{rememberSettings();updateLedger();tell($('journal').checked?'New messages and replies will be saved in the vault.':'Archiving paused. Saved entries remain.')};
+$('auto').onchange=()=>{rememberSettings();if(!$('auto').checked)clearChat();render()};
 on('recall',()=>{exact=!exact;$('recall').setAttribute('aria-pressed',String(exact));$('message').placeholder=exact?'Search exact memories or use "quoted phrases"…':'Message Miri…'});
 async function archive(text,type,job){
  if(!password||!$('journal').checked)return;
@@ -315,8 +331,12 @@ $('unlock').onsubmit=async e=>{
  if(!exists&&pass!==$('again').value)return tell('Passphrases differ.');
  $('unlock').reset();
  try{
+  await settingsSaved;if(v!==version)return;
   const r=await api(exists?'open':'create',{password:pass});if(v!==version)return;
-  password=pass;cards=r.cards;exists=true;$('persistLearning').checked=keepLearning;lastReply=null;status()
+  password=pass;cards=r.cards;exists=true;
+  for(const id of memorySwitches)$(id).checked=r.settings?.[id]??['adaptReplies','persistLearning'].includes(id);
+  $('memoryStatus').textContent='Changes here are remembered on this device.';
+  lastReply=null;status()
  }catch{tell('Unable to open. Check the passphrase or refresh the app.')}
 };
 $('editor').onsubmit=e=>{
@@ -721,8 +741,8 @@ on('checkIn',()=>{
  const line=checkIn.active?checkIn.next('end check-in'):checkIn.start();
  checkLabel();bubble(line);say(line);$('message').focus()
 });
-let temporaryLessons=[],writingLesson=false,lastReply=null,keepLearning=true;
-$('adaptReplies').onchange=()=>{lastReply=null;renderLearning()};
+let temporaryLessons=[],writingLesson=false,lastReply=null;
+$('adaptReplies').onchange=()=>{rememberSettings();lastReply=null;renderLearning()};
 async function learnReaction(plan,job){
  if(request!==job||!$('adaptReplies').checked||!plan.changes?.length)return;
  const changes=plan.changes;
@@ -848,7 +868,7 @@ function renderPatterns(){
  }
 }
 $('patternPanel').ontoggle=renderPatterns;
-$('persistLearning').onchange=()=>{keepLearning=$('persistLearning').checked;lastReply=null;renderLearning()};
+$('persistLearning').onchange=()=>{rememberSettings();lastReply=null;renderLearning()};
 function habitSuggestion(){
  $('habitHint')?.remove();
  if(!$('habitHints').checked)return;
