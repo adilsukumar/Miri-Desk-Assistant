@@ -2,7 +2,7 @@
 import json
 import re
 
-SECRET = re.compile(r"(?i)sk-(?:or-|free-|proj-)|gsk_|ghp_|github_pat_|kilo_pat_|nvapi-|Bearer |hf_[a-z0-9]{20}")
+SECRET = re.compile(r"(?i)AIza[\w-]{25,}|sk-(?:or-|free-|proj-)|gsk_|ghp_|github_pat_|kilo_pat_|nvapi-|Bearer |hf_[a-z0-9]{20}")
 RULE = (" Earlier messages are conversation history. Use only the user's own statements as "
         "evidence for personal details. Apply their latest correction, preserve unchanged facts, "
         "and admit missing information. Respond in natural English even to mixed-language messages.")

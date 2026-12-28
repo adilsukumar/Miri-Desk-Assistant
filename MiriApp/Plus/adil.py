@@ -121,7 +121,7 @@ def call(d,key,model,emit=None):
     history=d.get("history",[]) if d.get("context") is True else []
     if model in blockrun.MODELS:
         history=shared_context.shared(d,"blockHistory",6)
-    elif model in cloud.EXTRA or model==cloud.KILO_SUPER:
+    elif model in cloud.FREE_ACCOUNTS or model in cloud.EXTRA or model==cloud.KILO_SUPER:
         history=shared_context.shared(d,"extraHistory",4)
     elif model in cloud.PUBLIC+cloud.HORDE:
         history=[]
@@ -141,16 +141,20 @@ def call(d,key,model,emit=None):
     check_greeting='സന്ദേശം' in d['text'] and 'എഴുത' in d['text']
     limit=None if short_draft or listen or terms or check_greeting else natural_chat.question_limit(
         d["text"],d.get("history",[]) if d.get("context") else [])
-    if adil_dialogue.introduction(d["text"]):
+    introduction=adil_dialogue.introduction(d["text"])
+    preference=re.match(r"(?i)^(?:actually,? )?my favou?rite (?:drink|food|snack|meal|dessert) is ",d["text"])
+    if introduction:
         limit=0
     tribute=natural_chat.dedication(d["text"]) and not listen
     coaching=bool(d.get("style")=="help" and not short_draft and
                   re.search(r"\b(?:overwhelmed|stressed|anxious|overloaded)\b",d["text"],re.I) and
                   re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
-    hold=bool(coaching or tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
+    invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
+                    and not re.search(r"\bmiri\b",d["text"],re.I))
+    hold=bool(preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (coaching or tribute or schedule or physics or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (introduction or preference or invitation or coaching or tribute or schedule or physics or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -169,6 +173,19 @@ def call(d,key,model,emit=None):
         route_health.finish(model,started,{})
         raise
     if hold and "problem" not in response:
+        if introduction or preference:
+            message=response["spoken"]+" "+response.get("details","")
+            role=introduction and re.search(r"(?i)\b(?:have|has|having|got) (?:a |such a |an? \w+ )?(?:brother|sister)\b|\byou(?: are|'re) (?:\w+ ){0,3}(?:brother|sister)\b",message)
+            invented=preference and re.search(r"(?i)\b(?:my (?:go[- ]to|favou?rite|usual)|i (?:always|usually|often) (?:eat|drink|have)|i (?:love|like) [^.!?]{1,40} too)\b",message)
+            if role or invented:
+                route_health.finish(model,started,{})
+                return {"problem":"Unsupported personal detail in the provider reply."}
+        if invitation:
+            for field in ("spoken","details"):
+                response[field]=re.sub(r"(?i)(?:^|\n)\s*[-–—]?\s*miri[.!]?\s*$","",response.get(field,"")).strip()
+            if not response["spoken"]:
+                route_health.finish(model,started,{})
+                return {"problem":"Missing invitation text."}
         if coaching:
             first_action(response)
         if listen and not natural_chat.check_questions(response,0):
@@ -261,6 +278,8 @@ def routes(d,key,task):
                 kilo=next((m for m in (cloud.KILO_SUPER,*cloud.EXTRA)
                            if m.startswith('kilo:') and cooldown.get(m,0)<=time.monotonic()),None)
                 if kilo:extras.append(kilo)
+                extras.extend(m for m in cloud.FREE_ACCOUNTS if cloud.FREE_KEYS.get(m)
+                              and cooldown.get(m,0)<=time.monotonic())
         # Prefer a provider with the permitted context on follow-ups.
         followup=d.get("extraHistory") is True and d.get("context") is True and d.get("history")
         backups=independent[:1]+public[:1]+extras
@@ -278,6 +297,15 @@ def routes(d,key,task):
                         0 if model=='freeai:auto' else 1 if model==cloud.KILO_SUPER else 2,
                         first_words.get((task,model),route_health.estimate(model,estimate))+route_health.penalty(model))
             with lock:backups.sort(key=speed)
+        # Keep a second context-capable model for model-specific failures only.
+        if cloud.KILO_SUPER in extras:
+            with lock:
+                alternate=next((m for m in cloud.EXTRA if m.startswith('kilo:')
+                                and cooldown.get(m,0)<=time.monotonic()),None)
+            if alternate:
+                backups.insert(next((i for i,m in enumerate(backups) if m in cloud.PUBLIC),len(backups)),alternate)
+        # Anonymous OVH allowances are per model. Keep retries bounded on outages.
+        backups.extend(public[1:3])
         if horde and not (d.get('context') and d.get('history')):
             backups+=[m for m in cloud.HORDE if cooldown.get(m,0)<=time.monotonic()][:1]
         if blocked:return direct[:1]+backups
@@ -342,7 +370,11 @@ def live_answer(d,key,emit,task,models):
     deadline=time.monotonic()+min(9,max(0,budget/1000)) if emit else None
     for index,model in enumerate(models):
         if skip_block and model in blockrun.MODELS:continue
-        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and model not in cloud.HORDE and model!=cloud.KILO_SUPER and (skip_router or quota.status(key)):continue
+        if model.startswith("kilo:"):
+            # A 429/402 may have blocked the whole provider during this turn.
+            with lock:
+                if cooldown.get(model,0)>time.monotonic():continue
+        if not model.startswith(catalog.NIM) and model not in cloud.PUBLIC+blockrun.MODELS and model not in cloud.EXTRA and model not in cloud.FREE_ACCOUNTS and model not in cloud.HORDE and model!=cloud.KILO_SUPER and (skip_router or quota.status(key)):continue
         start=time.monotonic()
         request=d
         if deadline:
@@ -374,6 +406,7 @@ def live_answer(d,key,emit,task,models):
     if extended and not sent and 'problem' in answer and len(attempted)>1:
         names=list(dict.fromkeys('Free.ai' if m.startswith('freeai:') else 'Kilo' if m.startswith('kilo:')
                     else 'BlockRun' if m in blockrun.MODELS else 'OVHcloud' if m in cloud.PUBLIC
+                    else 'Groq' if m.startswith('groq:') else 'Gemini' if m.startswith('gemini:')
                     else 'AI Horde' if m in cloud.HORDE else 'NVIDIA' if m.startswith(catalog.NIM) else 'OpenRouter' for m in attempted))
         answer=dict(answer,problem='No complete AI answer from '+', '.join(names)+'. '+answer['problem'])
     return dict(answer,task=task,attempted=attempted,quick=bool(d.get('_quick')))

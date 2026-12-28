@@ -1315,7 +1315,7 @@ async function streamReply(body,job,sent){
     if(packet.final)final=packet.final
    }
   }
-  if(final?.problem||final?.model?.startsWith('freeai:')||final?.model?.startsWith('kilo:')||final?.model?.startsWith('block:')||final?.model?.startsWith('ovh:')||final?.model?.startsWith('nim:')||final?.attempted?.some(m=>m.startsWith('nim:')))refreshLimit();
+  if(final?.problem||/^(?:groq|gemini|freeai):/.test(final?.model)||final?.model?.startsWith('kilo:')||final?.model?.startsWith('block:')||final?.model?.startsWith('ovh:')||final?.model?.startsWith('nim:')||final?.attempted?.some(m=>m.startsWith('nim:')))refreshLimit();
   if(!final||final.problem)return {...(final||{problem:'Response interrupted. Only part of the answer arrived.'}),partialSent:!!(final?.partialSent||draft||spoken||calculation)};
   mark('Answer ready');
   const intro=validateReply(final.spoken.replace(/\s+/g,' ').trim());
@@ -1784,7 +1784,7 @@ function showLimit(info){
  const el=$('quotaState');
  if(left>0){
   const when=new Date(limitState.reset*1000).toLocaleString();
-  el.textContent='OpenRouter · '+(limitState.daily?'0 of '+limitState.daily+' left':'Rate limited')+' · Reset '+when+' · '+Math.ceil(left/60000)+' min left.'+($('extraRoutes').checked&&$('freeFallback').checked?' Free.ai and Kilo enabled.':$('blockRoute').checked&&$('freeFallback').checked?' BlockRun backup enabled.':$('publicRoute').checked&&$('freeFallback').checked?' Anonymous backup enabled.':(nimKey||nimAvailable)&&$('freeFallback').checked?' Direct NVIDIA enabled.':$('reference').checked&&$('freeFallback').checked?' Wikipedia and local tools available.':' Local tools remain available.')
+  el.textContent='OpenRouter · '+(limitState.daily?'0 of '+limitState.daily+' left':'Rate limited')+' · Reset '+when+' · '+Math.ceil(left/60000)+' min left.'+($('extraRoutes').checked&&$('freeFallback').checked?' Automatic free backups enabled.':$('blockRoute').checked&&$('freeFallback').checked?' BlockRun backup enabled.':$('publicRoute').checked&&$('freeFallback').checked?' Anonymous backup enabled.':(nimKey||nimAvailable)&&$('freeFallback').checked?' Direct NVIDIA enabled.':$('reference').checked&&$('freeFallback').checked?' Wikipedia and local tools available.':' Local tools remain available.')
  }else el.textContent=limitState.reset?'Reset time passed. Your next message will check availability.':(limitState.problem||'No active account limit reported. No quota spent checking.')
 }
 function factKey(body){

@@ -7,6 +7,7 @@ _data={}
 
 def provider(model):
     for prefix,label in [('freeai:','Free.ai'),('kilo:','Kilo'),('block:','BlockRun'),
+                         ('groq:','Groq'),('gemini:','Gemini'),
                          ('horde:','AI Horde'),('ovh:','OVHcloud'),('nim:','NVIDIA direct')]:
         if model.startswith(prefix):
             return label

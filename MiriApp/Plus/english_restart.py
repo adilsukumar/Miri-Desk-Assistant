@@ -14,6 +14,10 @@ BEFORE = [
     "I prefer short replies.",
     "When I am overwhelmed, just listen.",
     "I finally got a place at the local design fair! I spent six weekends on my little invention.",
+    "What's a simple way to explain a prototype to someone who's never seen one?",
+    "I tried taping the parts together first. The first version fell over immediately.",
+    "A friend laughed and I laughed too, but it did sting a little.",
+    "The second version actually stayed upright. That felt good.",
     "My project is called Lantern Finch.",
     "It's a reading lamp that clips onto a music stand. I made it for my brother, who plays cello.",
     "My brother's name is Vikram.",
@@ -43,7 +47,11 @@ AFTER = [
     "Why does metal feel colder than wood at the same temperature?",
     "This time explain in detail how a lever works, with two examples.",
     "Why does a soap bubble look round?",
-    "I'm overwhelmed again, but this time give me one practical step I can take right now."
+    "I'm overwhelmed again, but this time give me one practical step I can take right now.",
+    "I put my phone away for a while and that really helped.",
+    "Can you explain why shadows look softer on cloudy days?",
+    "I might show my work to a small group before the big event. What's one benefit?",
+    "What did I call my project?"
 ]
 
 
@@ -54,6 +62,7 @@ def session(folder, stage):
     miri.vault=folder/'fiction.miri'
     organizer.STORE=folder/'tasks.dpapi'
     quota.ROOT=folder
+    cloud.FREE_KEYS.clear()
     cloud.NVIDIA_KEY=''
     account=Account(miri.vault,folder)
     if stage==1:
@@ -123,16 +132,17 @@ if __name__=='__main__':
             assert 'coffee' not in second[9]['answer'].lower()
             for n,field,value in [(1,'style','listen'),(13,'depth','brief'),(14,'depth','deep'),(15,'depth','brief'),(16,'style','help')]:
                 assert second[n]['calls'][-1][field]==value,second[n]
+            assert not second[20]["calls"] and "lantern finch" in second[20]["answer"].lower()
             assert all(any(not c.get("problem") for c in r["calls"]) for r in rows if r["calls"])
             assert max(len(second[i]["answer"]) for i in (13,15)) < len(second[14]["answer"])
-            assert '?' not in rows[6]['answer']
-            draft=rows[15]['answer'].lower()
-            assert 'vikram' in draft and 'recording' in draft and re.search(r"\b(?:i|my|me)\b",draft),draft
-            assert not re.search(r"\b(?:rhea['’]s|she|her)\b",draft),draft
+            assert '?' not in rows[10]['answer']
+            draft=rows[19]['answer'].lower()
+            assert 'vikram' in draft and re.search(r'\brecord(?:ing)?\b',draft) and re.search(r"\b(?:i|my|me)\b",draft),draft
+            assert not re.search(r"\b(?:rhea['’]s|she|her|miri)\b",draft),draft
             step=second[16]['answer']
             assert not re.search(r"\b(?:then|next|and (?:set|pick|do|write|try|start))\b",step,re.I),step
             assert '?' not in second[1]['answer']
-            assert len(rows)==32 and all(r['answer'] for r in rows)
+            assert len(rows)==40 and all(r['answer'] for r in rows)
             print('PASS local recall, missing fee, learned settings and one-turn overrides. Inspect generated answers separately.')
     else:
         raise SystemExit('Use --live to send fictional turns to free providers.')

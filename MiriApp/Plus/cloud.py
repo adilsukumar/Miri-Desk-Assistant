@@ -16,6 +16,13 @@ import quota
 import os
 NVIDIA_KEY=os.environ.pop('MIRI_NVIDIA_FREE_DEV_KEY','').strip()
 
+# Only dedicated no-billing accounts explicitly provisioned for Miri.
+FREE_ACCOUNTS = {
+    "groq:llama-3.3-70b-versatile": ("api.groq.com", "/openai/v1/chat/completions", "MIRI_GROQ_FREE_KEY"),
+    "gemini:gemini-3.1-flash-lite": ("generativelanguage.googleapis.com", "/v1beta/openai/chat/completions", "MIRI_GEMINI_FREE_KEY"),
+}
+FREE_KEYS = {m:os.environ.pop(env, "").strip() for m,(_,_,env) in FREE_ACCOUNTS.items()}
+
 # Fixed hosts and model IDs only. These routes never send an Authorization header.
 EXTRA = {
     "freeai:auto": ("api.free.ai", "/v1/chat/completions"),
@@ -25,7 +32,9 @@ HORDE=('horde:Qwen/Qwen4-35B-A3B','horde:Qwen/Qwen3.8-Flash-Next')
 KILO_SUPER='kilo:nvidia/nemotron-3.5-super-vl:free'
 OVH_HOST='oai.endpoints.kepler.ai.cloud.ovh.net'
 PUBLIC=('ovh:laguna-xs-2.1','ovh:nemotron3-nano-30b','ovh:Meta-Llama-3_3-70B-Instruct',
-        'ovh:Mistral-Small-3.2-24B-Instruct-2506','ovh:Qwen2.5-VL-72B-Instruct','ovh:DeepSeek-V4.1-Flash-1017')
+        'ovh:Mistral-Small-3.2-24B-Instruct-2506','ovh:Qwen2.5-VL-72B-Instruct','ovh:DeepSeek-V4.1-Flash-1017',
+        'ovh:gemma-4-26b-a4b','ovh:Qwen3.8-27B','ovh:Qwen3.6-27B','ovh:gpt-oss-120b',
+        'ovh:qwen3.6-35b-a3b','ovh:Qwen3.5-397B-A17B','ovh:nemotron3-omni-30b','ovh:gpt-oss-20b')
 MODELS = ('z-ai/glm-5.3:free', 'nvidia/nemotron-3.5-super-vl:free', 'openrouter/free')
 PLAIN = ('google/gemma-4-31b-it:free','nvidia/nemotron-3.5-lightning:free','nvidia/nemotron-3-ultra-550b-a55b:free')
 INSTRUCTIONS = natural_chat.VOICE + """
@@ -205,8 +214,9 @@ def recycle(host,conn):
 def reply(d, key,emit=None):
     mid=d['model']
     horde=mid in HORDE
-    extra=mid in EXTRA or horde or mid==KILO_SUPER
-    free_stream=horde or mid==KILO_SUPER or (mid=='freeai:auto' and emit is not None)
+    account=mid in FREE_ACCOUNTS
+    extra=account or mid in EXTRA or horde or mid==KILO_SUPER
+    free_stream=account or horde or mid==KILO_SUPER or (mid=='freeai:auto' and emit is not None)
     public=mid in PUBLIC or extra
     direct=mid.startswith(catalog.NIM)
     headers={'Content-Type':'application/json'}
@@ -225,11 +235,15 @@ def reply(d, key,emit=None):
             clean.update(context=True,history=shared_context.shared(d,'extraHistory',4))
         body=payload(clean)
         body.pop('provider')
-        if re.search(r'(?i)(?:sk-or-|sk-free-|nvapi-|ghp_|github_pat_|Bearer |gsk_|kilo_pat_)',body['messages'][1]['content']):
+        if re.search(r'(?i)(?:AIza[\w-]{25,}|sk-or-|sk-free-|nvapi-|ghp_|github_pat_|Bearer |gsk_|kilo_pat_)',body['messages'][1]['content']):
             return {'problem':'Private token detected. Anonymous request withheld.'}
         body.update(model=mid.split(':',1)[1],max_tokens=1536 if extra else 3072)
         if extra:
-            if horde:host,path='oai.aihorde.net','/v1/chat/completions'
+            if account:
+                if not FREE_KEYS.get(mid):return dict(problem="No free account configured.")
+                host,path,_=FREE_ACCOUNTS[mid]
+                headers["Authorization"]="Bearer "+FREE_KEYS[mid]
+            elif horde:host,path='oai.aihorde.net','/v1/chat/completions'
             elif mid==KILO_SUPER:host,path='ai-gateway.kilo.ai','/api/v1/chat/completions'
             else:host,path=EXTRA[mid]
             system=natural_chat.VOICE+"""\n
@@ -253,6 +267,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             body["temperature"]=0.35
         else:
             host=OVH_HOST
+            body["messages"][0]["content"]+=adil_dialogue.voice_style(d)+adil_dialogue.attune(d["text"],brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")
         if free_stream:
             # Free.ai supports plain SSE. Send the same whitelisted messages,
             # without requiring a complete JSON document before first speech.
