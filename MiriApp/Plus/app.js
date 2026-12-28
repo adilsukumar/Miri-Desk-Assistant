@@ -309,6 +309,7 @@ async function archive(text,type,job){
  if(v===version){cards.unshift(item);render();return item.id}
 }
 function lock(idle=false,leaving=false){
+ dismissMemoryReview();
  if(typeof password==='object')api(leaving?'windows-release':'windows-lock',{password}).catch(()=>tell('Could not confirm Windows lock. Close Miri to end the session.'));
  if(!resumeChat)resumeVoice=$('voice').value;
  resumeChat=!!chatDefaults;
@@ -327,13 +328,13 @@ function lock(idle=false,leaving=false){
 }
 for(const name of ['keydown','pointerdown','wheel'])document.addEventListener(name,()=>inactive=Date.now());
 setInterval(()=>{if(Date.now()-inactive>=600000){lock(true);brake();inactive=Date.now();tell('Session cleared after inactivity.')}},5000);
-async function commit(next){
+async function commit(next,keepChat=false){
  const v=version;stop();
  try{
   const saved=await api('save',{password,cards:next,previous:cards});
   if(v!==version)return;
-  cards=saved.cards;selected.clear();resetEditor();clearChat();render();$('review').replaceChildren();
-  tell('Vault updated. Temporary chat cleared.')
+  cards=saved.cards;if(!keepChat){selected.clear();clearChat()}resetEditor();render();$('review').replaceChildren();
+  tell(keepChat?'Memory saved.':'Vault updated. Temporary chat cleared.');return true
  }catch{tell('Could not save. Lock and reopen to check for changes.')}
 }
 function applyVault(pass,r){
@@ -1336,6 +1337,78 @@ async function streamReply(body,job,sent){
   }
  }
 }
+let memoryBusy=false;
+function dismissMemoryReview(){
+ const review=$('memoryReview');
+ if(review.open)review.close();
+ review.replaceChildren()
+}
+$('memoryReview').onclose=()=>{if(!$('memoryReview').open)$('memoryReview').replaceChildren()};
+function previewForget(topic){
+ const last=/^(?:that|the last (?:message|thing i (?:told you|said)))$/i.test(topic);
+ const target=last?cards.find(c=>c.type==='You'):null;
+ const matches=Memories.deletion(cards,target?.text||topic);
+ const dialog=$('memoryReview'),snapshot=cards.slice(),epoch=version;
+ const ids=new Set(matches.map(r=>r.id));
+ dialog.replaceChildren(node('h2','Review what to forget'),node('p','Only this device’s vault and current chat are affected. Old exports, other open sessions and provider copies are separate.'));
+ const choose=btn('Cancel',dismissMemoryReview);
+ dialog.append(choose);
+ if(!matches.length){
+  dialog.append(node('p','No exact match. Try a distinctive name or phrase, or review individual cards in Memory. To erase the entire vault, use Memory settings.'));
+  dialog.append(btn('Clear temporary chat only',()=>{dismissMemoryReview();clearChat()}))
+ }else{
+  dialog.append(node('p','Review all '+matches.length+' records below, including earlier versions and linked replies. Each selected record is deleted in full. Uncheck anything you want to keep.'));
+  const apply=btn('Delete selected and clear chat',async()=>{
+   if(!ids.size||memoryBusy)return;
+   if(epoch!==version||snapshot.length!==cards.length||snapshot.some((r,i)=>cards[i]!==r)){
+    dismissMemoryReview();tell('Memory changed. Review the request again.');return
+   }
+   memoryBusy=true;apply.disabled=true;choose.disabled=true;
+   try{
+    const count=ids.size;
+    if(await commit(cards.filter(c=>!ids.has(c.id)))){
+     dismissMemoryReview();$('search').value='';render();
+     bubble('Removed '+count+' selected records from this vault and cleared temporary chat.')
+    }
+   }finally{memoryBusy=false;apply.disabled=false;choose.disabled=false}
+  });
+  const list=node('div','','forgetRows');
+  for(const r of matches){
+   const label=node('label',''),box=document.createElement('input');box.type='checkbox';box.checked=true;
+   box.onchange=()=>{if(box.checked)ids.add(r.id);else ids.delete(r.id);apply.disabled=!ids.size};
+   label.append(box,node('small',r.type+' · '+r.date+(r.enabled?'':' · Excluded')),node('p',r.text));list.append(label)
+  }
+  dialog.append(list,apply)
+ }
+ dialog.showModal();choose.focus()
+}
+async function manageMemory(cmd,text){
+ if(request||memoryBusy||$('memoryReview').open)return tell('Finish the current turn first.');
+ stopAudio();$('message').value='';
+ if(cmd.op==='private'){bubble('I left that message out of chat, the archive and cloud requests. To remove an older entry, say “forget” followed by a name or phrase.');return}
+ if(!password){
+  if(cmd.op==='forget')clearChat();
+  bubble('Memory is locked. Open Memory and unlock it first. No saved records changed.');return
+ }
+ if(cmd.op==='forget'){previewForget(cmd.topic);return}
+ const row={id:crypto.randomUUID(),date:new Date().toISOString(),type:'You',enabled:true,text};
+ const {next,count}=cmd.op==='correct'?Memories.correct(cards,row,()=>crypto.randomUUID()):{next:[row,...cards],count:0};
+ memoryBusy=true;
+ try{
+  if(await commit(next,cmd.op==='save')){
+   bubble((count?'Updated the record and excluded '+count+' earlier version(s).':'Saved your words in Memory.')+
+    ($('auto').checked?'':' Pin the card or turn on automatic recall to use it later.'),false,[source(row)])
+  }
+ }finally{memoryBusy=false}
+}
+function relatedNote(container,rows){
+ if(!rows.length)return;
+ const group=node('details','');
+ group.append(node('summary','An earlier moment this brings to mind'));
+ for(const row of rows)group.append(node('small',row.date),node('p',row.text));
+ container.append(group)
+}
+
 async function submitTurn(original,handsFree,ended=null){
  const submittedVersion=version;await memoryReady;if(submittedVersion!==version)return;
  if(writingLesson)return tell('Finishing a feedback update. Try again in a moment.');
@@ -1349,6 +1422,11 @@ async function submitTurn(original,handsFree,ended=null){
   if(!handsFree)$('message').value='';
   Round.navigate(text.toLowerCase().replace(/[.!?]+$/,''));
   return
+ }
+ if(memoryBusy||$('memoryReview').open)return;
+ const memoryCmd=Memories.command(text);
+ if(memoryCmd&&text.length<=65536&&(!exact||['forget','private'].includes(memoryCmd.op))&&(memoryCmd.op!=='correct'||(password&&$('journal').checked))){
+  return manageMemory(memoryCmd,text)
  }
  const route=exact?{}:Actions.route(text,pendingTool);
  const action=route.action;
@@ -1379,7 +1457,7 @@ async function submitTurn(original,handsFree,ended=null){
  const declarative=!exact&&$('textActions').checked&&['working','resting'].includes(kind);
  const continuity=$('adaptReplies').checked;
  const known=!exact&&mode!=='strict'&&!action&&!command&&
-  (Dialogue.lookup(text,rows)||(continuity&&(Mind.learning.continuity(rows).correction(text)||Dialogue.grounded(text,rows))));
+  (Memories.timeline(text,rows)||Dialogue.lookup(text,rows)||(continuity&&(Mind.learning.continuity(rows).correction(text)||Memories.lookup(text,rows)||Dialogue.grounded(text,rows))));
  const guided=checkIn.active&&!action&&!command&&!declarative&&!exact&&mode!=='strict'&&!known;
  const online=canChat()&&$('cloudOn').checked;
  const explicitRecall=/^(?:\/recall\b|recall\b|quote my\b|search (?:my )?(?:memory|memories|archive)\b|what(?:'s| is) my name[?.! ]*$)/i.test(text);
@@ -1400,7 +1478,9 @@ async function submitTurn(original,handsFree,ended=null){
  const preferences=Mind.preferences(vaultRows);
  const corrected=new Set(preferences.filter(r=>/^(?:actually|correction|no[ ,])/i.test(r.text)).map(r=>Dialogue.fact(r.text)?.key).filter(Boolean));
  const eligible=vaultRows.filter(r=>preferences.includes(r)||!corrected.has(Dialogue.fact(r.text)?.key));
- const hits=Mind.search(text,eligible);
+ const cardsById=new Set(cards.map(r=>r.id));
+ const moments=continuity&&!declarative&&!recall&&!action&&!command&&!guided?Memories.related(text,rows.filter(r=>cardsById.has(r.id))):[];
+ const hits=[...new Set([...moments.filter(r=>eligible.includes(r)),...Mind.search(text,eligible)])];
  const relevant=continuity&&memory?Mind.learning.continuity(eligible).related(hits):hits;
  const plan=Mind.prompt(text,context?historyTurns.filter(h=>h.shared):[],relevant,
   memory?[...pinned,...preferences]:[],$('tone').value,$('style').value,feeling[0],48000);
@@ -1459,13 +1539,26 @@ async function submitTurn(original,handsFree,ended=null){
   }
   if(command&&kind==='day'){daily(rows);say('I’ve checked today’s available entries. See the display.');return}
   if(known){
+   if(known.timeline){
+    bubble(known.answer);
+    const target=$('feed').lastChild;
+    const add=offset=>{
+     for(const row of known.matches.slice(offset,offset+12))target.append(node('p',source(row)));
+     if(offset+12<known.matches.length){
+      const more=btn('Load more entries',()=>{more.remove();add(offset+12)});
+      target.append(more)
+     }
+    };
+    add(0);Round.show(known.matches.map(source).join('\n\n'));speakLocal(known.answer);
+    return
+   }
    const proof=known.matches.map(source);
    bubble(known.answer,false,proof);Round.show([known.answer,...proof].join('\n\n'));speakLocal(known.answer);
    return
   }
   async function deliverLocal(local){
    const answer=[local.answer,local.details].filter(Boolean).join('\n\n');
-   bubble(answer,false,local.proof);
+   bubble(answer,false,local.proof);relatedNote($('feed').lastChild,moments);
    $('feed').lastChild.prepend(node('small','LOCAL / '+local.kind.toUpperCase()));
    // Only self-contained conversational turns can be shared later. Never
    // forward a vault lookup, derived follow-up, or its evidence.
@@ -1482,7 +1575,7 @@ async function submitTurn(original,handsFree,ended=null){
   const direct=guided?checkIn.next(text):(command||declarative)?personalCommand(text):canned;
   checkLabel();
   if(direct){
-   bubble(direct);remember('assistant',direct,crypto.randomUUID());speakLocal(direct);
+   bubble(direct);relatedNote($('feed').lastChild,moments);remember('assistant',direct,crypto.randomUUID());speakLocal(direct);
    if(guided&&direct.includes('\n\nIn your words\n')){
     const save=btn('Review journal entry',()=>{
      tab('vault');if(!password)return tell('Unlock Memory, then return to Talk and review the entry.');
@@ -1497,6 +1590,14 @@ async function submitTurn(original,handsFree,ended=null){
    bubble('I kept the full text in this chat. It’s too long for one generated response. Ask about a specific passage using Exact recall.');return
   }
   if(!cloud){
+   if(moments.length){
+    const excerpt=moments[0].text.replace(/^remember that /i,'');
+    const quote=excerpt.length>320?excerpt.slice(0,317)+'…':excerpt;
+    const answer='This reminds me of something you shared earlier. You wrote “'+quote+'”';
+    bubble(answer);relatedNote($('feed').lastChild,moments);
+    $('feed').lastChild.prepend(node('small','LOCAL · FROM MEMORY'));
+    return
+   }
    const msg=/[?？]|^(what|why|explain|how|when|where|who|write|tell|give|suggest|can|could|generate|build|make)\b/i.test(text)?
     'For open-ended questions, enable cloud conversation in Tools. Local commands and exact recall are available.':reflex(text,[],feeling[0]);
    bubble(msg);say(msg);$('feed').lastChild.prepend(node('small','LOCAL · SCRIPTED'));return
@@ -1537,7 +1638,7 @@ async function submitTurn(original,handsFree,ended=null){
    if(factAnswers.size>=32)factAnswers.delete(factAnswers.keys().next().value);
    factAnswers.set(cacheKey,{answer:intro,details,kind:'Cached AI · '+result.model+' · may be wrong',proof:[],until:performance.now()+1800000})
   }
-  bubble(answer,false,[],result.extended);
+  bubble(answer,false,[],result.extended);relatedNote($('feed').lastChild,moments);
   const controls=node('div','','refine');
   if(result.source?.startsWith('https://en.wikipedia.org/wiki/')){
    const link=node('a','Wikipedia contributors · CC BY-SA');

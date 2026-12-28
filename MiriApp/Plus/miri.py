@@ -181,7 +181,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/instance':
             return self.send({'instance':INSTANCE})
         pages={'/mind.js':('mind.js','text/javascript; charset=utf-8'),'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','text/javascript; charset=utf-8'),'/style.css':('style.css','text/css')}
-        for js in ('routines.js','skills.js','screen.js','room-capture.js'):
+        for js in ('memories.js','routines.js','skills.js','screen.js','room-capture.js'):
             pages['/'+js]=(js,'text/javascript; charset=utf-8')
         pages['/robot.html']=('robot.html','text/html; charset=utf-8')
         if self.path not in pages: return self.send({},status=404)

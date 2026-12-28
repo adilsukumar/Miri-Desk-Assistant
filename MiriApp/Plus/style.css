@@ -112,3 +112,8 @@ nav button{color:#56707c}nav button.active,.primary{background:#153f49;color:#ff
 @media(max-width:550px){#panel{padding:10px}#chat>.row:first-child{grid-template-columns:1fr 1fr}#chat>.row:first-child>*{width:100%}#quick button{padding:6px;font-size:11px}#stage .overlay{left:4%;right:4%}#stage .center button{padding:7px 10px}#stage .overlay small{font-size:9px}.welcome h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){#chat #feed{scroll-behavior:auto}}
 #modelRows{max-height:310px;overflow:auto;padding-right:8px}#modelRows .task p{margin:2px 0;color:#48605d;font-size:12px}
+#memoryReview{background:#192037;color:#f5f7ff;border:1px solid #7484a6;border-radius:18px;width:min(620px,88vw);max-height:85vh;padding:1.4rem}
+#memoryReview::backdrop{background:#070b18cc}
+.forgetRows{max-height:43vh;overflow:auto;margin:1rem 0}
+.forgetRows label{display:block;border-top:1px solid #55627d;padding:.8rem}
+.forgetRows p{white-space:pre-wrap;overflow-wrap:anywhere}

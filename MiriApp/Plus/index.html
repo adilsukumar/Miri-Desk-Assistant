@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="__SECRET__"><title>Miri • Companion & focus</title><link rel="stylesheet" href="/style.css"><script defer src="/mind.js"></script><script defer src="/routines.js"></script><script defer src="/skills.js"></script><script defer src="/screen.js"></script><script defer src="/app.js"></script></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="session" content="__SECRET__"><title>Miri • Companion & focus</title><link rel="stylesheet" href="/style.css"><script defer src="/memories.js"></script><script defer src="/mind.js"></script><script defer src="/routines.js"></script><script defer src="/skills.js"></script><script defer src="/screen.js"></script><script defer src="/app.js"></script></head><body>
 <header><strong><i>✦</i> miri <small>COMPANION</small></strong><button id="engine">Connect free AI</button><button id="live" hidden>● Mic on · Stop</button><button id="important" hidden>★ Check room</button><button id="dueBadge" hidden>Reminder due</button><button id="closeApp">Quit</button></header>
 <main><section id="stage">
 <div class="overlay"><small>MIRI &nbsp; / &nbsp; LIVE</small><button id="faceOnly" title="Double-tap or press Escape to exit">Face only</button><time id="clock"></time></div>
@@ -105,7 +105,7 @@
 <select id="target" aria-label="Target device"><option value="laptop">Laptop</option><option value="phone">Phone</option><option value="tablet">Tablet</option></select>
 <div id="remote"></div></div>
 </article>
-<article id="vault" hidden>
+<dialog id="memoryReview" aria-label="Review memories"></dialog><article id="vault" hidden>
 <div class="settings" id="learnPanel">
 <h3>How Miri adapts</h3>
 <label><input id="adaptReplies" type="checkbox" checked> Learn from chat turns, corrections and reactions</label>
@@ -124,6 +124,7 @@
 <button type="button" id="resumeWindows" hidden>Unlock with this Windows account</button>
 <form id="unlock"><label id="unlockTitle" for="password">Vault passphrase</label><input type="password" autocomplete="off" id="password" placeholder="10 or more characters" minlength="10" required maxlength="512"><input id="again" type="password" autocomplete="off" placeholder="Repeat new passphrase" hidden><button class="primary" id="openVault">Unlock</button><p id="passNote"></p></form>
 <div id="inside" hidden>
+<p>In chat, try “Remember that my coach is Mira”, “Correction: my coach is Tara” or “Forget my coach”. Remember saves a card locally. With archiving on, matching corrections exclude older versions and clear temporary chat. Try “Show me everything about pottery” to browse matching entries in order. Forget opens a review before deletion. With automatic search and adaptation enabled, relevant earlier moments can appear below replies. Cloud sharing remains a separate choice.</p>
 <p id="windowsHint" hidden>Windows auto-unlock is on. Anyone using this signed-in account can access Memory. Set a new vault passphrase below to switch back to manual unlock.</p>
 <button type="button" id="enableWindows" hidden>Enable automatic unlock for this Windows account</button>
 <div id="portable" hidden><label>Backup passphrase <input id="exportPass" type="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
