@@ -121,8 +121,14 @@
 <details id="patternPanel"><summary>Feelings and routines</summary><p>Possible cues from your own messages, grouped by time of day. Three separate days count as a pattern. Enable automatic memory search to include archived messages. These estimates stay on this device.</p><div id="patterns"></div></details>
 </div>
 <h2>Her memories</h2><p>Keep complete conversations on this device. You control what gets stored and what Miri can recall.</p>
+<button type="button" id="resumeWindows" hidden>Unlock with this Windows account</button>
 <form id="unlock"><label id="unlockTitle" for="password">Vault passphrase</label><input type="password" autocomplete="off" id="password" placeholder="10 or more characters" minlength="10" required maxlength="512"><input id="again" type="password" autocomplete="off" placeholder="Repeat new passphrase" hidden><button class="primary" id="openVault">Unlock</button><p id="passNote"></p></form>
 <div id="inside" hidden>
+<p id="windowsHint" hidden>Windows auto-unlock is on. Anyone using this signed-in account can access Memory. Set a new vault passphrase below to switch back to manual unlock.</p>
+<button type="button" id="enableWindows" hidden>Enable automatic unlock for this Windows account</button>
+<div id="portable" hidden><label>Backup passphrase <input id="exportPass" type="password" minlength="10" autocomplete="new-password" placeholder="At least 10 characters"></label>
+<label>Repeat backup passphrase <input id="exportAgain" type="password" autocomplete="new-password"></label>
+<p>Only needed for export. Keep this passphrase to restore your backup on another PC.</p></div>
 <div class="row"><button id="lock">Lock & clear chat</button><button id="backup">Export encrypted</button></div>
 <div class="settings"><label><input type="checkbox" id="journal"> Archive new messages and replies verbatim</label>
 <label><input type="checkbox" id="auto"> Search all enabled memories when chatting</label>

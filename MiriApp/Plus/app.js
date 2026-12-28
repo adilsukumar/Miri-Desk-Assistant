@@ -8,7 +8,7 @@ let toast;
 function tell(text){clearTimeout(toast);$('notice').textContent=text;toast=setTimeout(()=>$('notice').textContent='',6500)}
 async function api(path,body={},signal){
  const audio=body instanceof Blob;
- const r=await fetch('/'+path,{method:'POST',signal,keepalive:path==='memory-settings'||path==='chat-settings',headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
+ const r=await fetch('/'+path,{method:'POST',signal,keepalive:path==='memory-settings'||path==='windows-lock'||path==='windows-release'||path==='chat-settings',headers:{'X-Miri':token,'X-Lang':$('lang').value,'Content-Type':audio?'application/octet-stream':'application/json'},body:audio?body:JSON.stringify(body)});
  if(!r.ok)throw Error(path);return r.json()
 }
 function tab(id){
@@ -214,7 +214,12 @@ function frame(now){
 }
 // The vault lives encrypted on disk. Plaintext and passphrase exist only in the unlocked session.
 let cards=[],selected=new Set(),password='',exists=false,editing=null,inactive=Date.now(),version=0;
+let windowsAvailable=false,windowsEnabled=false;
 function status(){
+ $('resumeWindows').hidden=!!password||!windowsEnabled||!exists;
+ $('enableWindows').hidden=!password||!windowsAvailable||windowsEnabled;
+ $('portable').hidden=typeof password!=='object';
+ $('windowsHint').hidden=!windowsEnabled;
  $('unlock').hidden=!!password;$('inside').hidden=!password;
  $('again').hidden=exists;$('again').required=!exists;
  $('openVault').textContent=exists?'Unlock':'Create vault';
@@ -303,7 +308,8 @@ async function archive(text,type,job){
  await api('append',{password,rows:[item],count:cards.length,head:cards[0]?.id||null});
  if(v===version){cards.unshift(item);render();return item.id}
 }
-function lock(idle=false){
+function lock(idle=false,leaving=false){
+ if(typeof password==='object')api(leaving?'windows-release':'windows-lock',{password}).catch(()=>tell('Could not confirm Windows lock. Close Miri to end the session.'));
  if(!resumeChat)resumeVoice=$('voice').value;
  resumeChat=!!chatDefaults;
  resetLearning();
@@ -315,7 +321,7 @@ function lock(idle=false){
  if(idle!==true){$('watchApps').checked=false;$('appSettings').hidden=true;resetCategory()}
  quietRoom(true);$('consent').checked=false;
  endRitual();$('journal').checked=$('auto').checked=false;$('signal').textContent='No current guess.';$('override').value='';version++;password='';cards=[];selected.clear();clearChat();resetEditor();
- $('unlock').reset();for(const id of ['search','newpass','newpass2','filepass','file'])$(id).value='';
+ $('unlock').reset();for(const id of ['search','newpass','newpass2','filepass','file','exportPass','exportAgain'])$(id).value='';
  $('review').replaceChildren();$('voice').value='';status();
  if(idle===true&&resumeChat&&!sleep)restoreChat()
 }
@@ -330,6 +336,31 @@ async function commit(next){
   tell('Vault updated. Temporary chat cleared.')
  }catch{tell('Could not save. Lock and reopen to check for changes.')}
 }
+function applyVault(pass,r){
+  password=pass;cards=r.cards;exists=true;
+  if(resumeChat)restoreChat();
+  for(const id of memorySwitches)$(id).checked=r.settings?.[id]??['adaptReplies','persistLearning'].includes(id);
+  $('memoryStatus').textContent='Changes here are remembered on this device.';
+  lastReply=null;status()
+}
+async function openWindows(manual){
+ const v=version;
+ try{
+  const r=await api('windows-open',{manual});
+  if(v!==version||password){await api('windows-lock',{password:r.handle});return}
+  applyVault(r.handle,r)
+ }catch{tell('Windows could not open Memory. Check your account or use a recovery backup.')}
+}
+on('resumeWindows',()=>openWindows(true));
+on('enableWindows',async()=>{
+ if(!password||windowsEnabled||!confirm('Anyone using this signed-in Windows account can open Memory. Enable automatic unlock?'))return;
+ const v=version;
+ try{
+  const r=await api('windows-enable',{password});
+  if(v!==version)return;
+  password=r.handle;windowsEnabled=true;status()
+ }catch{tell('Could not enable Windows unlock. Your passphrase still works.')}
+});
 $('unlock').onsubmit=async e=>{
  e.preventDefault();const pass=$('password').value,v=version;
  if(!exists&&pass!==$('again').value)return tell('Passphrases differ.');
@@ -337,11 +368,7 @@ $('unlock').onsubmit=async e=>{
  try{
   await settingsSaved;if(v!==version)return;
   const r=await api(exists?'open':'create',{password:pass});if(v!==version)return;
-  password=pass;cards=r.cards;exists=true;
-  if(resumeChat)restoreChat();
-  for(const id of memorySwitches)$(id).checked=r.settings?.[id]??['adaptReplies','persistLearning'].includes(id);
-  $('memoryStatus').textContent='Changes here are remembered on this device.';
-  lastReply=null;status()
+  applyVault(pass,r)
  }catch{tell('Unable to open. Check the passphrase or refresh the app.')}
 };
 $('editor').onsubmit=e=>{
@@ -354,7 +381,10 @@ on('cancelEdit',resetEditor);on('lock',lock);$('search').oninput=render;
 on('private',privateReset);
 on('backup',async()=>{
  try{
-  const {data}=await api('backup',{password});
+  const backupPassword=$('exportPass').value;
+  if(typeof password==='object'&&(backupPassword.length<10||backupPassword!==$('exportAgain').value))return tell('Use matching backup passphrases of at least 10 characters.');
+  $('exportPass').value=$('exportAgain').value='';
+  const {data}=await api('backup',{password,backupPassword});
   const a=node('a','');a.download='Miri-'+Date.now()+'.miri';a.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))]));
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }catch{tell('Export failed.')}
@@ -373,11 +403,11 @@ on('preview',async()=>{
 });
 on('rotate',async()=>{
  const next=$('newpass').value;if(next.length<10||next!==$('newpass2').value)return tell('Use matching passphrases of at least 10 characters.');
- try{await api('change',{password,next});lock();tell('Passphrase changed.')}catch{tell('Change failed.')}
+ try{await api('change',{password,next});windowsEnabled=false;password='';lock();tell('Passphrase changed.')}catch{tell('Change failed.')}
 });
 on('erase',async()=>{
  if(prompt('Type ERASE to permanently delete the local vault. Exported copies will remain.')!=='ERASE')return;
- try{await api('erase',{password});exists=false;lock();tell('Local vault removed.')}catch{tell('Erase failed.')}
+ try{await api('erase',{password});windowsEnabled=false;password='';exists=false;lock();tell('Local vault removed.')}catch{tell('Erase failed.')}
 });
 
 // Voice is opt-in. Browser speech recognition and network voices are never used.
@@ -723,7 +753,7 @@ on('mic',async()=>{
  }catch{if(id===listenId){$('mic').disabled=false;tell('Microphone unavailable. You can still type.')}}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){brake();stop()}});
-window.addEventListener('pagehide',()=>{brake();lock()});
+window.addEventListener('pagehide',()=>{brake();lock(false,true)});
 function bubble(text,mine=false,refs=[],extended=false){
  $('feed').querySelector('.welcome')?.remove();
  if(!mine){lastReadable=text;if(extended)Round.extend(text);else Round.show(text)}
@@ -1307,6 +1337,7 @@ async function streamReply(body,job,sent){
  }
 }
 async function submitTurn(original,handsFree,ended=null){
+ const submittedVersion=version;await memoryReady;if(submittedVersion!==version)return;
  if(writingLesson)return tell('Finishing a feedback update. Try again in a moment.');
  const submitted=ended??performance.now();
  const parsed=Actions.addressed(original)??(handsFree?null:original.trim());
@@ -1808,12 +1839,14 @@ function routeChanged(){
  syncCloud();showLimit(limitState)
 };
 for(const id of ['publicRoute','reference','freeFallback','blockRoute','extraRoutes','horde'])$(id).onchange=routeChanged;
-api('status').then(data=>{
+const startupVersion=version;
+const memoryReady=api('status').then(async data=>{
  if(location.hash!=='#setup')chatDefaults=data.chatSettings||null;
  nimAvailable=!!data.nim;showLimit(data.quota);
  if(data.fastVoice)presets.unshift(['lessac','Lessac · real time']);
  neural=!!data.neural;listVoices();
  ready=data.ready;exists=data.exists;
+ windowsAvailable=!!data.windowsAvailable;windowsEnabled=!!data.windowsEnabled;
  $('keyHint').textContent=ready?(data.saved?'Saved key loaded.':'Key loaded for this run.'):'Paste your free OpenRouter key below. No payment required.';
  $('rememberKey').disabled=!data.streaming;
  routeModel=data.adil?'adil/auto':'z-ai/glm-5.3:free';
@@ -1827,7 +1860,8 @@ api('status').then(data=>{
   $('extraHistory').checked=$('blockHistory').checked=false;
   showLimit(data.quota)
  }
- startChat(data.freeDefaults&&location.hash!=='#setup',data.sharedDefaults&&location.hash!=='#setup');status()
+ startChat(data.freeDefaults&&location.hash!=='#setup',data.sharedDefaults&&location.hash!=='#setup');status();
+ if(windowsEnabled&&exists&&!data.windowsPaused&&location.hash!=='#setup'&&version===startupVersion&&!password)await openWindows(false)
 }).catch(()=>tell('Reopen Miri with the launcher.'));
 function approveText(body){
  const dialog=$('outbound');

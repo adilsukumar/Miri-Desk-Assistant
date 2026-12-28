@@ -5,6 +5,7 @@ os.environ.setdefault('OMP_NUM_THREADS','2')
 import cloud
 import adil
 import chat_settings
+import windows_vault
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -95,10 +96,28 @@ def save_memory_settings(settings):
     tmp.replace(path)
 
 
-def memory(op,d):
+def memory(op,d,account=None):
     with gate:
         raw=vault.read_bytes() if vault.exists() else b''
+        if account and account.vault != vault.resolve():
+            raise ValueError('Wrong vault')
+        if op=='windows-open' and account:
+            secret=account.unlock(d.get('manual') is True)
+            cards=check(decrypt(secret,raw))
+            return dict(cards=cards,settings=memory_settings(),handle=account.issue())
         password=d['password']
+        windows=isinstance(password,dict)
+        if windows:
+            if not account or op in ('create','preview','open','windows-enable'):
+                raise ValueError
+            if op=='windows-release':
+                account.handles.discard(password.get('windows'))
+                return dict(ok=True)
+            if op=='windows-lock':
+                if password.get('windows') in account.handles:
+                    account.lock()
+                return dict(ok=True)
+            password=account.resolve(password)
         if op=='preview':
             return dict(cards=check(decrypt(password,base64.b64decode(d['data'],validate=True))))
         if op=='create':
@@ -110,10 +129,17 @@ def memory(op,d):
             if op=='memory-settings':
                 save_memory_settings(d['settings'])
                 return dict(ok=True)
-            if op=='backup': return dict(data=base64.b64encode(raw).decode())
+            if op=='windows-enable' and account:
+                account.protect(password)
+                return dict(handle=account.issue())
+            if op=='backup':
+                if windows:
+                    raw=encrypt(d['backupPassword'],cards)
+                return dict(data=base64.b64encode(raw).decode())
             if op=='erase':
                 memory_settings_file().unlink(missing_ok=True)
                 vault.unlink()
+                if account: account.forget()
                 return dict(ok=True)
             if op=='append':
                 rows=check(d['rows'])
@@ -128,6 +154,7 @@ def memory(op,d):
         tmp=vault.with_suffix('.tmp')
         tmp.write_bytes(encrypt(password,cards))
         tmp.replace(vault)
+        if op=='change' and account: account.forget()
         if op=='create': return dict(cards=cards,settings=memory_settings())
         return dict(ok=True) if op=='append' else dict(cards=cards)
 
@@ -181,6 +208,9 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path in ('/listen','/ambient'): result=transcribe(raw,self.path=='/ambient',self.headers.get('X-Lang','auto'))
             else:
                 d=json.loads(raw)
+                if self.path in ('/windows-open','/windows-enable') and not windows_vault.same_windows_user(
+                        self.client_address,self.connection.getsockname()):
+                    return self.send({},status=403)
                 if self.path in ('/stream','/chat','/adil/v1/chat','/adil/v1/stream'):
                     d.pop('_nim',None)
                     d.pop('_firstDeadline',None)
@@ -200,7 +230,9 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path=='/chat-settings':
                     chat_settings.save(getattr(self.server,'chat_settings',None),d)
                     result=dict(saved=True)
-                elif self.path=='/status': result=dict(chatSettings=chat_settings.load(getattr(self.server,'chat_settings',None)),sharedDefaults=getattr(self.server,'shared_defaults',False),freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
+                elif self.path=='/status':
+                    account=getattr(self.server,'vault_account',None)
+                    result=dict(windowsAvailable=bool(account),windowsEnabled=bool(account and account.path.exists()),windowsPaused=bool(account and account.paused),chatSettings=chat_settings.load(getattr(self.server,'chat_settings',None)),sharedDefaults=getattr(self.server,'shared_defaults',False),freeDefaults=getattr(self.server,'free_defaults',False),quota=adil.quota.status(self.server.api_key),ready=bool(self.server.api_key),nim=bool(cloud.NVIDIA_KEY),exists=vault.exists(),saved=KEYFILE.exists(),streaming=True,adil=True,neural=(ROOT/'voice/model_quantized.onnx').is_file(),fastVoice=(ROOT/'voice/lessac.onnx').is_file())
                 elif self.path=='/voice':
                     from neural_voice import synthesize
                     self.send(synthesize(d['text'],d['voice'],float(d['rate'])),'audio/wav')
@@ -260,7 +292,7 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 elif self.path in ('/chat','/adil/v1/chat'): result=adil.reply(d,self.server.api_key)
                 elif self.path=='/quit': result=dict(ok=True); closing.set()
-                else: result=memory(self.path[1:],d)
+                else: result=memory(self.path[1:],d,getattr(self.server,'vault_account',None))
             self.send(result)
         except Exception as e:
             print('Request failed',self.path.split('?')[0][:20] if self.path in ['/chat','/listen'] else 'private',type(e).__name__,flush=True)
@@ -298,6 +330,8 @@ def run(open_window=True):
             return
     with ThreadingHTTPServer(('127.0.0.1',0),Handler) as server:
         # Per-install permission, never distributed with the public project.
+        if os.name=='nt' and 'LOCALAPPDATA' in os.environ and '--test' not in sys.argv:
+            server.vault_account=windows_vault.Account(vault)
         server.free_defaults=(ROOT/'private/free-ai.enabled').is_file() and '--test' not in sys.argv
         server.shared_defaults=server.free_defaults and (ROOT/'private/shared-turns.enabled').is_file()
         preferences=ROOT/'private'/'chat-settings.json'

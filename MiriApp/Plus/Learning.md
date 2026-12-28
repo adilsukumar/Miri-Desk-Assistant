@@ -2,7 +2,7 @@
 
 ## Everyday learning in V2
 
-Leave learning and recent chat on to use the current session. Every eligible cloud chat turn receives a local ID and can link to the previous turn for up to 15 minutes. For reuse after a restart, set archiving and automatic recall once while Memory is unlocked. Unlocking restores your saved switches. Chat history and vault sharing have separate controls. The app rebuilds its local index from available messages whenever you ask a question.
+Leave learning and recent chat on to use the current session. Every eligible cloud chat turn receives a local ID and can link to the previous turn for up to 15 minutes. For reuse after a restart, set archiving and automatic recall once while Memory is unlocked. Unlocking restores your saved switches. Windows auto-unlock can do this at startup. Chat history and vault sharing have separate controls. The app rebuilds its local index from available messages whenever you ask a question.
 
 - Repeat a question after a reply you corrected with “Correction: …”. Miri quotes your correction locally, including its source. Conflicting corrections prompt clarification. Matching ignores case and terminal punctuation. English, Hindi and Malayalam correction prefixes are supported for recognized questions.
 - Two distinct requests for the same level of detail on a shared topic can set a default. For example, ask “Explain optics in detail” and “Explain optics and lasers detail mein”, then “Explain optics again”. The model receives a depth setting when the prior turns are allowed as evidence. Conflicting signals for that topic cancel the guess. Today's instruction and explicit controls take priority.
@@ -40,3 +40,15 @@ Local matching uses words and patterns. It can miss a paraphrase, confuse two ev
 From this folder run `node test_personal_memory.js` for corrections, missing evidence, multilingual preferences and recall across 1,000 unrelated records. Run `python -B test_adaptation_ui.py --long-memory` with Playwright and Edge for a disposable encrypted vault, a page reload and a mock provider.
 
 Two live runs each used 12 typed messages per language in English, Hinglish and Malayalam with a simulated OpenRouter cap. Both used fictional data. The second run returned 24 generated replies and 12 local answers. All three threads retrieved the corrected schedule and pet name, declined to infer an unstated entry fee and applied the listening preference on a later support turn. Delivery did not guarantee accuracy. A model attributed a photo series to a cat and another changed a Malayalam name. These cases motivated separate prompt filtering and local quotation of the draft request.
+
+## Windows auto-unlock
+
+For Miri Plus on Windows, open or create a vault under Memory. Select **Enable automatic unlock for this Windows account**. On the next normal launch, Miri opens the vault before processing the first message. The setup page skips automatic unlock. Archiving, search and learning follow your saved choices. Vault sharing with cloud providers has its own control.
+
+The server protects the vault passphrase with [Windows DPAPI](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) for the current user and stores the protected copy under `%LOCALAPPDATA%/MiriPlus`. The credential depends on the vault path. The Windows unlock route checks the connecting process owner, then gives the browser a temporary handle. Anyone or any program using the signed-in account may be able to access Memory. Lock Windows when you step away.
+
+**Lock & clear chat**, Sleep and ten minutes of inactivity pause auto-unlock for this server. Use **Unlock with this Windows account** to return. A new server starts with auto-unlock available again. To turn it off, set a new vault passphrase under **Restore, change passphrase or erase** and select **Change & lock**.
+
+**Before moving the app, changing Windows accounts or reinstalling**, use **Export encrypted**. In Windows mode, enter a separate backup passphrase twice. Store that passphrase and the exported file safely. A Windows-only vault created with a generated key has no user passphrase until you set one. Losing access to the Windows credential can make that vault unrecoverable without a backup. To restore, open a vault and review the exported file with its backup passphrase before replacing records.
+
+Run `python -B -m unittest test_windows_vault` and `python -B windows_vault_ui.py` on Windows to check temporary credentials, account unlock, restart, manual lock, passphrase change and portable backups. The second check requires Edge and Playwright.
