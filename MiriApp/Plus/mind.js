@@ -27,6 +27,7 @@ const Dialogue=(()=>{
  // Extract from enabled user evidence only, including records older than
  // the provider window. Recompute on each lookup so forgetting is immediate.
  const eventWords=[
+  /\b(?:demo|demonstration|presentation|pitch)\b/i,
   /\b(?:show|exhibition|gallery|photo series|series)\b|ഫോട്ടോ ഷോ/iu,
   /\b(?:reading|poem|poetry|recital)\b|കഥ|വായന|വായിക്ക/iu,
   /\b(?:exam|test|pariksha)\b|പരീക്ഷ|परीक्षा/iu,
@@ -45,13 +46,16 @@ const Dialogue=(()=>{
   const named=q.replace(/^what(?:'s| is| was) the name of my (.+?)[?.! ]*$/iu,"What is my $1 called?").match(/^(?:what(?:'s| is| was) (?:the name of )?my ([\p{L} -]{1,38}?)(?:['’]s name| called| named)|what (?:did i|do i) call my ([\p{L} -]{1,38})|mer[aei] ([\p{L} -]{1,38}) ka naam kya (?:hai|tha)|എന്റെ ([\p{L}\p{M} -]{1,38}?)യുടെ പേര് എന്താണ്)[?.! ]*$/iu);
   const groups=eventWords.filter(rx=>rx.test(q));
   const schedule=groups.length===1&&
-   (/\b(?:my|our|mer[ai]|ab|updated|corrected|now|remember)\b|എന്റെ|ഇപ്പോൾ|ഓർമ്മ|मेरा/iu.test(q)||rows.some(r=>r.enabled&&r.type==='You'&&groups[0].test(r.text)))&&/(?:\b(?:when|what (?:day|time)|day and time|kab|din|time kya|kitne baje)\b|ദിവസ|മണിക്ക്|സമയ|कब)/iu.test(q)&&
+   (/\b(?:my|our|mer[ai]|ab|updated|corrected|now|remember)\b|എന്റെ|ഇപ്പോൾ|ഓർമ്മ|मेरा/iu.test(q)||rows.some(r=>r.enabled&&r.type==='You'&&groups[0].test(r.text)))&&/(?:\b(?:when|where (?:is|was|will)|what (?:day|time)|day and time|kab|din|time kya|kitne baje)\b|ദിവസ|മണിക്ക്|സമയ|कब)/iu.test(q)&&
    /[?？]|\b(?:when is|what day|what time|remind me when|tell me when)\b|ഓർമ്മയുണ്ടോ/iu.test(q)&&
    !/\b(?:should|would|could|if|plan|prepare|explain|why|how|suggest|hypothetical|recommend)\b/i.test(q);
   const fee=/^(?:how much did i pay (?:to enter|for (?:entry|registration|the tickets?))|entry ke liye maine kitne paise diye|പങ്കെടുക്കാൻ ഞാൻ എത്ര രൂപ കൊടുത്തു)/iu.test(q);
   const topic=q.replace(/[?.! ]+$/u,'').match(/^(?:(?:what (?:did i (?:say|tell you|mention|share)|do you remember) about|do you remember what i (?:said|told you) about) (.{2,120})|maine (.{2,120}) ke baare mein kya (?:kaha|bataya)(?: tha)?|(.{2,120}) കുറിച്ച് ഞാൻ എന്താണ് പറഞ്ഞത്)$/iu);
   const recipient=/^(?:who (?:was (?:the|my) (?:invitation|message|draft) for|did i want to (?:invite|message|text))|kiske liye (?:message|invitation) tha|ആർക്കാണ് സന്ദേശം എഴുതിയത്)/iu.test(q);
-  if(!named&&!schedule&&!fee&&!topic&&!recipient)return null;
+  const past=/^(?:who|where|what|which|why)\b/i.test(q)&&
+   /\b(?:did i|was i|did we|were we|my|making me|made me|was bringing|was supposed|was meant|promised|agreed)\b/i.test(q)&&
+   !/\b(?:should|could|would|might|if|recommend|suggest|pretend|can i|why does|how to)\b/i.test(q);
+  if(!named&&!schedule&&!fee&&!topic&&!recipient&&!past)return null;
   const evidence=rows.filter(r=>r.enabled&&['You','Plan','Person','Other','Moment','Preference'].includes(r.type)&&r.text)
    .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   const missing={answer:'I can’t verify that from the available notes.',matches:[]};
@@ -88,6 +92,13 @@ const Dialogue=(()=>{
    if(facts.some(f=>f.value!==first.value)&&!revision.test(first.r.text))return conflict(matches);
    return {answer:first.value+'.',matches:matches.slice(0,3)}
   }
+  if(!schedule){
+   const found=Mind.recallPassages(q,evidence);
+   if(found===null)return null;
+   if(!found.length)return missing;
+   if(found.length>1&&!revision.test(found[0].text))return conflict(found);
+   return {answer:'You said “'+found[0].text+'”',matches:found.slice(0,4)}
+  }
   const matches=[];
   for(const r of evidence){
    if(!groups[0].test(r.text)||r.text.length>2000||/[?？]/.test(r.text))continue;
@@ -116,6 +127,12 @@ const Dialogue=(()=>{
     if(earlier&&earlier.length<=240&&!uncertain.test(earlier)&&!latest.quote.includes(earlier))
      detail=' You also wrote “'+earlier+'”';
    }
+  }
+  // A date-only correction can explicitly keep the original venue.
+  if(/\b(?:where|location|venue)\b/i.test(q)&&/\bsame (?:location|hall|room|venue|place)\b/i.test(latest.r.text)){
+   const prior=matches.slice(1).map(m=>m.quote.match(/\b(?:at|in|inside)\s+([A-Z][\w'-]*(?: [A-Z\d][\w'-]*){0,5})[.! ]*$/)?.[1])
+    .filter(x=>x&&!/^(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/.test(x));
+   if(prior.length&&new Set(prior).size===1)detail+=' The earlier location was “'+prior[0]+'”.'
   }
   return {answer:'Your latest note says “'+latest.quote+'”'+detail,matches:sources.slice(0,4)}
 
@@ -172,6 +189,38 @@ const Mind=(()=>{
   tomorrow:'നാളെ நாளை రేపు ನಾಳೆ আগামীকাল'
  }))for(const variant of variants.split(' '))alias[variant]=term;
  const terms=s=>[...new Set((norm(s).match(/[\p{L}\p{N}\p{M}]+/gu)||[]).filter(t=>!stop.has(t)).map(t=>Object.hasOwn(alias,t)?alias[t]:t))];
+ // Require subject and relation together in a permitted user passage.
+ function recallPassages(question,rows){
+  const q=norm(question);
+  const placed=/^where did (?:i|we) (?:leave|put|store|hide|keep|park|place|stash)\b/.test(q);
+  const created=/^what (?:was i|were we|did i|did we) (?:build|make|creat|design|sew|paint|invent|work|mak)(?:e|ing|ed)?\b/.test(q);
+  const assigned=/\b(?:bring|bringing|brought|pick up|collect|buy|carry|carrying|provide)\b/.test(q)&&
+   /^(?:who (?:was|agreed|promised|said)|what (?:was i|did i|did my))\b/.test(q);
+  const plays=/\b(?:instrument|sport|game|team)\b.*\bplay\b/.test(q)&&/\bmy\b/.test(q);
+  const feeling=q.match(/\b(?:making me|made me|was i|i feel|i feeling|i felt) (?:so |really )?(sad|angry|upset|nervous|worried|excited|anxious|happy|scared|proud|lonely|frustrated)\b/);
+  if(!(placed||created||assigned||plays||feeling))return null;
+  const ignore=new Set(('leave put store hide keep park place stash bring bringing brought supposed meant responsible promised agreed pick collect carry carrying buy provide instrument sport game team play was actually back then later up now going make making building build creating create designing design working work painting paint sewing sew invent inventing made').split(' '));
+  const required=feeling?[]:terms(q).filter(t=>!ignore.has(t));
+  const relation=placed?/\b(?:i|we) (?:left|put|stored|hid|kept|parked|placed|stashed)\b/:
+   created?/\b(?:i|we) (?:made|built|created|designed|sewed|painted|invented|(?:am|was|were) (?:building|making|designing|working on))\b/:
+   plays?/\bplay(?:s|ed|ing)?\b/:
+   assigned?/\b(?:bring|bringing|brought|pick up|collect|buy|carry|carrying|provide)\b/:null;
+  if(!required.length&&(placed||plays))return [];
+  const results=[],seen=new Set();
+  for(const row of rows){
+   if(row.text.length>600||/[?？]|\b(?:if|maybe|might|imagine|pretend|hypothetically|would|not sure)\b/i.test(row.text))continue;
+   const t=norm(row.text);
+   if(feeling){
+    if(!new RegExp("\\b(?:i(?:'m| am| was| feel| felt| got)|made me) (?:so |really )?"+feeling[1]+"\\b").test(t))continue;
+   }else if(!relation.test(t))continue;
+   if(assigned&&!required.length&&!/\bi (?:promised|agreed|am bringing|will bring|was supposed)|\bi'm bringing\b/.test(t))continue;
+   const tokens=new Set(terms(t));
+   if(required.some(term=>!tokens.has(term))||seen.has(t))continue;
+
+   results.push(row);seen.add(t)
+  }
+  return results
+ }
  function topicMatches(query,rows){
   const required=terms(query);
   if(!required.length)return [];
@@ -521,7 +570,7 @@ const Mind=(()=>{
    const depth=requestedDepth(text);
    if(depth)settings.depth=depth;
    if(/\b(?:bas suno|sirf suno|advice nahi chahiye|advice mat do|bina solution diye|without fixing it|just listen|no advice|too much advice|wanted to vent|stop giving me advice|(?:don't|didn't) (?:need|want|ask for) advice)\b|ഉപദേശം വേണ്ട|കേൾക്കൂ|बस सुनो/iu.test(text.replace(/’/g,"'")))settings.style='listen';
-   else if(/\b(?:advice|what should i|give me steps|practical steps|help me plan|ab kya karu[nm]?|kya karna chahiye|advice do)\b|എന്ത് ചെയ്യണം|ഉപദേശം തരൂ/iu.test(text.replace(/’/g,"'")))settings.style='help';
+   else if(/\b(?:advice|what should i|give me (?:one |a |some )?(?:practical |concrete |small )?steps?|practical steps?|help me plan|ab kya karu[nm]?|kya karna chahiye|advice do)\b|എന്ത് ചെയ്യണം|ഉപദേശം തരൂ/iu.test(text.replace(/’/g,"'")))settings.style='help';
    if(/\b(?:write|draft|compose|likho|likh do|explain|translate)\b|സന്ദേശം എഴുതൂ|വിശദീകരിക്കൂ/iu.test(text)&&settings.style==='listen')delete settings.style;
    for(const [field,value] of Object.entries(settings)){
     if(context[field]===({style:'auto',depth:'adaptive',tone:'warm'})[field]){
@@ -617,6 +666,6 @@ const Mind=(()=>{
   }
   return {options,situation,profile,trends,reaction,merge,cue,interpret,train,candidates,continuity}
  })();
- return {Dialogue,search,topicMatches,asks,moods,feel,prompt,important,preferences,learning}
+ return {Dialogue,search,recallPassages,topicMatches,asks,moods,feel,prompt,important,preferences,learning}
 })();
 if(typeof module!=='undefined')module.exports=Mind;

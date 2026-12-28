@@ -6,6 +6,10 @@ import natural_chat
 import slot_math
 
 
+def introduction(text):
+    return re.fullmatch(r"\s*my (?:brother|sister|friend|cousin|teammate|partner)['’]s name is [\w '’-]{1,50}[.!]?\s*",text,re.I)
+
+
 def voice_style(d):
     """Send fixed guidance only. Do not interpolate a personal profile."""
     tone={"quiet":" Speak gently with understated warmth. Avoid pep talks.",
@@ -13,7 +17,18 @@ def voice_style(d):
           "cheer":" Celebrate specific wins with energy. Keep a gentle tone for setbacks."}
     style={"play":" Keep it light if the user is playful. Avoid jokes about distress.",
            "help":" Help weigh options when invited, while honoring requests to listen."}
-    return tone.get(d.get("tone"),"")+style.get(d.get("style"),"")
+    style["listen"]=" The user prefers listening here. Reflect a specific detail gently. No advice or questions."
+    step = bool(re.search(r"\b(?:one|a single|just a) (?:practical |small |concrete )?step\b", d.get("text",""), re.I))
+    text=d.get("text","")
+    extra=""
+    if introduction(text):
+        extra=" This names someone absent. Speak only to the user, no greetings or questions. Don't infer gender."
+    elif _draft(_clean(text)) and re.search(r"\b(?:invitation|invite)\b",text,re.I):
+        extra=" Give only the invitation in the sender's voice. Unless specified, use I/my for the sender and you for the recipient. No invented backstory, signature or commentary. For a tiny invite use one sentence."
+    elif d.get("depth")=="brief":
+        extra=" Answer in one or two short sentences total, without a separate explanation."
+    return (extra+tone.get(d.get("tone"),"")+style.get(d.get("style"),"")+
+            (" Give exactly one actionable step. One simple imperative sentence under 14 words. End immediately after the first action. No conjunctions, sequences, explanation or follow-up question." if step else ""))
 
 
 def attune(text,history=()):
@@ -74,7 +89,7 @@ _DRAFT = re.compile(
     r"\b(?:line|sentence|words?|text|message|something) (?:that )?i (?:can|could|should) (?:send|say|text)\b|"
     r"സന്ദേശം എഴുതൂ|"
     r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
-    r"\b(?:message|email|note|reply|text|apology|dm|letter|response|congratulations|greeting)\b|"
+    r"\b(?:message|email|note|reply|text|apology|dm|letter|response|congratulations|greeting|invitation|invite)\b|"
     r"\b(?:what (?:should|can|do) i (?:text|tell|reply|say to)|how (?:do|can) i (?:reply|respond)|"
     r"(?:message|reply|text) (?:likho|likh do)|kya bolu[nm]?)\b|क्या लिखूँ")
 _EDIT = re.compile(r"^(?:please )?(?:make (?:it|that)|rewrite (?:it|that)|shorter|warmer|less formal|try again|leave out|omit|don't mention|do not mention)\b")

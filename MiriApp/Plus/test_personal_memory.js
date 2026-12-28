@@ -54,3 +54,17 @@ assert.deepEqual(prompt('My cat loves to run.'),chat);
 assert.deepEqual(prompt('My portrait of Nila is ready.'),chat);
 const draft=saved('ചേച്ചിയുടെ പേര് രമ. ഒരു സന്ദേശം എഴുതൂ.');
 assert.match(recall('ആർക്കാണ് സന്ദേശം എഴുതിയത്?',draft,saved('Ram',2,'Miri')).answer,/രമ/);
+
+const placeQuestion='Where did I leave my spare key?';
+const key=saved('I left my spare key in the red mug.');
+assert.equal(recall(placeQuestion,...unrelated,key).matches[0],key);
+for(const r of [{...key,enabled:false},{...key,type:'Miri'},saved('Maybe I left my spare key downtown.'),saved('I left my spare wheel downtown.')]){
+ assert.equal(recall(placeQuestion,r).matches.length,0)
+}
+assert.match(recall(placeQuestion,key,saved('I left my spare key outside.',2)).answer,/Which/);
+const demo=recall('When and where is my presentation now?',saved('My presentation is on Monday at 3 pm in Birch Hall.'),saved('Correction, my presentation moved to Tuesday at noon. Same venue.',2));
+assert.match(demo.answer,/Birch Hall/);
+assert.match(demo.answer,/Tuesday/);
+assert.doesNotMatch(demo.answer,/Monday/);
+assert.match(recall('What instrument does my sister play?',saved('My sister plays flute.')).answer,/flute/);
+assert.match(recall('Why was I sad?',saved('I was sad about missing the train.')).answer,/train/);

@@ -93,6 +93,17 @@ def ranking(task,nim=False):
     with lock:
         return [m for m in sorted(candidates,key=priority) if cooldown.get(m,0)<=time.monotonic()]
 
+def first_action(response):
+    """Keep a standalone coaching action, never split instructions in arbitrary answers."""
+    spoken=response.get("spoken","").strip()
+    if not re.match(r"(?i)^(?:write|list|pick|choose|name|take|set|jot|put|close|open|pause|breathe|focus|start)\b",spoken):
+        return
+    first=re.split(r"(?i)(?:[,;.]?\s+(?:and )?then\s+|[,;.]?\s+and\s+(?=(?:set|pick|choose|write|do|start|take|put|focus|list|circle|try)\b)|(?<=[.!])\s+)",spoken,1)[0]
+    if len(first.split())>=3 and not re.search(r"(?i)\b(?:if|unless|before|after|except|avoid|don't)\b",spoken):
+        response["spoken"]=first.rstrip(" ,;") + ("" if first.endswith((".","!")) else ".")
+        response["details"]=""
+
+
 def call(d,key,model,emit=None):
     start=time.monotonic()
     if model in cloud.PUBLIC+blockrun.MODELS:
@@ -117,17 +128,23 @@ def call(d,key,model,emit=None):
     schedule=schedule or timing is not None
     short_draft=adil_dialogue.single_message(d["text"])
     physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
-    listen=adil_dialogue.listening(d["text"])
+    listen=adil_dialogue.listening(d["text"]) or (
+        d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
     # A name in the prompt need not be the recipient. For a Malayalam
     # draft, keep an unverified Latin-script name out of the greeting.
     check_greeting='സന്ദേശം' in d['text'] and 'എഴുത' in d['text']
     limit=None if short_draft or listen or terms or check_greeting else natural_chat.question_limit(
         d["text"],d.get("history",[]) if d.get("context") else [])
+    if adil_dialogue.introduction(d["text"]):
+        limit=0
     tribute=natural_chat.dedication(d["text"]) and not listen
-    hold=bool(tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
+    coaching=bool(d.get("style")=="help" and not short_draft and
+                  re.search(r"\b(?:overwhelmed|stressed|anxious|overloaded)\b",d["text"],re.I) and
+                  re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
+    hold=bool(coaching or tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (tribute or schedule or physics or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (coaching or tribute or schedule or physics or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -146,6 +163,11 @@ def call(d,key,model,emit=None):
         route_health.finish(model,started,{})
         raise
     if hold and "problem" not in response:
+        if coaching:
+            first_action(response)
+        if listen and not natural_chat.check_questions(response,0):
+            route_health.finish(model,started,{})
+            return {"problem":"The provider asked a question while listening."}
         if not natural_chat.specific(response,d["text"],listen,tribute):
             route_health.finish(model,started,{})
             return {"problem":"The reply lacked a grounded personal detail."}
