@@ -9,6 +9,7 @@ import blockrun
 import route_health
 import answer_checks
 import natural_chat
+import comfort
 import slot_math
 import shared_context
 import adil_dialogue
@@ -130,6 +131,11 @@ def call(d,key,model,emit=None):
     physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
     listen=adil_dialogue.listening(d["text"]) or (
         d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
+    # Use only history this route was allowed to see. Hold personal grief
+    # follow-ups for the same pre-speech checks as explicit listening.
+    reflection=adil_dialogue.comfort_mode(d["text"],history,d.get("depth")=="brief")
+    if reflection and comfort.MORE.search(d["text"].casefold()):
+        listen=True
     # A name in the prompt need not be the recipient. For a Malayalam
     # draft, keep an unverified Latin-script name out of the greeting.
     check_greeting='സന്ദേശം' in d['text'] and 'എഴുത' in d['text']
@@ -168,6 +174,9 @@ def call(d,key,model,emit=None):
         if listen and not natural_chat.check_questions(response,0):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked a question while listening."}
+        if listen and reflection and not comfort.grounded_reflection(response,d["text"],history):
+            route_health.finish(model,started,{})
+            return {"problem":"The reflection introduced unsupported scene details."}
         if not natural_chat.specific(response,d["text"],listen,tribute):
             route_health.finish(model,started,{})
             return {"problem":"The reply lacked a grounded personal detail."}

@@ -33,10 +33,6 @@ def turn(text, history, listening=False):
         return (" Return only the finished text without an introduction or closing offer. Write directly to the recipient using I and you. Use their own specific memory or gesture. "
                 "Never invent the recipient's reaction, preferences or words. Don't say what they loved, "
                 "felt or would have said. Express only the writer's side. Avoid third-person relative clauses beginning with who.")
-    if listening and len(text.split())>9 and not re.search(r"\b(?:silence|say nothing|no response|don't reply|one word)\b",text,re.I):
-        return (" Respond in 30 to 55 words unless asked to be brief. Begin with the specific moment that mattered, never a generic acknowledgement. In two or three tender sentences, notice one "
-                "specific detail and what makes that moment poignant. If two emotions are present, let them coexist. "
-                "Never settle for just saying you're here or listening. No advice or questions.")
     if listening or _NO_MORE.search(text):
         return " No follow-up questions. Respect their boundary and work with what they gave you."
     if _INTERVIEW.search(text):
@@ -110,12 +106,6 @@ def specific(answer,text,listen,tribute):
 
 def conversation_input(text):
     """Separate the original message from the writing task for plain chat models."""
-    import adil_dialogue
-    if adil_dialogue.listening(text) and len(text.split())>9 and not re.search(
-            r"\b(?:short|brief|quiet|silence|say nothing|no response|don't reply|one word)\b",text,re.I):
-        return (text + "\n\n[Response style: Respond with 2 or 3 sentences of personal comfort about "
-                "the specific event above. Listening means no solutions or questions. Express warmth "
-                "in words, rather than promising to stay silent.]")
     if memory_line(text):
         return ("Use the following request as source material for a short dedication.\n" + text +
                 "\n\nOutput a single personal sentence beginning with the word I. Rewrite the exact memory in the first sentence above in direct address. "

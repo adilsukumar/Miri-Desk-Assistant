@@ -1,0 +1,108 @@
+"""Select comfort guidance from this turn and permitted user history only."""
+import re
+
+BRIEF = re.compile(r"\b(?:keep (?:it|this) short|brief(?:ly)?|short answer|few words|(?:one|two|three|a single|[1-9]) (?:words?|lines?|sentences?)|\d+ words|be quiet|stay quiet|say nothing|no response|silence please|don't reply)\b")
+LOSS = re.compile(r"\b(?:died|death|passed away|funeral|grief|grieving|bereaved|lost my (?:dad|mum|mom|father|mother|friend|dog|cat|grand\w+))\b")
+PRESSURE = re.compile(r"\b(?:nervous|scared|stage fright|under pressure|terrified|anxious|panic|afraid|worr(?:y|ied)|darr|ghabra\w*)\b|പേടി|घबरा")
+PERSONAL = re.compile(r"\b(?:i|i'm|my|me|we|mine|yaar|mujhe|mera|meri)\b|എന്റെ|എനിക്ക്|मुझे")
+HURT = re.compile(r"\b(?:lonely|heartbroken|miserable|ashamed|embarrassed|exhausted|overwhelmed|homesick|cried|crying|guilty|feel awful|feel so (?:bad|alone)|i miss|left out|didn't get in)\b|സങ്കട|उदास")
+MORE = re.compile(r"\b(?:stay with (?:me|that|this|it)|a bit longer|tell me more|more comfort|still hurts|that's the part|what i miss|i still do|sit with (?:me|that|this|it))\b")
+ASK = re.compile(r"\b(?:comfort me|reassur\w*|calm me down|help me feel|hold space|console me)\b")
+TASK = re.compile(r"\b(?:calculate|translate|explain|summarize|define|debug|draft|compose|rewrite|write|remind me|set a timer|how (?:do|can|should)|what (?:should|can) i|give me (?:one|a|some)|advice please|need advice|want advice)\b")
+
+def guidance(t, prior, listen, brief=False):
+    """Return instructions only. Never place a person's words in the system prompt."""
+    if re.search(r"\b(?:emergency|unsafe|in danger|suicid\w*|self.harm|kill myself|hurt myself|end my life|overdose|chest pain|can't breathe)\b",t):
+        return ""
+    if BRIEF.search(t) or (not listen and TASK.search(t)):
+        return ""
+    if not (listen or ASK.search(t) or MORE.search(t)) and (
+        '?' in t or re.search(r"\b(?:please help|tell me|suggest|plan|recommend|give me|can you|could you)\b",t)
+        or re.search(r"\b(?:phone|battery|laptop|computer|server|engine|car|tablet|device) (?:just )?died\b",t)
+    ):
+        return ""
+    past=" ".join(prior[-2:])
+    current=bool(PERSONAL.search(t) and (PRESSURE.search(t) or LOSS.search(t) or HURT.search(t)))
+    follow=bool(MORE.search(t) and (LOSS.search(past) or PRESSURE.search(past) or HURT.search(past)))
+    if not (current or follow or listen or ASK.search(t)):
+        return ""
+    if len(t.split())<4 and not (current or follow or ASK.search(t) or past):
+        return ""
+    note=(" Speak directly to the user. Miri is your name. Open with one specific detail they actually shared, in language a friend would say out loud. "
+          "If they corrected you, center the new detail immediately. Draw on a relevant earlier user detail when it makes this moment clearer. "
+          "Don't name emotions they rejected. No assumed backstory, made-up scene, predictions, pet names, stock phrases about holding space or promises to always be there. ")
+    if not brief:
+        note+=("Unless they request a different length, write 110 to 165 words across two or three short paragraphs for the whole reply. "
+               "Give each paragraph a new purpose. Follow the small detail into why it might matter, then offer relief from a specific pressure or room for mixed feelings. "
+               "When using JSON keep the opening in spoken and continue the reflection in details. ")
+    if LOSS.search(t) or ((follow or listen or HURT.search(t)) and LOSS.search(past)):
+        note+=("Stay close to the ordinary memory. Let the funny, irritating or tender part survive alongside the loss. "
+               "Never claim what someone meant, felt or would say. No moral, grief lesson or silver lining. ")
+    elif re.search(r"\b(?:afraid|scared|worried|fear)\b",t):
+        note+="Respect uncertainty. A feared outcome has not necessarily happened. Keep any possible change conditional. "
+    elif PRESSURE.search(t) or ASK.search(t) or (follow and PRESSURE.search(past)):
+        note+=("Make it okay to be nervous without demanding confidence or predicting success. Read encouragement idiomatically. "
+               "Ease the particular expectation they feel, without turning reassurance into coaching. ")
+    if listen or follow or ASK.search(t):
+        note+="No advice, instructions, questions, drafts or exercises. Let the last line land without asking anything of them."
+    return note
+
+def request(*, structured):
+    """Make listening depth explicit beside the turn, away from older instructions."""
+    prompt=("Style guidance only. Respond warmly in conversational English, about 130 words. "
+            "Speak to one detail that matters and what it might feel like. Keep possibilities uncertain. "
+            "Avoid assuming effort, habits, causes, or what anyone else thinks. No solutions or instructions. "
+            "Don't describe how you'll respond. No questions.")
+    if structured:
+        return prompt+" Give a warm opening in spoken, then two substantial paragraphs in details. Set the face field separately. Never use a face label as a name."
+    return prompt+" Write three flowing paragraphs."
+
+# Clarify likely performance idioms only in model-facing copies. Preserve the
+# original utterance for recall and for requests involving exact quotations.
+def clarify(text):
+    if (re.search(r"\b(?:debate|pitch|demo|demonstrat\w*|perform\w*|audition|exam|speech|recital|concert|presentation|stage|interview)\b",text,re.I)
+            and not re.search(r"\b(?:verbatim|quote|literal\w*|break|broke|drop|damage|destroy|threat\w*|warn\w*)\b",text,re.I)):
+        return re.sub(r"(?i)(\b(?:saying|says|telling me|said|told me) (?:i|you)['’]ll )(?:smash|crush|kill|nail) it\b",
+                      r"\1do really well",text)
+    return text
+
+_SCENE = re.compile(
+    r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|kitchen|bedroom|"
+    r"living room|hallway|porch|garden|backyard|garage|balcony|that hour|pen in hand)\b",re.I)
+_IMAGINED = re.compile(
+    r"\b(?:i can (?:almost )?(?:picture|imagine) (?:you|him|her|them)|"
+    r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
+
+
+def grounded_reflection(answer,text,history):
+    """Remove unsupported scenery from held comfort replies before speech.
+    This is a narrow check, not a general factual verifier.
+    """
+    evidence=" ".join([text]+[h["content"] for h in history if h.get("role")=="user"]).casefold()
+    if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
+        answer["face"]="Gentle"
+    def grounded(sentence):
+        for pattern in (_SCENE,_IMAGINED):
+            for match in pattern.finditer(sentence):
+                if match.group().casefold() not in evidence:
+                    return False
+        return True
+    parts=[answer["spoken"],answer.get("details","")]
+    if (len(" ".join(parts).split())<14 and re.search(
+            r"\b(?:those|these|the|that your|because|when you|with a|and the)\s*$",parts[0],re.I)):
+        return False
+    paragraphs=[]
+    changed=False
+    for part in parts:
+        for para in part.strip().split("\n\n"):
+            sentences=re.split(r"(?<=[.!?])\s+",para)
+            keep=[s for s in sentences if grounded(s)]
+            changed=changed or len(keep)!=len(sentences)
+            if keep and any(keep):
+                paragraphs.append(" ".join(keep))
+    if changed:
+        if len(" ".join(paragraphs).split())<12:
+            return False
+        first=re.split(r"(?<=[.!?])\s+",paragraphs[0],maxsplit=1)
+        answer.update(spoken=first[0],details="\n\n".join(first[1:]+paragraphs[1:]))
+    return True

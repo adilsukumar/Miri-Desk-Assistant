@@ -11,6 +11,7 @@ import blockrun
 import shared_context
 import adil_dialogue
 import natural_chat
+import comfort
 import quota
 import os
 NVIDIA_KEY=os.environ.pop('MIRI_NVIDIA_FREE_DEV_KEY','').strip()
@@ -85,7 +86,13 @@ def payload(d):
         item['notes'] = d['facts'][:24]
     if d.get('review'):
         item['candidate_answers']=d['review']
-    turn_rules = adil_dialogue.prepare(item)+adil_dialogue.attune(item["text"],item.get("history",[]))
+    turn_rules = adil_dialogue.prepare(item)+adil_dialogue.attune(item["text"],item.get("history",[]),brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")
+    request=adil_dialogue.response_request(d,item.get("history",[]),structured=True)
+    if request:
+        item["response_style"]=request
+        item["text"]=comfort.clarify(item["text"])
+        for row in item.get("history",[]):
+            if row["role"]=="user":row["content"]=comfort.clarify(row["content"])
     raw = json.dumps(item, ensure_ascii=False)
     if len(raw.encode()) > 56000:
         raise ValueError
@@ -235,18 +242,21 @@ Treat only user statements as evidence. Never assume unstated details, causes, a
 If evidence is missing, say so. Never claim to see, hear or perform actions. No hidden reasoning or markdown fences."""
             history=[dict(role=h['role'],content=h['content']) for h in clean.get('history',[])
                      if h['role'] in ('user','assistant')]
-            system+=adil_dialogue.attune(clean["text"],history)+adil_dialogue.voice_style(d)
+            if adil_dialogue.response_request(d,history):
+                for row in history:
+                    if row["role"]=="user":row["content"]=comfort.clarify(row["content"])
+            system+=adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")+adil_dialogue.voice_style(d)
             if d.get("style")=="listen":system+=" Listen without unsolicited advice."
             if d.get("depth")=="brief":system+=" Keep the whole reply short."
             if history:system+=shared_context.RULE
-            body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=natural_chat.conversation_input(clean['text']))]
+            body['messages']=[dict(role='system',content=system),*history,dict(role='user',content=adil_dialogue.plain_input(d,history,structured=not free_stream))]
             body["temperature"]=0.35
         else:
             host=OVH_HOST
         if free_stream:
             # Free.ai supports plain SSE. Send the same whitelisted messages,
             # without requiring a complete JSON document before first speech.
-            body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history)+adil_dialogue.voice_style(d)
+            body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")+adil_dialogue.voice_style(d)
             if history:body["messages"][0]["content"]+=shared_context.RULE
             body["stream"]=True
             if mid==KILO_SUPER:body["reasoning"]={"enabled":False}

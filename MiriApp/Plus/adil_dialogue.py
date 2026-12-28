@@ -3,6 +3,7 @@ import re
 import unicodedata
 import answer_checks
 import natural_chat
+import comfort
 import slot_math
 
 
@@ -31,13 +32,41 @@ def voice_style(d):
             (" Give exactly one actionable step. One simple imperative sentence under 14 words. End immediately after the first action. No conjunctions, sequences, explanation or follow-up question." if step else ""))
 
 
-def attune(text,history=()):
+def attune(text,history=(), *, brief=False, prefer_listen=False):
     guidance=emotional_guidance(text,history)
     if guidance:
         guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
                    "opportunity, home, job or daily routine. Offer warmth through what the change "
                    "means to them. When drafting, leave out any backstory they did not give.")
-    return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listening(text))+slot_math.guidance(text,history)
+    t=_clean(text)
+    listen=listening(t)
+    support=comfort_mode(text,history,brief,prefer_listen)
+    if support:
+        guidance=support+" Never invent a reason for a change."
+    elif not guidance and any(emoji in text for emoji in ("😂","🤣")) and not (listen or _draft(t) or _OTHER.search(t) or _ACTION.search(t)) and "?" not in text and not comfort.LOSS.search(t):
+        guidance+=" Join the joke with one playful riff on the funniest image. Celebrate the win if there is one. Skip the interview, generic applause and advice."
+    return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listen)+slot_math.guidance(text,history)
+
+
+def comfort_mode(text,history,brief=False,prefer_listen=False):
+    t=_clean(text)
+    if _OTHER.search(t) or _draft(t) or natural_chat.dedication(text) or _ACTION.search(t) or _EDIT.search(t):
+        return ""
+    prior=[_clean(h["content"]) for h in history if h.get("role")=="user"][-2:]
+    return comfort.guidance(t,prior,listening(t) or (prefer_listen and "?" not in t),brief)
+
+
+def response_request(d,history,structured=False):
+    text=d["text"]
+    if d.get("depth")=="brief" or not comfort_mode(text,history,False,d.get("style")=="listen"):
+        return ""
+    return comfort.request(structured=structured)
+
+
+def plain_input(d,history,structured=False):
+    request=response_request(d,history,structured)
+    text=natural_chat.conversation_input(d["text"])
+    return comfort.clarify(text)+"\n\n["+request+"]" if request else text
 
 
 def emotional_guidance(text,history=()):
@@ -78,7 +107,7 @@ def emotional_guidance(text,history=()):
 
 
 _LISTEN = re.compile(
-    r"\b(?:just listen|only listen|hear me out|no (?:advice|tips|solutions)|"
+    r"\b(?:just listen|only listen|hear me out|no (?:advice|tips|solutions|suggestions|fixes)|just (?:sit|stay) with me|don't (?:try to )?fix (?:it|this)|don't turn (?:this|it) into advice|"
     r"bas suno|sirf suno|advice mat do|salah mat do|advice nahi chahiye|bina solution diye|without fixing it)\b|बस सुनो|सिर्फ सुनो|सलाह मत दो|"
     r"ഉപദേശം വേണ്ട|ഒന്ന് കേൾക്കൂ|പരിഹാരം പറയാതെ|വെറുതെ കേൾക്കൂ|சும்மா கேளு|కేవలం విను|ಸುಮ್ಮನೆ ಕೇಳು|শুধু শোন")
 _ACTION = re.compile(

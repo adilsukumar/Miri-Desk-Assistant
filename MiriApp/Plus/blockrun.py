@@ -36,8 +36,8 @@ def payload(d):
     if history:
         messages[0]["content"]+=shared_context.RULE
         messages.extend(history)
-    messages[0]["content"]+=adil_dialogue.attune(d["text"],messages[1:])
-    messages.append(dict(role="user", content=natural_chat.conversation_input(d["text"])))
+    messages[0]["content"]+=adil_dialogue.attune(d["text"],messages[1:],brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")
+    messages.append(dict(role="user", content=adil_dialogue.plain_input(d,history)))
     if any(not isinstance(m["content"], str) or SECRET.search(m["content"]) for m in messages):
         raise ValueError("Unsafe content")
     if not d["text"].strip() or len(json.dumps(messages, ensure_ascii=False).encode()) > 48000:
