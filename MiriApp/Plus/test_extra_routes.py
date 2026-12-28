@@ -141,3 +141,14 @@ class BackupTests(unittest.TestCase):
             ask.side_effect=[dict(problem="limited",scope="route"),dict(problem="model unavailable"),dict(spoken="OK")]
             result=adil.reply(self.d,"")
             self.assertEqual(result["attempted"],[FREE,KILO,backup])
+
+    def test_recording_invitation_retries_without_false_completion(self):
+        request=dict(self.d,text="Write an invitation for Lee to see a recording later.")
+        events=[]
+        with patch.object(cloud,"reply") as ask:
+            ask.side_effect=[dict(spoken="I recorded the demo already."),
+                             dict(spoken="Hey Lee!",details="Want to see a recording later?\n\nLove,\nMiri")]
+            result=adil.reply(request,"",events.append)
+            self.assertEqual(result["details"],"Want to see a recording later?")
+            self.assertEqual(len(events),1)
+            self.assertNotIn("already",str(events))

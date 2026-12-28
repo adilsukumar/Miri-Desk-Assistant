@@ -183,6 +183,16 @@ def call(d,key,model,emit=None):
         if invitation:
             for field in ("spoken","details"):
                 response[field]=re.sub(r"(?i)(?:^|\n)\s*[-–—]?\s*miri[.!]?\s*$","",response.get(field,"")).strip()
+            for field in ("details","spoken"):
+                if response[field]:
+                    response[field]=re.sub(r"(?i)(?:^|\n)\s*(?:love|best|regards|cheers|sincerely),\s*$","",response[field]).strip()
+                    break
+            if (re.search(r"\brecording\b",d["text"],re.I)
+                and re.search(r"\b(?:I|we)(?:['’]ve| have)? (?:already )?recorded\b",response["spoken"]+" "+response.get("details",""),re.I)
+                and not any(re.search(r"\brecorded\b",t,re.I) for t in
+                            [d["text"]]+[h["content"] for h in history if h.get("role")=="user"])):
+                route_health.finish(model,started,{})
+                return {"problem":"The invitation assumes a recording has already been made."}
             if not response["spoken"]:
                 route_health.finish(model,started,{})
                 return {"problem":"Missing invitation text."}
