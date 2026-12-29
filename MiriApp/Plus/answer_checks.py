@@ -16,6 +16,10 @@ def spoken_units(text):
 def buoyancy(text, history):
     if re.search(r"\b(?:float32|python|css|javascript|software|shipping|code|programming)\b",text,re.I):
         return False
+    if re.search(r"\b(?:net force|let go|release|displaced water|downward push)\b",text,re.I):
+        prior=[h["content"] for h in history if h.get("role")=="user"][-4:]
+        subject=" ".join(prior+[text])
+        return bool(FLOAT.search(subject) and WATER.search(subject))
     prior=[h["content"] for h in history if h.get("role")=="user"][-1:]
     subject=" ".join(prior+[text]) if CHANGE.search(text) or FLOAT.search(text) else text
     return bool(FLOAT.search(subject) and WATER.search(subject))
@@ -28,6 +32,8 @@ def rules(text,history):
                      "equals the total supported weight. Use force units. Distinguish actual displacement from "
                      "maximum displacement. Added load increases draft. Flooding removes effective enclosed volume "
                      "or adds carried water, never count it twice. Sinking depends on remaining reserve buoyancy. "
+                     "A stationary downward push adds to the force supported by buoyancy. Immediately upon "
+                     "release the displaced volume has not changed. Keep prior loads unless removed. "
                      "At equilibrium do not say a vessel weighs less than the water it displaces.")
     if CHANGE.search(text) and history:
         parts.append("Use the latest correction over older assumptions. Change only the specified condition. "

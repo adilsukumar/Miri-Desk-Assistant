@@ -1143,7 +1143,11 @@ async function checkLocal(text,rows,signal,last,options){
  const records=relevant.length<=100?relevant.map(r=>r.text):[];
  const names=new Set(eligible.map(r=>Dialogue.fact(r.text)).filter(f=>f?.key==='name').map(f=>f.value));
  const name=$('adaptReplies').checked&&names.size===1?[...names][0]:'';
- const result=await api('ground',{...options,name,text,previous:previous?.text||'',records},signal);
+ // Keep gaps so a disabled turn cannot silently reconnect two calculations.
+ const allowed=new Map(rows.map(r=>[r.id,r.text]));
+ const reasoningTurns=$('recent').checked?historyTurns.filter(h=>h.role==='user').slice(-8)
+  .map(h=>({role:'user',content:allowed.get(h.id)===h.content&&h.content.length<=1200?h.content:''})):[];
+ const result=await api('ground',{...options,name,text,previous:previous?.text||'',records,reasoningTurns},signal);
  if(!result.answer)return null;
  const proof=result.sources.map(t=>t===text?'This message\n'+t:source(relevant.find(r=>r.text===t)));
  if(name&&result.kind==='Companion'&&result.answer.startsWith(name+',')){
@@ -1562,7 +1566,7 @@ async function submitTurn(original,handsFree,ended=null){
    $('feed').lastChild.prepend(node('small','LOCAL / '+local.kind.toUpperCase()));
    // Only self-contained conversational turns can be shared later. Never
    // forward a vault lookup, derived follow-up, or its evidence.
-   const share=context&&$('shareLocal').checked&&policy===cloudVersion&&['Calculation','Listening'].includes(local.kind)&&!local.proof.length;
+   const share=!local.sessionReasoning&&context&&$('shareLocal').checked&&policy===cloudVersion&&['Calculation','Listening'].includes(local.kind)&&!local.proof.length;
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;
    remember('assistant',answer,crypto.randomUUID());
    if(share&&historyTurns.length)historyTurns.at(-1).shared=true;

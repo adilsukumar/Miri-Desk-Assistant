@@ -249,7 +249,8 @@ class Handler(BaseHTTPRequestHandler):
                     from mirilm.grounded import resolve
                     from companion import support
                     previous=d.get('previous','')
-                    result=resolve(d['text'],previous,d.get('records',[]))
+                    import reasoning
+                    result=reasoning.resolve(d['text'],d.get('reasoningTurns',[])) or resolve(d['text'],previous,d.get('records',[]))
                     if d.get('backup') is True or result.get('kind')=='Listening':
                         extra=support(d['text'],previous,d.get('name',''),d.get('depth'),d.get('style'),d.get('tone'))
                         if extra and result.get('kind')=='Listening':

@@ -1,6 +1,7 @@
 """Adil API: free task routing and optional two-draft review."""
 import json
 import re
+import reasoning
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
@@ -128,7 +129,8 @@ def call(d,key,model,emit=None):
     timing=slot_math.slots(d["text"],history)
     schedule=schedule or timing is not None
     short_draft=adil_dialogue.single_message(d["text"])
-    physics=answer_checks.buoyancy(d["text"],d.get("history",[]) if d.get("context") else [])
+    physics=answer_checks.buoyancy(d["text"],history)
+    numeric=reasoning.quantitative(d["text"])
     listen=adil_dialogue.listening(d["text"]) or (
         d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
     # Use only history this route was allowed to see. Hold personal grief
@@ -151,10 +153,10 @@ def call(d,key,model,emit=None):
                   re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
     invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
                     and not re.search(r"\bmiri\b",d["text"],re.I))
-    hold=bool(preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or listen or check_greeting or limit is not None)
+    hold=bool(preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (introduction or preference or invitation or coaching or tribute or schedule or physics or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -210,6 +212,9 @@ def call(d,key,model,emit=None):
         if limit is not None and not natural_chat.check_questions(response,limit):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked again without answering."}
+        if numeric and reasoning.invalid_math(response):
+            route_health.finish(model,started,{})
+            return {"problem":"An exact equation failed arithmetic verification."}
         if physics and answer_checks.contradiction(response):
             route_health.finish(model,started,{})
             return {"problem":"The flotation explanation failed the force balance check."}
@@ -423,6 +428,10 @@ def live_answer(d,key,emit,task,models):
 
 def reply(d,key,emit=None):
     if d.get("model")==AUTO and d.get("cloud") is True and isinstance(d.get("text"),str):
+        proof=reasoning.resolve(d["text"],d.get("history",[]) if d.get("context") is True else [])
+        if proof:
+            return dict(spoken=proof["answer"],details=proof["details"],face="Calm",
+                        task=proof["kind"],model="Local reasoning",attempted=[])
         arithmetic=slot_math.calculate(d["text"],d.get("history",[]) if d.get("context") is True else [])
         if arithmetic:return arithmetic
     independent=d.get('fallback') is True and (d.get('horde') is True or d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)
