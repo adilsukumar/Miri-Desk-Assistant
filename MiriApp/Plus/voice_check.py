@@ -7,7 +7,17 @@ from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
-if fresh:
+phase4='--phase4' in sys.argv
+if phase4:
+ import tempfile
+ temp=tempfile.TemporaryDirectory()
+ fresh=True
+ from phase4.probes import QUESTIONS
+ probes=['phase4'+str(n) for n in range(len(QUESTIONS))]
+ report=[]
+ if '--only' in sys.argv:
+  probes=[probes[int(i)] for i in sys.argv[sys.argv.index('--only')+1].split(',')]
+elif fresh:
  from voice_probes import QUESTIONS
  probes=['fresh'+str(n) for n in range(len(QUESTIONS))]
  if '--only' in sys.argv:
@@ -32,6 +42,11 @@ def debug(d,k,emit):
 cloud.reply=debug
 server=miri.ThreadingHTTPServer(('127.0.0.1',0),miri.Handler)
 server.api_key=miri.load_secret() if live else ''
+if phase4:
+ miri.vault=Path(temp.name)/'fiction.miri'
+ server.chat_settings=Path(temp.name)/'chat.json'
+ server.free_defaults=live
+ server.shared_defaults=live
 if '--capped' in sys.argv:
  if live or not fresh:raise ValueError('Capped runs use synthetic quota state only')
  import quota
@@ -63,6 +78,12 @@ with sync_playwright() as pw:
  if installed:
   assert p.evaluate("['cloudOn','freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked")
   assert p.evaluate("shared=>['blockHistory','extraHistory','continuity'].every(id=>$(id).checked===shared)",server.shared_defaults)
+ if phase4 and live:
+  p.evaluate("""()=>{for(const id of ['cloudOn','freeFallback','extraRoutes','blockRoute','shareHistory','extraHistory','blockHistory','continuity','earlyVoice'])$(id).checked=true;
+  $('cloudOn').disabled=false;syncCloud()}""")
+  assert p.evaluate("canChat()&&$('cloudOn').checked")
+ if phase4:
+  p.evaluate("""()=>{$('cloudPreview').checked=false;$('shareMemory').checked=false;$('recent').checked=true}""")
  if '--reference' in sys.argv:
   p.evaluate("""()=>{if(!$('freeFallback').checked)$('freeFallback').click();$('reference').click();$('cloudPreview').checked=false}""")
  if '--intro' in sys.argv:p.evaluate("$('shortVoice').checked=true")
@@ -158,6 +179,8 @@ with sync_playwright() as pw:
    p.evaluate("say('The first thing to remember is that the Moon goes around Earth once every month. Let us look at this a little more carefully. This is a long explanation that should get interrupted.',true)")
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
   if ('--pairs' in sys.argv and len(report)%2==0) or ('--long' in sys.argv and len(report)%6==0):p.evaluate('clearChat()')
+  if phase4 and int(i[6:])%3==0:p.evaluate('clearChat()')
+  if phase4 and live:assert p.evaluate("canChat()&&$('cloudOn').checked&&$('recent').checked")
   attempts.clear()
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
@@ -173,9 +196,13 @@ with sync_playwright() as pw:
     reply:historyTurns.slice(beforeTurns).filter(h=>h.role==='assistant').map(h=>h.content),voice:$('voice').value,timing:$('timing').textContent,notice:$('notice').textContent})""")
    row['attempts']=attempts.copy()
    row['calculator']=p.evaluate("""()=>document.querySelector('#feed .bubble:last-child small')?.textContent.includes('Local calculator')===true""")
-   row['question']=QUESTIONS[int(i[5:])]
+   row['question']=QUESTIONS[int(i[6:] if phase4 else i[5:])]
    print(i,json.dumps(row['events']),flush=True)
    report.append(row)
+   if phase4:
+    row['shortened']=p.evaluate("document.querySelector('#feed .bubble:last-child small')?.textContent.includes('SHORTENED AFTER TIMEOUT')===true")
+    print('answer',str(row['reply'])[:300],flush=True)
+    (fixtures/'phase4.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
    if '--fail-once' in sys.argv and len(report)==1:
     assert [e[0] for e in row['events'] if e[0] in ('injected','tts','audio')]==['injected','tts','audio']
    if i in ('fresh0','fresh10','fresh16'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
@@ -196,11 +223,11 @@ with sync_playwright() as pw:
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
  if fresh:
-  out=fixtures/'fresh.json'
+  out=fixtures/('phase4.json' if phase4 else 'fresh.json')
   out.parent.mkdir(exist_ok=True)
   out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:
-  (fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
+  (fixtures/'phase4.webm' if phase4 else fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
  p.click('#live')
  assert p.evaluate('!ambient&&!roomNode') and not errors
  b.close()

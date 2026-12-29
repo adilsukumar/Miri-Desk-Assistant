@@ -30,8 +30,16 @@ def finish(model,started,response):
         row['state']='Answered' if ok else 'Failed'
         row['at']=int(time.time())
         row['duration']=round(time.monotonic()-started,2)
+        if response.get("timeout"):
+            row["slow_until"]=time.monotonic()+90
         if ok:
+            row.pop("slow_until",None)
             row['served']=response.get('model',model)
+
+
+def recently_timed_out(model):
+    with _guard:
+        return _data.get(model,{}).get("slow_until",0)>time.monotonic()
 
 
 def first_answer(model,seconds):
@@ -63,5 +71,5 @@ def snapshot(cooldown,limit):
             if provider(model)=='OpenRouter' and limit:
                 left=max(left,limit.get('reset',time.time()+1)-time.time())
             state='In progress' if stats['busy'] else 'Cooling down' if left else stats['state'] if stats['state']=='Answered' else 'Ready to retry'
-            rows.append(dict(stats,route=model,provider=provider(model),state=state,retry=round(left)))
+            rows.append(dict({k:v for k,v in stats.items() if k!="slow_until"},route=model,provider=provider(model),state=state,retry=round(left)))
         return sorted(rows,key=lambda r:r.get('at',0),reverse=True)[:24]

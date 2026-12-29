@@ -53,7 +53,7 @@
 <p>These services and their model providers may receive and retain the current message. No vault fields are sent. Configured accounts receive only their own key. Use accounts with billing disabled. Limits vary. If all models fail, Miri reports the outage.</p>
 <label><input id="extraHistory" type="checkbox" disabled autocomplete="off"> Include four recent shared messages with Free.ai, Kilo and configured Groq or Gemini free accounts.</label>
 <label><input id="continuity" type="checkbox" disabled autocomplete="off"> Extend the selected backup histories to 24 shared messages in this chat (up to 16 KB). These can contain personal details. Turn off history or clear the chat to reset.</label>
-<label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia when AI is unavailable. Sends the topic of simple English questions.</label>
+<label><input id="reference" type="checkbox" autocomplete="off"> Allow Wikipedia for direct lookups and when AI is unavailable. Sends only a short topic. Try “Look up inertia”.</label>
 <p>Works without a login or as a backup during an OpenRouter outage. OVHcloud receives your current message, including any personal information in it. Miri excludes chat history, vault records and API keys from this route. Use standalone questions. Availability varies.</p>
 <details><summary>Independent fallback · NVIDIA developer access</summary>
 <p>Only use an eligible free developer key from <a href="https://build.nvidia.com/" target="_blank" rel="noreferrer">NVIDIA Build</a>. Direct NVIDIA has separate limits. Miri cannot verify billing on a developer account. Approved requests and their selected context can go directly to NVIDIA when OpenRouter is limited.</p>

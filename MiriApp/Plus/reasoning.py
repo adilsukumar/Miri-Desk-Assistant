@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+import verification
 from slot_math import numbers
 
 
@@ -289,7 +290,28 @@ def resolve(text, history=()):
         lines[-1],
     ):
         return
-    return equality(text) or floating(lines) or agenda(lines) or study(lines) or flotation_question(lines)
+    city = verification.capital(text)
+    if city:
+        answer, work, link = city
+        return dict(result(answer, work, "World Bank reference"), source=link)
+    entry = verification.astronomy(text)
+    if entry:
+        answer, work, path = entry
+        return dict(result(answer, work, "NASA reference"), source=verification.NASA + path)
+    if verification.live_question(text):
+        return result(
+            "I can't confirm that without a live source.",
+            "If you paste the latest reading or report here, I can help interpret it.",
+            "Unverified",
+        )
+    return (
+        equality(text)
+        or travel(lines)
+        or floating(lines)
+        or agenda(lines)
+        or study(lines)
+        or flotation_question(lines)
+    )
 
 
 def flotation_question(lines):
@@ -527,3 +549,70 @@ def study(lines):
             else:
                 plan = None
     return reply
+
+
+def travel(lines):
+    """Two constant speeds. Keep the split explicit when weighting changes."""
+    pair = mode = None
+    unit = r"(?:km\s*/\s*h(?:r)?|kph|kilomet(?:er|re)s (?:an|per) hour)"
+    for s in lines:
+        s = re.sub(r"\b(?:two|2) speeds\b", "speeds", s)
+        s = re.sub(r"\b(?:seventy|eighty)\b", lambda m: "70" if m[0] == "seventy" else "80", s)
+        if re.search(
+            r"[-−]\d|[.,]\d|\b(?:stops?|breaks?|pause|rest|wind|velocity|accelerat\w*|mph|miles?|not|unequal|except|third|traffic|rounding|minutes?|seconds?(?! speed))\b",
+            s,
+        ):
+            pair = None
+            continue
+        distances = re.search(r"\b(?:equal|same|identical) distances?\b", s)
+        times = re.search(r"\b(?:equal|same|identical) times?\b", s)
+        vals = re.findall(r"\d+", s)
+        match = re.search(r"\b(\d{1,4})\s*(?:" + unit + r")?\s*(?:and|&)\s*(\d{1,4})\s*" + unit + r"\b", s)
+        if match and len(vals) == 2 and "average speed" in s:
+            pair = list(map(int, match.groups()))
+            mode = None
+        elif pair and len(vals) == 1 and re.search(unit, s) and len(vals[0]) <= 4:
+            edit = re.search(r"\b(first|second) speed (?:was|is|should be)\b", s)
+            if not edit or "average" not in s:
+                pair = None
+                continue
+            pair[int(edit[1] == "second")] = int(vals[0])
+        elif not (
+            pair
+            and not vals
+            and (times or distances)
+            and re.search(r"\b(?:instead|speeds?|same|what if|average)\b", s)
+        ):
+            pair = None
+            continue
+        if not all(pair):
+            pair = None
+            continue
+        if times or distances:
+            mode = "both" if times and distances else "time" if times else "distance"
+        if "both averages" in s:
+            mode = "both"
+    if not pair:
+        return
+    a, b = pair
+    if not mode:
+        return result(
+            "Were the distances equal, or did you spend equal time at each speed?",
+            "The total distance divided by total time depends on that split.",
+            "Clarification",
+        )
+
+    def display(x):
+        if x.denominator == 1:
+            return str(x)
+        return "about " + f"{float(x):.2f}".rstrip("0").rstrip(".")
+
+    time = display(Fraction(a + b, 2))
+    distance = display(Fraction(2 * a * b, a + b))
+    first = f"With equal distances, the average speed is {distance} kilometers per hour."
+    second = f"With equal time, the average speed is {time} kilometers per hour."
+    dwork = f"For equal distances the slower leg takes more time. Divide total distance by total time, giving 2 × {a} × {b} ÷ ({a} + {b})."
+    twork = f"For equal time each speed contributes equally, so use ({a} + {b}) ÷ 2."
+    if mode == "both":
+        return result(first + " " + second, dwork + " " + twork)
+    return result(first, dwork) if mode == "distance" else result(second, twork)

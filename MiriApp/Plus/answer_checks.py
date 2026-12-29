@@ -27,6 +27,12 @@ def buoyancy(text, history):
 
 def rules(text,history):
     parts=[]
+    if re.search(r"\b(?:verify|source|citation|current|today|latest|recent|search|browse|live)\b",text,re.I):
+        parts.append("Do not claim to have browsed, consulted a live source or verified a URL. Say what is uncertain.")
+    if re.search(r"\b(?:correction|actually|update|changed to|moved to)\b",text,re.I) or any(
+            re.search(r"\b(?:correction|actually|update|changed to|moved to)\b",h["content"],re.I)
+            for h in history[-24:] if h.get("role")=="user"):
+        parts.append("Use the last explicit correction for each detail. Do not repeat superseded claims from your own earlier answers. Never assume a loan has been returned. Paying for someone's expense does not imply reimbursement, debt or a prior plan for the money. For a requested note, include only requested details and no invented outcome. If the correction received no reply, still treat it as authoritative.")
     if buoyancy(text,history):
         parts.append("For free flotation at rest with only gravity and buoyancy, the weight of displaced fluid "
                      "equals the total supported weight. Use force units. Distinguish actual displacement from "

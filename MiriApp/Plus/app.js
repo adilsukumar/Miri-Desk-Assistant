@@ -1227,7 +1227,14 @@ function validateReply(answer){
  answer=Actions.groundedText(answer);
  if(!answer)return 'I only have your words to go on. How did it feel for you?';
  if(/\b(?:looks? (?:beautiful|amazing|great)|your \w+ is (?:a )?(?:beautiful|gorgeous|stunning)|i saw you|i watched you|the detail i notice|i can see (?:how|that|your))\b/i.test(answer))return 'I can’t see it from here. What detail are you happiest with?';
- if(/\b(?:i(?:'ve| have)? (?:remember|recalled|saved|deleted|scheduled|set (?:a|the|your)|started (?:a|the|your)|paused (?:a|the|your)|checked your|looked up|sent (?:a|the|your))|you (?:told me|mentioned earlier|said last)|last time we|as we discussed|i can see you)\b/i.test(answer))return 'I can’t verify that claim. Try Exact recall for your own words or ask for timer status.';
+ const unsupported=/\b(?:i(?:'ve| have)? (?:remember|recalled|saved|deleted|scheduled|set (?:a|the|your)|started (?:a|the|your)|paused (?:a|the|your)|checked your|looked up|sent (?:a|the|your))|you (?:told me|mentioned earlier|said last)|last time we|as we discussed|i can see you)\b/i;
+ if(unsupported.test(answer)){
+  // Never discard an entire reflection for one unsupported memory claim.
+  const safe=answer.split(/\n+/).map(line=>line.split(/(?<=[.!?])\s+/)
+   .filter(sentence=>!unsupported.test(sentence)).join(' ')).filter(Boolean).join('\n\n').trim();
+  if(safe.length>=30&&!unsupported.test(safe))return safe;
+  return 'I can’t verify that claim. Try Exact recall for your own words or ask for timer status.'
+ }
  return answer
 }
 paintTimer();
@@ -1330,6 +1337,11 @@ async function streamReply(body,job,sent){
    if(continuation)say(continuation,true,queue('AI voice'))
   }else if(intro.startsWith(spoken))say(intro.slice(spoken.length).trim(),true,queue('AI voice'));
   if(!$('shortVoice').checked&&details)say(details,true,queue('AI voice'));
+  else if(details&&/^(?:yes|no|nope|yeah|correct|incorrect|true|false)[.!]?$/i.test(intro)){
+   // A one-word verdict omits the reason. Include its first short paragraph.
+   const reason=details.split(/\n\s*\n/)[0].trim();
+   if(reason.length<=360)say(reason,true,queue('AI voice'))
+  }
   return {...final,extended:!!draft}
  }finally{
 
@@ -1562,7 +1574,13 @@ async function submitTurn(original,handsFree,ended=null){
   }
   async function deliverLocal(local){
    const answer=[local.answer,local.details].filter(Boolean).join('\n\n');
-   bubble(answer,false,local.proof);relatedNote($('feed').lastChild,moments);
+   bubble(answer,false,local.proof);
+   if(local.source?.startsWith('https://science.nasa.gov/')||local.source?.startsWith('https://api.worldbank.org/v2/country/')){
+    const link=node('a',local.source.includes('worldbank.org')?'World Bank · Country data':'NASA Science · Read the source');
+    link.href=local.source;link.target='_blank';link.rel='noopener noreferrer';
+    $('feed').lastChild.append(link)
+   }
+   relatedNote($('feed').lastChild,moments);
    $('feed').lastChild.prepend(node('small','LOCAL / '+local.kind.toUpperCase()));
    // Only self-contained conversational turns can be shared later. Never
    // forward a vault lookup, derived follow-up, or its evidence.
@@ -1624,6 +1642,11 @@ async function submitTurn(original,handsFree,ended=null){
   job.generating=false;
   if(request!==job)return;
   if(result.problem){
+   // An approved correction is still evidence when the provider timed out.
+   // Never fabricate an assistant turn or revive a cleared conversation.
+   const pending=historyTurns.at(-1);
+   if(context&&policy===cloudVersion&&result.attempted?.length&&pending?.role==='user'&&pending.content===text&&
+      /^(?:correction|actually|update|i meant|sorry,? i meant)\b/i.test(text))pending.shared=true;
    if(policy===cloudVersion&&plan.changes?.length)await learnReaction(plan,job);
    if(request!==job)return;
    if(!generated&&!result.partialSent&&policy===cloudVersion){
@@ -1672,7 +1695,7 @@ async function submitTurn(original,handsFree,ended=null){
   }
   $('feed').lastChild.append(controls);
   $('feed').lastChild.append(teachControls(text,plan.applied||[],undefined,{style:plan.body.style,details:!!details}));
-  $('feed').lastChild.prepend(node('small',(result.compared?'REVIEWED / ':result.compared===false?'SINGLE ANSWER / ':'')+(result.task?result.task+' / ':'')+(result.model||plan.body.model)+' · '+((performance.now()-sent)/1000).toFixed(1)+'s · MAY BE WRONG'));
+  $('feed').lastChild.prepend(node('small',(result.shortened?'SHORTENED AFTER TIMEOUT / ':'')+(result.compared?'REVIEWED / ':result.compared===false?'SINGLE ANSWER / ':'')+(result.task?result.task+' / ':'')+(result.model||plan.body.model)+' · '+((performance.now()-sent)/1000).toFixed(1)+'s · MAY BE WRONG'));
   $('feed').lastChild.scrollIntoView({block:'start'});
   if(context&&!result.source&&historyTurns.length)historyTurns.at(-1).shared=true;
   remember('assistant',answer,job.lm?.Miri||crypto.randomUUID());

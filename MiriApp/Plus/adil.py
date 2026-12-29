@@ -2,6 +2,7 @@
 import json
 import re
 import reasoning
+import verification
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
@@ -131,6 +132,8 @@ def call(d,key,model,emit=None):
     short_draft=adil_dialogue.single_message(d["text"])
     physics=answer_checks.buoyancy(d["text"],history)
     numeric=reasoning.quantitative(d["text"])
+    changes=verification.revisions(history,d["text"])
+    draft=verification.draft_request(d["text"])
     listen=adil_dialogue.listening(d["text"]) or (
         d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
     # Use only history this route was allowed to see. Hold personal grief
@@ -153,10 +156,10 @@ def call(d,key,model,emit=None):
                   re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
     invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
                     and not re.search(r"\bmiri\b",d["text"],re.I))
-    hold=bool(preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    hold=bool(changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -166,7 +169,13 @@ def call(d,key,model,emit=None):
             return False
         released=True
         emit({"partial":dict(spoken=intro,details="",introComplete=True)})
-    forward=statement if early else (lambda event: None) if hold and emit else emit
+    prefix=None
+    def buffer(event):
+        nonlocal prefix
+        part=event.get("partial",{})
+        if listen and reflection and part.get("introComplete") and not (draft or terms or numeric or physics or schedule):
+            prefix=part
+    forward=statement if early else buffer if hold and emit else emit
     started=route_health.start(model)
     response={}
     try:
@@ -174,7 +183,15 @@ def call(d,key,model,emit=None):
     except Exception:
         route_health.finish(model,started,{})
         raise
+    # Only a network timeout may use the already completed, user-facing
+    # listening paragraph. It still passes every normal pre-speech check.
+    if prefix and response.get("timeout"):
+        excerpt=comfort.complete_reflection(prefix,d["text"],history)
+        if excerpt:
+            response=dict(excerpt,face="Gentle",model=model,shortened=True)
     if hold and "problem" not in response:
+        if draft or listen:
+            verification.clean_held(response,d["text"],history,draft,listen)
         if introduction or preference:
             message=response["spoken"]+" "+response.get("details","")
             role=introduction and re.search(r"(?i)\b(?:have|has|having|got) (?:a |such a |an? \w+ )?(?:brother|sister)\b|\byou(?: are|'re) (?:\w+ ){0,3}(?:brother|sister)\b",message)
@@ -212,6 +229,10 @@ def call(d,key,model,emit=None):
         if limit is not None and not natural_chat.check_questions(response,limit):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked again without answering."}
+        if ((changes and verification.stale(response,changes)) or
+                (draft and verification.unsupported_return(response,d["text"],history))):
+            route_health.finish(model,started,{})
+            return {"problem":"The reply used superseded or unconfirmed details."}
         if numeric and reasoning.invalid_math(response):
             route_health.finish(model,started,{})
             return {"problem":"An exact equation failed arithmetic verification."}
@@ -400,9 +421,13 @@ def live_answer(d,key,emit,task,models):
             # Reserve time for a second route, never replay a spoken draft.
             later=index+1<len(models)
             preferred=model in (cloud.MODELS[1],cloud.KILO_SUPER)
-            # A slow, checked Super response is more useful than leaving a
-            # sub-two-second slot for a different model with less context.
-            if preferred and left < 8.5:
+            # A withheld answer needs a complete response. Leave enough
+            # budget for another provider even after slow speech decoding.
+            if preferred and later and left>=5 and route_health.recently_timed_out(model):
+                window=min(3.2,left-2.6)
+            elif preferred and later and left>=6 and (comfort.MORE.search(d["text"].casefold()) or verification.draft_request(d["text"])):
+                window=min(5.5,left-2.6)
+            elif preferred and left < 8.5:
                 window=left
             else:
                 window=min(left,6.4 if preferred else 3.5) if later and left>4.5 else left
@@ -431,7 +456,9 @@ def reply(d,key,emit=None):
         proof=reasoning.resolve(d["text"],d.get("history",[]) if d.get("context") is True else [])
         if proof:
             return dict(spoken=proof["answer"],details=proof["details"],face="Calm",
-                        task=proof["kind"],model="Local reasoning",attempted=[])
+                        task=proof["kind"],model="Local reasoning",attempted=[],source=proof.get("source"))
+        article=verification.reference(d["text"],d.get("reference") is True and d.get("fallback") is True)
+        if article:return article
         arithmetic=slot_math.calculate(d["text"],d.get("history",[]) if d.get("context") is True else [])
         if arithmetic:return arithmetic
     independent=d.get('fallback') is True and (d.get('horde') is True or d.get('block') is True or d.get('extraRoutes') is True or d.get('reference') is True or d.get('_nim') or cloud.NVIDIA_KEY)

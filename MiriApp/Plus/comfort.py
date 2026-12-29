@@ -6,7 +6,7 @@ LOSS = re.compile(r"\b(?:died|death|passed away|funeral|grief|grieving|bereaved|
 PRESSURE = re.compile(r"\b(?:nervous|scared|stage fright|under pressure|terrified|anxious|panic|afraid|worr(?:y|ied)|darr|ghabra\w*)\b|പേടി|घबरा")
 PERSONAL = re.compile(r"\b(?:i|i'm|my|me|we|mine|yaar|mujhe|mera|meri)\b|എന്റെ|എനിക്ക്|मुझे")
 HURT = re.compile(r"\b(?:lonely|heartbroken|miserable|ashamed|embarrassed|exhausted|overwhelmed|homesick|cried|crying|guilty|feel awful|feel so (?:bad|alone)|i miss|left out|didn't get in)\b|സങ്കട|उदास")
-MORE = re.compile(r"\b(?:stay with (?:me|that|this|it)|a bit longer|tell me more|more comfort|still hurts|that's the part|what i miss|i still do|sit with (?:me|that|this|it))\b")
+MORE = re.compile(r"\b(?:stay with (?:me|that|this|it)|a bit longer|tell me more|more comfort|still hurts|i still feel bad|i still feel guilty|that's the part|what i miss|i still do|sit with (?:me|that|this|it))\b")
 ASK = re.compile(r"\b(?:comfort me|reassur\w*|calm me down|help me feel|hold space|console me)\b")
 TASK = re.compile(r"\b(?:calculate|translate|explain|summarize|define|debug|draft|compose|rewrite|write|remind me|set a timer|how (?:do|can|should)|what (?:should|can) i|give me (?:one|a|some)|advice please|need advice|want advice)\b")
 
@@ -30,7 +30,7 @@ def guidance(t, prior, listen, brief=False):
         return ""
     note=(" Speak directly to the user. Miri is your name. Open with one specific detail they actually shared, in language a friend would say out loud. "
           "If they corrected you, center the new detail immediately. Draw on a relevant earlier user detail when it makes this moment clearer. "
-          "Don't name emotions they rejected. No assumed backstory, made-up scene, predictions, pet names, stock phrases about holding space or promises to always be there. ")
+          "Do not assume how an object was used, its sentimental history, who will meet or when. Match the intensity of their actual feelings. Never add a farewell, debt, obligation or dramatic consequence to someone's kindness. Don't name emotions they rejected. No assumed backstory, made-up scene, predictions, pet names, stock phrases about holding space or promises to always be there. ")
     if not brief:
         note+=("Unless they request a different length, write 110 to 165 words across two or three short paragraphs for the whole reply. "
                "Give each paragraph a new purpose. Follow the small detail into why it might matter, then offer relief from a specific pressure or room for mixed feelings. "
@@ -68,7 +68,7 @@ def clarify(text):
 
 _SCENE = re.compile(
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|kitchen|bedroom|"
-    r"living room|hallway|porch|garden|backyard|garage|balcony|that hour|pen in hand)\b",re.I)
+    r"living room|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night)\b",re.I)
 _IMAGINED = re.compile(
     r"\b(?:i can (?:almost )?(?:picture|imagine) (?:you|him|her|them)|"
     r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
@@ -82,6 +82,13 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
+        # A loan does not establish that something came back. Possibilities
+        # about another person's habits can also invent a backstory.
+        if re.search(r"\b(?:lent|loaned|borrowed)\b",evidence) and re.search(r"\b(?:coming back|returned|getting .{1,28} back)\b",sentence,re.I) and not re.search(r"\b(?:coming back|returned|getting .{1,28} back)\b",evidence):
+            return False
+        if re.search(r"\b(?:he|she|they|his|her|their|you)\b",sentence,re.I):
+            for cue in re.finditer(r"\b(?:everyday life|actually (?:play|use|wear)\w*|after a long day|alone in a room|daily routine|every single day|every weekend|used to practice|spent hours)\b",sentence,re.I):
+                if cue[0].casefold() not in evidence:return False
         for pattern in (_SCENE,_IMAGINED):
             for match in pattern.finditer(sentence):
                 if match.group().casefold() not in evidence:
@@ -106,3 +113,24 @@ def grounded_reflection(answer,text,history):
         first=re.split(r"(?<=[.!?])\s+",paragraphs[0],maxsplit=1)
         answer.update(spoken=first[0],details="\n\n".join(first[1:]+paragraphs[1:]))
     return True
+
+
+def complete_reflection(part, text, history):
+    """Preserve completed prose on a transport timeout, never raw JSON or a fragment."""
+    intro=part.get("spoken","").strip()
+    if not part.get("introComplete") or not intro.endswith((".","!")):
+        return
+    details=part.get("details","")
+    end=max((m.end() for m in re.finditer(r"[.!](?=\s|$)",details)),default=0)
+    rest=details[:end].strip()
+    body=intro+" "+rest
+    if len(body.split())<32 or any(c in body for c in "{}[]<>?"):
+        return
+    # Require overlap with the latest message and avoid salvaging high-stakes advice.
+    words=set(re.findall(r"[a-z]{5,}",text.lower()))
+    if not words.intersection(re.findall(r"[a-z]{5,}",body.lower())):
+        return
+    evidence=" ".join([text,*[h["content"] for h in history if h.get("role")=="user"]])
+    if re.search(r"\b(?:health|medicin\w*|dosage|abuse|emergency|unsafe|suicid\w*|self.harm|hurt myself|overdose|danger|police|legal|medical|doctor)\b",evidence+" "+body,re.I):
+        return
+    return dict(spoken=intro,details=rest)

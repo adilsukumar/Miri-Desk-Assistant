@@ -353,6 +353,8 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
         else:
             result=json.loads(response.read(1_000_000))
         choice=result['choices'][0]
+        if expired.is_set() and choice['finish_reason'] is None:
+            return dict(problem='Provider did not answer in time.',timeout=True)
         if choice['finish_reason'] != 'stop':
             return {'problem':'Incomplete answer. Try a narrower question.'}
         raw=(choice['message']['content'] or '').strip()
