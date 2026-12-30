@@ -1286,6 +1286,7 @@ async function streamReply(body,job,sent){
   if(!intro)return;
   if(!draft){
    mark('First text');
+   if(['Delighted','Gentle'].includes(part.face))react(part.face,'',8000);
    draft=node('div','','bubble');draft.append(node('small','LIVE · PARTIAL'),node('span',''));
    $('feed').append(draft);$('feed').scrollTop=$('feed').scrollHeight
   }

@@ -10,6 +10,7 @@ import catalog
 import blockrun
 import shared_context
 import adil_dialogue
+import social_cues
 import natural_chat
 import comfort
 import quota
@@ -118,6 +119,9 @@ def payload(d):
         if re.search(r"\b(?:celebrate with me|celebrate the choice|happy for me|celebrate this with me)\b",item["text"],re.I) and not re.search(r"\b(?:not|don't|never|no)\b",item["text"],re.I):
             item["response_style"]="Join the celebration in the first sentence! Tell them specifically what you love about their decision in everyday language. Follow with two warm paragraphs in details. No recap, analysis, consoling or advice."
         turn_rules+=" Preserve who wanted what. Stay with their perspective without inventing another person's thoughts."
+    kind=adil_dialogue.social_turn(item["text"],item.get("history",[]))
+    if kind in ("cheer","play"):
+        item["response_style"]=social_cues.guidance(kind).strip()+" Put the reaction itself in spoken. Leave details empty for a joke."
     from reflection_style import message_request, wording_rules
     if d.get("voiceStream") and message_request(item["text"]):
         item["response_style"]=wording_rules(item["text"])+" Put the entire message in spoken. Empty details."

@@ -127,6 +127,15 @@ def call(d,key,model,emit=None):
         history=shared_context.shared(d,"extraHistory",4)
     elif model in cloud.PUBLIC+cloud.HORDE:
         history=[]
+    import social_cues
+    kind=adil_dialogue.social_turn(d["text"],history)
+    if kind and emit:
+        send_event=emit
+        def expressive(event):
+            if event.get("partial"):
+                event=dict(event,partial=dict(event["partial"],face=social_cues.face(kind)))
+            return send_event(event)
+        emit=expressive
     timing=slot_math.slots(d["text"],history)
     schedule=schedule or timing is not None
     short_draft=adil_dialogue.single_message(d["text"])
@@ -157,10 +166,11 @@ def call(d,key,model,emit=None):
                   re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
     invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
                     and not re.search(r"\bmiri\b",d["text"],re.I))
-    hold=bool(reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    cheer=kind=='cheer'
+    hold=bool(cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -172,7 +182,7 @@ def call(d,key,model,emit=None):
         emit({"partial":dict(spoken=intro,details="",introComplete=True)})
     prefix=None
     preview=""
-    fast_listen=bool(emit and d.get("voiceStream") is True and listen and reflection
+    fast_listen=bool(emit and d.get("voiceStream") is True and (cheer or (listen and reflection))
         and not (changes or draft or introduction or preference or invitation or coaching or tribute
                  or schedule or physics or numeric or short_draft or terms or check_greeting or d.get("review")))
     def buffer(event):
@@ -202,8 +212,20 @@ def call(d,key,model,emit=None):
     if preview and response.get("timeout"):
         response=dict(spoken=preview,details="",face="Gentle",model=model,shortened=True)
     if hold and "problem" not in response:
-        if draft or listen:
+        if cheer or draft or listen:
             verification.clean_held(response,d["text"],history,draft,listen)
+        if cheer:
+            from reflection_style import advance
+            if not advance(response,d["text"],history):
+                route_health.finish(model,started,{})
+                return {"problem":"The provider only repeated the announcement."}
+            # Keep a short exclamation and its actual reason together in
+            # short-voice mode instead of leaving the detail on screen only.
+            if len(response["spoken"].split())<=5 and response.get("details"):
+                first=re.match(r"^([^.!?\n]{12,170}[.!])(?:\s+|$)",response["details"])
+                if first and not re.search(r"[{}<>]",first[1]):
+                    response["spoken"]+=" "+first[1]
+                    response["details"]=response["details"][first.end():].strip()
         if introduction or preference:
             message=response["spoken"]+" "+response.get("details","")
             role=introduction and re.search(r"(?i)\b(?:have|has|having|got) (?:a |such a |an? \w+ )?(?:brother|sister)\b|\byou(?: are|'re) (?:\w+ ){0,3}(?:brother|sister)\b",message)
@@ -302,6 +324,8 @@ def call(d,key,model,emit=None):
             return {"problem":"Draft withheld because it mentioned a topic you asked to omit."}
         if emit:
             emit({"partial":dict(spoken=response["spoken"],details=response.get("details",""),introComplete=True)})
+    if kind and "problem" not in response:
+        response["face"]=social_cues.face(kind)
     route_health.finish(model,started,response)
     if response.get('scope')=='account':
         quota.remember(key,response)
@@ -457,6 +481,10 @@ def live_answer(d,key,emit,task,models):
                 window=min(3.2,left-2.6)
             elif preferred and later and left>=6 and (comfort.MORE.search(d["text"].casefold()) or verification.draft_request(d["text"])):
                 window=min(5.5,left-2.6)
+            elif preferred and later and left>=6 and d.get("voiceStream") is True:
+                # Keep a real retry window even if recognition consumed a
+                # fraction of the budget before the first provider started.
+                window=min(6.4,left-2.5)
             elif preferred and left < 8.5:
                 window=left
             else:

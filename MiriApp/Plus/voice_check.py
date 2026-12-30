@@ -9,13 +9,15 @@ live='--live' in sys.argv
 fresh='--fresh' in sys.argv
 phase5='--phase5' in sys.argv
 phase6='--phase6' in sys.argv
-trial='phase6' if phase6 else 'phase5' if phase5 else 'phase4'
-phase4=phase6 or phase5 or '--phase4' in sys.argv
+phase7='--phase7' in sys.argv
+trial='phase7' if phase7 else 'phase6' if phase6 else 'phase5' if phase5 else 'phase4'
+phase4=phase7 or phase6 or phase5 or '--phase4' in sys.argv
 if phase4:
  import tempfile
  temp=tempfile.TemporaryDirectory()
  fresh=True
- if phase6:from phase6.probes import QUESTIONS
+ if phase7:from phase7.probes import QUESTIONS
+ elif phase6:from phase6.probes import QUESTIONS
  elif phase5:from phase5.probes import QUESTIONS
  else:from phase4.probes import QUESTIONS
  probes=[trial+str(n) for n in range(len(QUESTIONS))]
@@ -159,6 +161,8 @@ with sync_playwright() as pw:
   const buf=await mic.decodeAudioData(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
   const x=buf.getChannelData(0);let end=x.length;while(end>1&&Math.abs(x[end-1])<.009)end--;
   const src=mic.createBufferSource();src.buffer=buf;src.connect(dest);src.connect(mix);
+  window.fixtureEnded=false;
+  src.onended=()=>{window.fixtureEnded=true};
   window.events=[];window.t0=performance.now()+end*1000/buf.sampleRate;src.start();
  };
  }""")
@@ -191,7 +195,8 @@ with sync_playwright() as pw:
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
   if fresh:
    try:
-    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=20000)
+    if phase7:wait("fixtureEnded",timeout=45000)
+    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=45000 if phase7 else 20000)
     p.wait_for_timeout(250)
     wait("!request&&!speaking",timeout=95000)
    except TimeoutError as ex:

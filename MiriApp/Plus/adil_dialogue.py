@@ -4,6 +4,7 @@ import unicodedata
 import answer_checks
 import natural_chat
 import comfort
+import social_cues
 import slot_math
 
 
@@ -32,6 +33,13 @@ def voice_style(d):
             (" Give exactly one actionable step. One simple imperative sentence under 14 words. End immediately after the first action. No conjunctions, sequences, explanation or follow-up question." if step else ""))
 
 
+def social_turn(text,history=()):
+    t=_clean(text)
+    if _draft(t) or _EDIT.search(t) or _OTHER.search(t) or _ACTION.search(t):
+        return ""
+    return social_cues.cue(t,history)
+
+
 def attune(text,history=(), *, brief=False, prefer_listen=False):
     guidance=emotional_guidance(text,history)
     if guidance:
@@ -47,6 +55,11 @@ def attune(text,history=(), *, brief=False, prefer_listen=False):
         guidance+=" Join the joke with one playful riff on the funniest image. Celebrate the win if there is one. Skip the interview, generic applause and advice."
     if re.search(r"\bhelp me (?:tell|text|message|thank|reply to|write to)\b",t):
         guidance+=" Return just the requested message in the user's voice. No preface or commentary. Honor the sentence count. A pending decision has no known outcome. For a light message, write directly to the recipient as you, in two or three sentences. Put the humor in an actual habit. Never imply a living recipient is gone. Omit private distress. If quoting a request, copy its words exactly."
+    mode=social_turn(text,history)
+    if mode in ("cheer","play"):
+        guidance=social_cues.guidance(mode)
+    else:
+        guidance+=social_cues.guidance(mode)
     return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listen)+slot_math.guidance(text,history)
 
 
@@ -66,7 +79,14 @@ def response_request(d,history,structured=False):
 
 
 def plain_input(d,history,structured=False):
+    kind=social_turn(d["text"],history)
+    if kind in ("cheer","play"):
+        return natural_chat.conversation_input(d["text"])+"\\n["+social_cues.guidance(kind).strip()+"]"
     request=response_request(d,history,structured)
+    if kind in ("mixed","clarify") and request:
+        request+=" Use plain words. Name a specific everyday difference. Skip metaphors and avoid explaining feelings back to the speaker."
+    if kind=="loss" and request:
+        request+=" Focus entirely on what the speaker remembers or wishes to share. Omit any prediction or imagined response from someone who died."
     text=natural_chat.conversation_input(d["text"])
     return comfort.clarify(text)+"\n\n["+request+"]" if request else text
 

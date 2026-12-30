@@ -69,7 +69,7 @@ def clarify(text):
 
 _SCENE = re.compile(
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|kitchen|bedroom|"
-    r"living room|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night)\b",re.I)
+    r"living room|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night|every morning|each morning|in the morning|in the afternoon|in the evening)\b",re.I)
 _IMAGINED = re.compile(
     r"\b(?:i can (?:almost )?(?:picture|imagine) (?:you|him|her|them)|"
     r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
@@ -85,6 +85,16 @@ def grounded_reflection(answer,text,history):
     def grounded(sentence):
         if re.search(r"\b(?:he|she|they) (?:was|were) thinking about you\b",sentence,re.I) and not re.search(r"\bthinking about me\b",evidence):
             return False
+        if LOSS.search(evidence):
+            # Keep counterfactual thoughts and reactions attributed to the
+            # speaker. A shared activity does not tell us how someone felt.
+            for match in re.finditer(
+                r"\b(?:she|he|they|your (?:aunt|uncle|mother|father|mom|mum|dad|friend|sister|brother|grandma|grandpa))"
+                r"(?:['’]d| would| must)(?: have|['’]ve)? (?:really |absolutely |definitely |so )?"
+                r"(?:lov\w*|underst\w*|want\w*|say|said|think|thought|smil\w*|laugh\w*|be(?:en)? (?:so |very )?(?:proud|thrilled|happy))\b",
+                sentence,re.I):
+                if match[0].casefold().replace("’","'") not in evidence.replace("’","'"):
+                    return False
         if reflection_style.reversed_intent(sentence,text) or misplaced(sentence,text) or invented_event(sentence,evidence):return False
         # Remove stock closers without substituting canned comfort.
         if re.match(r"^(?:both (?:things|feelings|moments|reactions)|these two things|those two feelings) can (?:sit|stand|exist|live|coexist|be true)\b|^i(?: am|'m) here with (?:exactly )?what you shared\b|^you can leave both right where they landed\b",sentence,re.I):

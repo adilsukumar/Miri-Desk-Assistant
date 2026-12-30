@@ -251,6 +251,20 @@ def clean_held(response, text, history, draft, listen):
                     flags=re.IGNORECASE,
                 )
     if draft:
+        # Don't silently volunteer the sender's home as an invitation venue.
+        if re.search(r"\b(?:invite|invitation|ask them over)\b", text, re.IGNORECASE) and not re.search(
+            r"\b(?:my|our|your) (?:place|home|house|apartment|flat)|\bat home\b|\bcome over\b|\bhost(?:ing)?\b|\bask them over\b",
+            body,
+            re.IGNORECASE,
+        ):
+            for field in ("spoken", "details"):
+                if response.get(field):
+                    response[field] = re.sub(
+                        r"\s+at (?:my|our|your) (?:place|home|house|apartment|flat)(?=[?!.]|$)",
+                        "",
+                        response[field],
+                        flags=re.IGNORECASE,
+                    )
         # In a short thank-you, drop a trailing tangent only once the
         # requested items are already present in the preceding sentences.
         focus = re.search(
