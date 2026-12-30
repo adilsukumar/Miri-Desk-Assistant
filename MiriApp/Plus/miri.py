@@ -216,6 +216,9 @@ class Handler(BaseHTTPRequestHandler):
                     d.pop('_nim',None)
                     d.pop('_firstDeadline',None)
                     d.pop('_hold',None)
+                    d.pop('_raceStop',None)
+                    d.pop('_reflection',None)
+                    d.pop('_motive',None)
                     direct=self.headers.get('X-Nim','')
                     if direct and d.get('fallback'):
                         if not re.fullmatch(r'nvapi-[A-Za-z0-9_-]{16,250}',direct):raise ValueError

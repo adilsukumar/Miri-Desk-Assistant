@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 
+import capacity_math
 import verification
 from slot_math import numbers
 
@@ -304,6 +305,9 @@ def resolve(text, history=()):
             "If you paste the latest reading or report here, I can help interpret it.",
             "Unverified",
         )
+    capacity = capacity_math.plan(lines)
+    if capacity:
+        return result(*capacity, kind="Capacity")
     return (
         equality(text)
         or travel(lines)

@@ -10,13 +10,15 @@ fresh='--fresh' in sys.argv
 phase5='--phase5' in sys.argv
 phase6='--phase6' in sys.argv
 phase7='--phase7' in sys.argv
-trial='phase7' if phase7 else 'phase6' if phase6 else 'phase5' if phase5 else 'phase4'
-phase4=phase7 or phase6 or phase5 or '--phase4' in sys.argv
+phase8='--phase8' in sys.argv
+trial='phase8' if phase8 else 'phase7' if phase7 else 'phase6' if phase6 else 'phase5' if phase5 else 'phase4'
+phase4=phase8 or phase7 or phase6 or phase5 or '--phase4' in sys.argv
 if phase4:
  import tempfile
  temp=tempfile.TemporaryDirectory()
  fresh=True
- if phase7:from phase7.probes import QUESTIONS
+ if phase8:from phase8.probes import QUESTIONS
+ elif phase7:from phase7.probes import QUESTIONS
  elif phase6:from phase6.probes import QUESTIONS
  elif phase5:from phase5.probes import QUESTIONS
  else:from phase4.probes import QUESTIONS
@@ -34,6 +36,7 @@ import miri,neural_voice,cloud
 attempts=[]
 original=cloud.reply
 def debug(d,k,emit):
+ turn_attempts=attempts
  start=time.monotonic()
  first=None
  def forward(event):
@@ -43,7 +46,7 @@ def debug(d,k,emit):
  if '--capped' in sys.argv:
   assert d['model'].startswith(('freeai:','kilo:','block:','ovh:','horde:'))
  result=original(d,k,forward if emit else None)
- attempts.append(dict(first=first,requested=d['model'],model=result.get('model'),seconds=round(time.monotonic()-start,3),problem=result.get('problem'),history=len(d.get('history',[]))))
+ turn_attempts.append(dict(first=first,requested=d['model'],model=result.get('model'),seconds=round(time.monotonic()-start,3),problem=result.get('problem'),history=len(d.get('history',[]))))
  print(d['model'],round(time.monotonic()-start,2),result.get('problem','ok'),flush=True)
  return result
 cloud.reply=debug
@@ -190,13 +193,13 @@ with sync_playwright() as pw:
   if ('--pairs' in sys.argv and len(report)%2==0) or ('--long' in sys.argv and len(report)%6==0):p.evaluate('clearChat()')
   if phase4 and int(i[6:])%3==0:p.evaluate('clearChat()')
   if phase4 and live:assert p.evaluate("canChat()&&$('cloudOn').checked&&$('recent').checked")
-  attempts.clear()
+  attempts=[]
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
   if fresh:
    try:
-    if phase7:wait("fixtureEnded",timeout=45000)
-    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=45000 if phase7 else 20000)
+    if phase7 or phase8:wait("fixtureEnded",timeout=45000)
+    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=45000 if phase7 or phase8 else 20000)
     p.wait_for_timeout(250)
     wait("!request&&!speaking",timeout=95000)
    except TimeoutError as ex:

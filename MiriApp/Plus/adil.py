@@ -9,6 +9,8 @@ from threading import Lock
 import cloud
 import blockrun
 import route_health
+import voice_race
+import inference_check
 import answer_checks
 import natural_chat
 import comfort
@@ -167,10 +169,11 @@ def call(d,key,model,emit=None):
     invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
                     and not re.search(r"\bmiri\b",d["text"],re.I))
     cheer=kind=='cheer'
-    hold=bool(cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    motive=inference_check.inferred_motive(d['text'])
+    hold=bool(motive or cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (motive or cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -185,11 +188,22 @@ def call(d,key,model,emit=None):
     fast_listen=bool(emit and d.get("voiceStream") is True and (cheer or (listen and reflection))
         and not (changes or draft or introduction or preference or invitation or coaching or tribute
                  or schedule or physics or numeric or short_draft or terms or check_greeting or d.get("review")))
+    fast_motive=bool(motive and emit and d.get("voiceStream") is True and not
+        (listen or reflection or changes or draft or terms or schedule or numeric or physics or d.get("review")))
     def buffer(event):
         nonlocal prefix,preview
         part=event.get("partial",{})
         if listen and reflection and part.get("introComplete") and not (draft or terms or numeric or physics or schedule):
             prefix=part
+        if fast_motive and part.get("introComplete"):
+            prefix=part
+        if fast_motive and not preview and part.get("introComplete"):
+            intro=part.get("spoken","").strip()
+            if (intro.endswith((".","!")) and not inference_check.unsupported_claim(intro,d["text"])
+                    and re.search(r"\b(?:doesn't|does not|can't|cannot|isn't|not enough|is not|not necessarily|no evidence)\b",intro,re.I)
+                    and not re.search(r"[?{}\[\]]",intro)):
+                preview=intro
+                emit({"checkedOpening":True,"partial":dict(spoken=preview,details="",introComplete=True)})
         if fast_listen and not preview:
             checked=comfort.opening(part,d["text"],history)
             if checked:
@@ -199,19 +213,22 @@ def call(d,key,model,emit=None):
     started=route_health.start(model)
     response={}
     try:
-        response=cloud.reply(dict(d,model=model,_hold=hold and not early,_reflection=fast_listen),key,forward)
+        response=cloud.reply(dict(d,model=model,_hold=hold and not early,_reflection=fast_listen,_motive=fast_motive),key,forward)
     except Exception:
         route_health.finish(model,started,{})
         raise
     # Only a network timeout may use the already completed, user-facing
     # listening paragraph. It still passes every normal pre-speech check.
     if prefix and response.get("timeout"):
-        excerpt=comfort.complete_reflection(prefix,d["text"],history)
+        excerpt=comfort.complete_reflection(prefix,d["text"],history,explanation=fast_motive)
         if excerpt:
             response=dict(excerpt,face="Gentle",model=model,shortened=True)
     if preview and response.get("timeout"):
         response=dict(spoken=preview,details="",face="Gentle",model=model,shortened=True)
     if hold and "problem" not in response:
+        if motive and not inference_check.clean(response,d["text"]):
+            route_health.finish(model,started,{})
+            return {"problem":"The reply inferred an unsupported motive."}
         if cheer or draft or listen:
             verification.clean_held(response,d["text"],history,draft,listen)
         if cheer:
@@ -327,6 +344,8 @@ def call(d,key,model,emit=None):
     if kind and "problem" not in response:
         response["face"]=social_cues.face(kind)
     route_health.finish(model,started,response)
+    if d.get("_raceStop") and d["_raceStop"].is_set() and not response.get("scope"):
+        return response
     if response.get('scope')=='account':
         quota.remember(key,response)
         response.update(quota.status(key))
@@ -381,7 +400,7 @@ def routes(d,key,task):
                 history=bool(d.get('context') and d.get('history'))
                 estimate=1.4 if model=='freeai:auto' else 2 if model==cloud.KILO_SUPER else 4 if block else 8 if model in cloud.PUBLIC else 6
                 return (history and (not shared or model in cloud.PUBLIC),bool(route_health.penalty(model)),
-                        0 if model=='freeai:auto' else 1 if model==cloud.KILO_SUPER else 2,
+                        route_health.recently_timed_out(model),
                         first_words.get((task,model),route_health.estimate(model,estimate))+route_health.penalty(model))
             with lock:backups.sort(key=speed)
         # Keep a second context-capable model for model-specific failures only.
@@ -428,7 +447,7 @@ def routes(d,key,task):
     return normal+(direct+public if d.get('fallback') else [])
 
 def live_answer(d,key,emit,task,models):
-    # One request in flight. Never replay a second voice after any partial text.
+    # A voice turn can overlap two permitted routes before speech starts.
     attempted=[]
     sent=False
     opening=""
@@ -458,6 +477,38 @@ def live_answer(d,key,emit,task,models):
     budget=d.get('answerBudgetMs',9000)
     if type(budget) not in (int,float):budget=9000
     deadline=time.monotonic()+min(9,max(0,budget/1000)) if emit else None
+    if (deadline and extended and d.get("voiceStream") is True and d.get("extraRoutes") is True
+            and not d.get("review") and not d.get("memory") and not d.get("facts")
+            and deadline-time.monotonic()>1 and len(models)>=2):
+        # Only enabled automatic providers. Avoid accounts, volunteer jobs and vaults.
+        eligible={"freeai:auto",cloud.KILO_SUPER}
+        if key and not limited:
+            eligible.add(cloud.MODELS[1])
+        if d.get("block") is True:
+            eligible.update(blockrun.MODELS)
+        pair=models[:2]
+        if (all(m in eligible for m in pair)
+                and route_health.provider(pair[0])!=route_health.provider(pair[1])):
+            started=time.monotonic()
+            def compete(route,publish,stop):
+                window=deadline-.15
+                return call(dict(d,_firstDeadline=window,_raceStop=stop),key,route,publish)
+            def publish(route,event):
+                nonlocal sent
+                if not sent:
+                    elapsed=time.monotonic()-started
+                    route_health.first_answer(route,elapsed)
+                    with lock:
+                        first_words[task,route]=.7*first_words.get((task,route),elapsed)+.3*elapsed
+                sent=True
+                emit(event)
+            selection=min(deadline,started+5.8) if len(models)>2 else deadline
+            delay=.24 if limited or not key else voice_race.DELAY
+            won,tried=voice_race.race(pair,compete,publish,deadline,delay=delay,selection_deadline=selection)
+            attempted.extend(tried)
+            if won is not None:
+                return dict(won,attempted=attempted,task=task,quick=bool(d.get("_quick")))
+            models=models[len(tried):]
     for index,model in enumerate(models):
         if skip_block and model in blockrun.MODELS:continue
         if model.startswith("kilo:"):

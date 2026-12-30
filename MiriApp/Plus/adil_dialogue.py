@@ -5,6 +5,7 @@ import answer_checks
 import natural_chat
 import comfort
 import social_cues
+import inference_check
 import slot_math
 
 
@@ -55,6 +56,15 @@ def attune(text,history=(), *, brief=False, prefer_listen=False):
         guidance+=" Join the joke with one playful riff on the funniest image. Celebrate the win if there is one. Skip the interview, generic applause and advice."
     if re.search(r"\bhelp me (?:tell|text|message|thank|reply to|write to)\b",t):
         guidance+=" Return just the requested message in the user's voice. No preface or commentary. Honor the sentence count. A pending decision has no known outcome. For a light message, write directly to the recipient as you, in two or three sentences. Put the humor in an actual habit. Never imply a living recipient is gone. Omit private distress. If quoting a request, copy its words exactly."
+    if not (_draft(t) or _OTHER.search(t)):
+        if inference_check.inferred_motive(t):
+            guidance+=(" Answer whether the conclusion follows first. Distinguish an observation from an inference. "
+                       "Timing alone does not establish cause or intent. Never call a coincidence suspicious. Start with a complete, direct sentence about what cannot be concluded. Name a plausible alternative as a possibility, "
+                       "not a fact. Say what evidence would help, without implying anyone owes an explanation.")
+        elif history and re.search(r"\b(?:told me|turns out|just found out|it was actually|i was wrong|found out why)\b",t):
+            guidance+=(" Treat the new account as stronger evidence than earlier guesses. Follow the actual emotion they name instead of assuming relief. Update the conclusion, "
+                       "drop unsupported suspicions and avoid claiming this rules out every other factor. "
+                       "When listening, help the user separate a passing worry from an action they actually took.")
     mode=social_turn(text,history)
     if mode in ("cheer","play"):
         guidance=social_cues.guidance(mode)
@@ -79,15 +89,17 @@ def response_request(d,history,structured=False):
 
 
 def plain_input(d,history,structured=False):
+    text=natural_chat.conversation_input(d["text"])
     kind=social_turn(d["text"],history)
     if kind in ("cheer","play"):
-        return natural_chat.conversation_input(d["text"])+"\\n["+social_cues.guidance(kind).strip()+"]"
+        return text+"\n["+social_cues.guidance(kind).strip()+"]"
     request=response_request(d,history,structured)
     if kind in ("mixed","clarify") and request:
         request+=" Use plain words. Name a specific everyday difference. Skip metaphors and avoid explaining feelings back to the speaker."
+    if request and history and re.search(r"\b(?:told me|turns out|assuming|i was wrong)\b",text,re.I):
+        request+=" Stay with the feeling they named. Separate having a worry from acting on it. Don't presume relief. Avoid metaphors of weight lifting. If they regret an assumption, distinguish it from hurting someone. Begin with a short, complete sentence."
     if kind=="loss" and request:
         request+=" Focus entirely on what the speaker remembers or wishes to share. Omit any prediction or imagined response from someone who died."
-    text=natural_chat.conversation_input(d["text"])
     return comfort.clarify(text)+"\n\n["+request+"]" if request else text
 
 

@@ -1,6 +1,7 @@
 """Select comfort guidance from this turn and permitted user history only."""
 import re
 import reflection_style
+import inference_check
 
 BRIEF = re.compile(r"\b(?:keep (?:it|this) short|brief(?:ly)?|short answer|few words|(?:one|two|three|a single|[1-9]) (?:words?|lines?|sentences?)|\d+ words|be quiet|stay quiet|say nothing|no response|silence please|don't reply)\b")
 LOSS = re.compile(r"\b(?:died|death|passed away|funeral|grief|grieving|bereaved|lost my (?:dad|mum|mom|father|mother|friend|dog|cat|grand\w+))\b")
@@ -83,8 +84,12 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
+        if inference_check.unsupported_reassurance(sentence,evidence):return False
         if re.search(r"\b(?:he|she|they) (?:was|were) thinking about you\b",sentence,re.I) and not re.search(r"\bthinking about me\b",evidence):
             return False
+        if re.search(r"\b(?:awful|guilty|ashamed|anxious|worried|scared)\b",text,re.I) and not re.search(r"\b(?:relief|relieved)\b",text,re.I):
+            if re.search(r"\b(?:such a relief|genuine relief|weight (?:lifting|lifted) off|you (?:must |probably )?feel relieved|you(?:'re| are) relieved)\b",sentence,re.I):
+                return False
         if LOSS.search(evidence):
             # Keep counterfactual thoughts and reactions attributed to the
             # speaker. A shared activity does not tell us how someone felt.
@@ -133,7 +138,7 @@ def grounded_reflection(answer,text,history):
     return reflection_style.advance(answer,text,history) if changed else True
 
 
-def complete_reflection(part, text, history):
+def complete_reflection(part, text, history, *, explanation=False):
     """Preserve completed prose on a transport timeout, never raw JSON or a fragment."""
     intro=part.get("spoken","").strip()
     if not part.get("introComplete") or not intro.endswith((".","!")):
@@ -142,7 +147,7 @@ def complete_reflection(part, text, history):
     end=max((m.end() for m in re.finditer(r"[.!](?=\s|$)",details)),default=0)
     rest=details[:end].strip()
     body=intro+" "+rest
-    if len(body.split())<32 or any(c in body for c in "{}[]<>?"):
+    if (len(rest.split())<10 if explanation else len(body.split())<32) or any(c in body for c in "{}[]<>?"):
         return
     # Require overlap with the latest message and avoid salvaging high-stakes advice.
     words=set(re.findall(r"[a-z]{5,}",text.lower()))
@@ -234,10 +239,13 @@ def opening(part, text, history):
     def words(s):
         return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
     anchors=words(text)
+    # Short concrete nouns still supply evidence; pronouns and fillers do not.
+    short={"bus","car","dad","mum","mom","cat","dog","job","win","art","pet","son","tea"}
+    shared_short=short.intersection(re.findall(r"[a-z]+",text.lower())).intersection(re.findall(r"[a-z]+",first.lower()))
     previous=[h["content"] for h in history if h.get("role")=="user"]
     if previous and re.search(r"\b(?:actually|what i meant|i wanted|i meant|not worried)\b",text,re.I):
         anchors.update(words(previous[-1]))
-    if not anchors.intersection(words(first)):
+    if not shared_short and not anchors.intersection(words(first)):
         # Accept basic word variants like laughing/laughed and rehearsing/rehearse.
         stems={w[:5] for w in words(text) if len(w)>=5}
         if not any(w[:5] in stems for w in words(first)):return

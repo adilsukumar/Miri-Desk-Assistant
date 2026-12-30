@@ -339,6 +339,16 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             elif d.get("_reflection"):
                 body["messages"][0]["content"]+=" Open with one short personal insight. Never restate the event. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
         if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
+        stop=d.get("_raceStop")
+        if stop:
+            if stop.is_set():
+                return {"problem":"Another route answered."}
+            if emit:
+                forward_event=emit
+                def emit(event):
+                    if stop.is_set():
+                        raise OSError("Voice route replaced")
+                    return forward_event(event)
         conn.request('POST',path,json.dumps(body),headers)
         if deadline and conn.sock is not None:
             timer=threading.Timer(max(.001,deadline-time.monotonic()),expire,args=(conn.sock,))
@@ -369,7 +379,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
         if block or free_stream or (emit and 'text/event-stream' in response.getheader('Content-Type','')):
             plain=block or free_stream
             if plain:
-                result=blockrun.read(response,emit,mid,reflection=True) if d.get("_reflection") else blockrun.read(response,emit,mid)
+                result=blockrun.read(response,emit,mid,reflection=True) if d.get("_reflection") or d.get("_motive") else blockrun.read(response,emit,mid)
             else:
                 result=streamed(response,emit,mid)
             # Drain the final SSE delimiter before reusing a live TLS socket.
