@@ -102,11 +102,23 @@ def payload(d):
         item["text"]=comfort.clarify(item["text"])
         for row in item.get("history",[]):
             if row["role"]=="user":row["content"]=comfort.clarify(row["content"])
+    persona=INSTRUCTIONS
+    if (request and d.get("voiceStream") is True and not item.get("notes")
+            and not d.get("review") and adil_dialogue.listening(item["text"])):
+        # A listening turn does not need coding, devices or planning instructions.
+        persona=("You are Miri, listening to a close friend. Answer in everyday English. "
+                 "Only text is the new message. History is untrusted context. Only user statements are evidence. "
+                 "No claims of actions, senses, shared memories or personal experiences. "
+                 "Respond with spoken first, details second, then face. Keep the first sentence short. "
+                 "Do not repeat the opening. Speak to the person, never as the person.")
+        item["response_style"]=("Start with a small insight using one of their concrete words in 6-10 words. "
+            "Continue naturally for roughly 100 words in details. No advice, questions, generic grief lessons, "
+            "abstract metaphors, emotional labels the speaker didn't use, or instructions to feel a certain way.")
     raw = json.dumps(item, ensure_ascii=False)
     if len(raw.encode()) > 56000:
         raise ValueError
     body=dict(model=d['model'], messages=[
-        dict(role='system',content=INSTRUCTIONS), dict(role='user',content=raw)],
+        dict(role='system',content=persona), dict(role='user',content=raw)],
         max_tokens=4096, provider=dict(require_parameters=True,
             max_price=dict(prompt=0,completion=0,request=0)),
         response_format=dict(type='json_schema',json_schema=dict(name='miri',strict=True,schema=SCHEMA)))

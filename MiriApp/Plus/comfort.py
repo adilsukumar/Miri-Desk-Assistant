@@ -45,7 +45,7 @@ def guidance(t, prior, listen, brief=False):
                "Ease the particular expectation they feel, without turning reassurance into coaching. ")
     if listen or follow or ASK.search(t):
         note+="No advice, instructions, questions, drafts or exercises. Let the last line land without asking anything of them."
-    return note
+    return note+" "+nuance(t,prior)
 
 def request(*, structured):
     """Make listening depth explicit beside the turn, away from older instructions."""
@@ -54,7 +54,7 @@ def request(*, structured):
             "Avoid assuming effort, habits, causes, or what anyone else thinks. No solutions or instructions. "
             "Don't describe how you'll respond. No questions.")
     if structured:
-        return prompt+" Give a warm opening in spoken, then two substantial paragraphs in details. Set the face field separately. Never use a face label as a name."
+        return prompt+" Give only a short, specific first sentence in spoken, then two substantial paragraphs in details. Set the face field separately. Never use a face label as a name."
     return prompt+" Write three flowing paragraphs."
 
 # Clarify likely performance idioms only in model-facing copies. Preserve the
@@ -82,6 +82,10 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
+        if misplaced(sentence,text) or invented_event(sentence,evidence):return False
+        # Remove stock closers without substituting canned comfort.
+        if re.match(r"^(?:both (?:things|feelings|moments|reactions)|these two things|those two feelings) can (?:sit|stand|exist|live|coexist|be true)\b|^i(?: am|'m) here with (?:exactly )?what you shared\b|^you can leave both right where they landed\b",sentence,re.I):
+            return False
         # A loan does not establish that something came back. Possibilities
         # about another person's habits can also invent a backstory.
         if re.search(r"\b(?:lent|loaned|borrowed)\b",evidence) and re.search(r"\b(?:coming back|returned|getting .{1,28} back)\b",sentence,re.I) and not re.search(r"\b(?:coming back|returned|getting .{1,28} back)\b",evidence):
@@ -134,3 +138,80 @@ def complete_reflection(part, text, history):
     if re.search(r"\b(?:health|medicin\w*|dosage|abuse|emergency|unsafe|suicid\w*|self.harm|hurt myself|overdose|danger|police|legal|medical|doctor)\b",evidence+" "+body,re.I):
         return
     return dict(spoken=intro,details=rest)
+
+# Keep tone cues independent of provider and never interpolate user text into instructions.
+def nuance(text, prior):
+    cues = [
+        "Write like someone in a conversation. Start with a self-contained 6 to 12 word sentence about one concrete detail from this turn. Use that detail to say something kind they didn't already say. No greeting, echo, summary or therapy vocabulary.",
+        "Stay in the listener's role. Never speak as if the user's experience happened to you. No imaginary props, private routines, predictions, or mind reading. Avoid stock lines about holding space, feelings coexisting, or permission to feel. Instead of balancing two feelings in every reply, notice what made this particular moment different. End on the person or event."
+    ]
+    if re.search(r"\b(?:not|isn't|wasn't|don't|actually|instead|i meant|what i miss|it's more)\b",text):
+        cues.append("Follow their distinction. Drop a feeling they denied completely. Spend your words on what they say matters now.")
+    if re.search(r"\b(?:waiting|hasn't heard|pending|waiting list|no answer yet)\b",text):
+        cues.append("A pending outcome is genuinely unknown. Don't turn someone else's wait into a rejection. Leave room for the user's own joy.")
+    if re.search(r"\b(?:won|passed|got in|selected|made it|promoted|accepted|scholarship|proud|excited)\b",text):
+        cues.append("Acknowledge the good news warmly in its own right, even if sharing it feels complicated.")
+    if re.search(r"\b(?:expected|expecting|imagined|almost heard)\b",text):
+        cues.append("An expectation is not an event. Preserve the difference between hoping to hear someone and actually hearing them.")
+    if LOSS.search(" ".join([*prior[-2:],text])):
+        cues.append("Stay with the particular person and ordinary moment. Don't generalize about how grief works, give them a message from the deceased, or romanticize the loss.")
+        if re.search(r"\b(?:laugh\w*|smil\w*|funny|joke\w*)\b",text):
+            cues.append("Respond to what was genuinely funny about the memory. Let affection come through in the humor. Never make the loss itself the punchline.")
+    if prior:
+        cues.append("Move forward from the previous response. Do not recycle its first sentence, metaphor or ending.")
+    return " ".join(cues)
+
+def invented_event(sentence, evidence):
+    """Keep anticipated speech hypothetical and avoid inventing extra objects."""
+    s=sentence.casefold()
+    e=evidence.casefold()
+    if re.search(r"\b(?:expected|expecting|imagined|almost heard|thought i would hear)\b",e):
+        if (re.search(r"\b(?:mum|mom|dad|mother|father|she|he|they|grandma|grandpa) (?:shouted|yelled|called|replied|said|answered|spoke|sang)\b",s)
+                and not re.search(r"\b(?:expected|imagined|thought|almost|as if|wish|remember|used to)\b",s)):
+            return True
+    for m in re.finditer(r"\b(?:second|third|another) (?:letter|ticket|call|message|envelope|award)\b",s):
+        if m[0] not in e:return True
+    return False
+
+
+def assumed_outcome(message,source):
+    """Do not promise a future win in a draft to someone waiting for a decision."""
+    if not re.search(r"\b(?:still waiting|pending|hasn't heard|waiting for results)\b",source,re.I):
+        return False
+    return bool(re.search(r"\b(?:when yours (?:comes|arrives)|when you (?:win|get in|get yours)|you(?:'ll|’ll| will) (?:win|get in|get yours)|celebrate yours)\b",message,re.I))
+
+
+def misplaced(sentence, text):
+    """Claims of shared experience or contradicting a user's stated feelings."""
+    if re.search(r"\b(?:i (?:remember|recall|used to|keep catching|lost my|went through|was there|know exactly|saw you)|when my (?:dad|mum|mom|father|mother)|my own (?:family|grief))\b",sentence,re.I):
+        return True
+    if re.search(r"\b(?:waiting|hasn't heard|pending)\b",text,re.I) and re.search(r"\b(?:she|he|they|your friend) (?:failed|lost|got rejected|didn't get|was rejected|missed out)\b",sentence,re.I):
+        return True
+    if re.search(r"\b(?:she|he|they) (?:knows?|wants?|feels?|thinks?|wishes?|believes?)\b",sentence,re.I) and not re.search(r"\b(?:she|he|they) (?:knows?|wants?|feels?|thinks?|wishes?|believes?)\b",text,re.I):
+        return True
+    for emotion in re.findall(r"\b(?:i'm not|i am not|i don't feel|i wasn't) (?:really )?(ashamed|jealous|angry|sad|guilty|scared|nervous|upset)\b",text.casefold().replace("’","'")):
+        if re.search(r"\b(?:you feel|you're|you are|being|feeling) "+emotion+r"\b",sentence,re.I):
+            return True
+    return False
+
+def opening(part, text, history):
+    """Return only a checked, finished sentence, never a generated greeting or fragment."""
+    raw=part.get("spoken","").strip()
+    sentence=re.match(r"^[^.!?？\n]{15,144}[.!](?=\s|$)",raw)
+    if not sentence or (not part.get("introComplete") and sentence.end()==len(raw)):
+        return
+    first=sentence[0]
+    if len(first.split())<5 or re.search(r"[\[\]{}<>:“”]|\d|\b(?:should|must|try|please|advice|you could|recommend|probably|definitely|certainly|always|never|saved|remember|actually|clearly|instead|looked up|you told me|i can see|i know|take a|want you to)\b|^(?:hey|okay|oh|sure|well|thanks|you can|just|that sounds|it sounds|i hear)\b",first,re.I):
+        return
+    evidence=" ".join([h["content"] for h in history if h.get("role")=="user"]+[text])
+    if re.search(r"\b(?:medical|medicine|legal|police|suicid\w*|kill|harm|danger|unsafe|abuse|emergency|violence|overdose|hurt myself|diagnos\w*|threat\w*)\b",evidence,re.I):
+        return
+    def words(s):
+        return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
+    if not words(text).intersection(words(first)):
+        # Accept basic word variants like laughing/laughed and rehearsing/rehearse.
+        stems={w[:5] for w in words(text) if len(w)>=5}
+        if not any(w[:5] in stems for w in words(first)):return
+    check={"spoken":first,"details":""}
+    if grounded_reflection(check,text,history) and check["spoken"]==first:
+        return first

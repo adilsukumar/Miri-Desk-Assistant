@@ -7,13 +7,16 @@ from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
-phase4='--phase4' in sys.argv
+phase5='--phase5' in sys.argv
+trial='phase5' if phase5 else 'phase4'
+phase4=phase5 or '--phase4' in sys.argv
 if phase4:
  import tempfile
  temp=tempfile.TemporaryDirectory()
  fresh=True
- from phase4.probes import QUESTIONS
- probes=['phase4'+str(n) for n in range(len(QUESTIONS))]
+ if phase5:from phase5.probes import QUESTIONS
+ else:from phase4.probes import QUESTIONS
+ probes=[trial+str(n) for n in range(len(QUESTIONS))]
  report=[]
  if '--only' in sys.argv:
   probes=[probes[int(i)] for i in sys.argv[sys.argv.index('--only')+1].split(',')]
@@ -202,7 +205,7 @@ with sync_playwright() as pw:
    if phase4:
     row['shortened']=p.evaluate("document.querySelector('#feed .bubble:last-child small')?.textContent.includes('SHORTENED AFTER TIMEOUT')===true")
     print('answer',str(row['reply'])[:300],flush=True)
-    (fixtures/'phase4.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+    (fixtures/(trial+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
    if '--fail-once' in sys.argv and len(report)==1:
     assert [e[0] for e in row['events'] if e[0] in ('injected','tts','audio')]==['injected','tts','audio']
    if i in ('fresh0','fresh10','fresh16'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
@@ -223,11 +226,11 @@ with sync_playwright() as pw:
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
  if fresh:
-  out=fixtures/('phase4.json' if phase4 else 'fresh.json')
+  out=fixtures/(trial+'.json' if phase4 else 'fresh.json')
   out.parent.mkdir(exist_ok=True)
   out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:
-  (fixtures/'phase4.webm' if phase4 else fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
+  (fixtures/(trial+'.webm') if phase4 else fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
  p.click('#live')
  assert p.evaluate('!ambient&&!roomNode') and not errors
  b.close()

@@ -1260,6 +1260,7 @@ $('message').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.pr
 $('send').onsubmit=e=>{e.preventDefault();submitTurn($('message').value,false)};
 async function streamReply(body,job,sent){
  const epoch=speechVersion,live=$('earlyVoice').checked;
+ body.voiceStream=!!(job.recognized&&live);
  body.answerBudgetMs=Math.max(0,9400-(performance.now()-sent));
  const stamps=new Map();
  if(job.recognized&&!$('cloudPreview').checked)stamps.set('End of speech → recognized',(job.recognized/1000).toFixed(2)+'s');
@@ -1821,7 +1822,13 @@ on('roomStart',async()=>{
     if(decoding||pending||((speaking||request)&&!$('barge').checked))return;
     decoding=true;
     const value=api('room-pcm',new Blob([data.audio]),signal).catch(()=>null).finally(()=>{decoding=false});
-    value.then(r=>{if(current()&&data.id===latest&&r?.text&&Actions.addressed(r.text)!==null)prepareChat()});
+    value.then(r=>{
+     if(!current()||data.id!==latest||!r?.text||Actions.addressed(r.text)===null)return;
+     prepareChat();
+     if(/\b(?:just listen|hear me out|no advice|bas suno)[.!? ]*$/i.test(r.text)){
+      capture.port.postMessage({complete:data.id,serial:data.serial})
+     }
+    });
     draft={id:data.id,serial:data.serial,value};return
    }
    const version=discardHearing;

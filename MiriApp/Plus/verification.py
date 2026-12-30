@@ -241,6 +241,15 @@ def unsupported_return(response, text, history):
 def clean_held(response, text, history, draft, listen):
     """Remove empty model annotations and ungrounded sign-offs before speech."""
     body = " ".join([h["content"] for h in history if h.get("role") == "user"] + [text])
+    if (draft or listen) and not re.search(r"\b(?:json|schema|code)\b", text, re.IGNORECASE):
+        for field in ("spoken", "details"):
+            if response.get(field):
+                response[field] = re.sub(
+                    r'\s*\{\s*"reaction"\s*:\s*(?:"[\w -]{0,32}"|null)\s*\}\s*$',
+                    "",
+                    response[field],
+                    flags=re.IGNORECASE,
+                )
     if draft:
         # In a short thank-you, drop a trailing tangent only once the
         # requested items are already present in the preceding sentences.

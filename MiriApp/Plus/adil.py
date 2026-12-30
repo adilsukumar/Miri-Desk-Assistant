@@ -133,7 +133,7 @@ def call(d,key,model,emit=None):
     physics=answer_checks.buoyancy(d["text"],history)
     numeric=reasoning.quantitative(d["text"])
     changes=verification.revisions(history,d["text"])
-    draft=verification.draft_request(d["text"])
+    draft=verification.draft_request(d["text"]) or bool(re.search(r"\bhelp me (?:text|tell|thank)\b",d["text"],re.I))
     listen=adil_dialogue.listening(d["text"]) or (
         d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
     # Use only history this route was allowed to see. Hold personal grief
@@ -170,11 +170,20 @@ def call(d,key,model,emit=None):
         released=True
         emit({"partial":dict(spoken=intro,details="",introComplete=True)})
     prefix=None
+    preview=""
+    fast_listen=bool(emit and d.get("voiceStream") is True and listen and reflection
+        and not (changes or draft or introduction or preference or invitation or coaching or tribute
+                 or schedule or physics or numeric or short_draft or terms or check_greeting or d.get("review")))
     def buffer(event):
-        nonlocal prefix
+        nonlocal prefix,preview
         part=event.get("partial",{})
         if listen and reflection and part.get("introComplete") and not (draft or terms or numeric or physics or schedule):
             prefix=part
+        if fast_listen and not preview:
+            checked=comfort.opening(part,d["text"],history)
+            if checked:
+                preview=checked
+                emit({"checkedOpening":True,"partial":dict(spoken=checked,details="",introComplete=True)})
     forward=statement if early else buffer if hold and emit else emit
     started=route_health.start(model)
     response={}
@@ -189,6 +198,8 @@ def call(d,key,model,emit=None):
         excerpt=comfort.complete_reflection(prefix,d["text"],history)
         if excerpt:
             response=dict(excerpt,face="Gentle",model=model,shortened=True)
+    if preview and response.get("timeout"):
+        response=dict(spoken=preview,details="",face="Gentle",model=model,shortened=True)
     if hold and "problem" not in response:
         if draft or listen:
             verification.clean_held(response,d["text"],history,draft,listen)
@@ -229,6 +240,17 @@ def call(d,key,model,emit=None):
         if limit is not None and not natural_chat.check_questions(response,limit):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked again without answering."}
+        if draft and history:
+            source=" ".join([h["content"] for h in history if h.get("role")=="user"]+[d["text"]])
+            pattern=r"\bturn(?:ed|ing)? (?:it|that|the \w+) (up|down|on|off)\b"
+            if comfort.assumed_outcome(response["spoken"]+" "+response.get("details",""),source):
+                route_health.finish(model,started,{})
+                return {"problem":"The draft promises an unconfirmed outcome."}
+            directions=set(re.findall(pattern,source.lower()))
+            result=set(re.findall(pattern,(response["spoken"]+" "+response.get("details","")).lower()))
+            if len(directions)==1 and any({a,b} in ({"up","down"},{"on","off"}) for a in directions for b in result):
+                route_health.finish(model,started,{})
+                return {"problem":"The draft reversed a direction in the conversation."}
         if ((changes and verification.stale(response,changes)) or
                 (draft and verification.unsupported_return(response,d["text"],history))):
             route_health.finish(model,started,{})
@@ -380,8 +402,11 @@ def live_answer(d,key,emit,task,models):
     # One request in flight. Never replay a second voice after any partial text.
     attempted=[]
     sent=False
+    opening=""
     def progress(event):
-        nonlocal sent
+        nonlocal sent,opening
+        if event.get("checkedOpening"):
+            opening=event["partial"]["spoken"]
         if not sent:
             elapsed=time.monotonic()-start
             route_health.first_answer(model,elapsed)
@@ -442,6 +467,8 @@ def live_answer(d,key,emit,task,models):
     if 'problem' in answer and not sent and reference and not checked and (not deadline or deadline-time.monotonic()>4):
         article=free_reference.lookup(d['text'])
         if article:return dict(article,attempted=attempted)
+    if opening and 'problem' in answer:
+        answer=dict(spoken=opening,details="",face="Gentle",model=model,shortened=True)
     if sent and 'problem' in answer:answer=dict(answer,partialSent=True)
     if extended and not sent and 'problem' in answer and len(attempted)>1:
         names=list(dict.fromkeys('Free.ai' if m.startswith('freeai:') else 'Kilo' if m.startswith('kilo:')

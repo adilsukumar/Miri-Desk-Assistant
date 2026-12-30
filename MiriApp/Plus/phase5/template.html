@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Miri · Three quick choices</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f1;color:#25213e;font:16px/1.5 system-ui,sans-serif}
+main{width:min(920px,94vw);margin:4vh auto 3rem}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font:bold 30px Georgia;letter-spacing:-1px}.face{display:inline-block;background:#593ab1;color:white;text-align:center;border-radius:50%;width:36px;height:36px;font:600 19px/31px system-ui;vertical-align:middle;letter-spacing:1px}
+small,#status{font-size:13px;color:#635d78}nav{margin:18px 0;gap:5px}nav i{height:5px;flex:1;background:#e4deed;border-radius:9px}nav .on{background:#5736af}nav .done{background:#118070}
+h1{font:normal clamp(22px,3vw,31px)/1.25 Georgia;margin:8px 0 14px}#pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+article{border:1px solid #ded9e7;background:white;padding:18px;border-radius:18px;display:flex;flex-direction:column;box-shadow:0 4px 12px #20115406}
+article.selected{outline:2px solid #5834b7}p{white-space:pre-line;overflow-wrap:anywhere;margin:8px 0 12px}
+button,textarea{font:inherit;border:1px solid #d8d1e5;background:white;color:inherit;border-radius:12px;padding:10px 15px}button{cursor:pointer;font-size:15px;font-weight:600}button:hover{border-color:#593ab1;background:#f3efff}button:disabled{opacity:.48;cursor:default}
+button[aria-pressed=true],.primary,.primary:hover{color:white;background:#5532b0;border-color:#5532b0}
+article button{width:100%;margin-top:auto}summary{cursor:pointer;color:#5736af;font-size:14px;margin-bottom:10px}
+textarea{width:100%;resize:vertical;margin:12px 0;font-size:15px}b{color:#5532b0}
+[hidden]{display:none!important}#result{padding:22px;background:white;border-radius:20px}#result p{padding:10px;background:#faf7f1;border-radius:10px}
+@media(max-width:650px){#pair{grid-template-columns:1fr;gap:9px}main{margin-top:14px}article{padding:12px}body{font-size:15px}button{padding:9px 12px}h1{font-size:21px}nav{margin:12px 0}}
+</style>
+<main>
+<header><div class="logo"><span class="face">•ᴗ•</span> Miri</div><small id="count"></small></header>
+<nav aria-label="Progress"></nav>
+<section id="quiz">
+<small>Which reply would you want to hear?</small>
+<h1 id="question"></h1><details id="context"><summary>Earlier in this conversation</summary><p></p></details>
+<div id="pair"></div>
+<div class="row"><button id="neither">Neither</button><button id="tie">Both work</button></div>
+<textarea id="note" maxlength="400" rows="1" aria-label="Optional feedback" placeholder="Optional · What felt right or off?"></textarea>
+<footer><button id="back">Back</button><small id="status" role="status"></small><button class="primary" id="next">Next →</button></footer>
+</section>
+<section id="result" hidden><h1>Your three choices</h1><div id="summary"></div>
+<p>Copy these notes into our chat so I can use your feedback. Nothing is sent automatically.</p>
+<footer><button id="edit">Review choices</button><button id="save">Save votes</button><button id="copy" class="primary">Copy for chat</button></footer>
+<textarea id="fallback" readonly hidden rows="6" aria-label="Copy these notes"></textarea>
+</section>
+</main>
+<script>
+const data=TRIAL_DATA,key='miri5-TRIAL_ID',el=id=>document.getElementById(id);
+let state={index:0,flips:data.map(()=>crypto.getRandomValues(new Uint8Array(1))[0]%2),votes:[null,null,null],notes:['','','']};
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved?.votes?.length===3&&saved.index>=0&&saved.index<=3)state=saved}catch{}
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));el('status').textContent='Saved in this browser'}catch{el('status').textContent='Keep this tab open to save votes'}}
+function make(tag,value){const x=document.createElement(tag);x.textContent=value;return x}
+function chosen(i){const v=state.votes[i];return v==='A'||v==='B'?['Previous Miri','Phase 5 Miri'][state.flips[i]^(v==='B'?1:0)]:v}
+function notes(){return 'Miri · Phase 5 · TRIAL_ID\n'+data.map((card,i)=>(i+1)+'. '+card.question+'\n'+state.votes[i]+' · '+chosen(i)+(state.notes[i]?'\n'+state.notes[i]:'')).join('\n\n')}
+function highlight(){const v=state.votes[state.index];document.querySelectorAll('[data-vote]').forEach(b=>{const on=b.dataset.vote===v;b.setAttribute('aria-pressed',String(on));b.closest('article')?.classList.toggle('selected',on)});el('next').disabled=!v}
+function vote(v){state.votes[state.index]=v;highlight();persist()}
+function render(){
+ el('copy').textContent='Copy for chat';el('fallback').hidden=true;
+ const i=state.index,done=i===3;el('quiz').hidden=done;el('result').hidden=!done;
+ el('count').textContent=done?'All done':'Choice '+(i+1)+' of 3';
+ document.querySelector('nav').replaceChildren(...data.map((_,j)=>{let x=make('i','');x.className=j===i?'on':state.votes[j]?'done':'';return x}));
+ if(done){el('summary').replaceChildren(...data.map((card,j)=>make('p',['Sharing good news','A funny memory','A message to Dad'][j]+' · '+chosen(j)+(state.notes[j]?'\n'+state.notes[j]:''))));return}
+ const card=data[i];el('question').textContent=card.question;el('context').open=false;el('context').hidden=!card.earlier.length;
+ el('context').querySelector('p').textContent=card.earlier.join('\n');el('pair').replaceChildren();
+ ['A','B'].forEach((label,j)=>{
+  const a=make('article',''),answer=card.answers[state.flips[i]^j].trim();
+  const end=answer.length>220?(answer.slice(80,200).search(/[.!?](?=\s|$)/)+1||100)+80:answer.length;
+  const cut=end<answer.length&&!/\s/.test(answer[end])?Math.max(1,answer.lastIndexOf(' ',end)):end;
+  a.append(make('b',label),make('p',answer.slice(0,cut).trimEnd()+(cut<answer.length&&!/[.!?]$/.test(answer.slice(0,cut))?'…':'')));
+  if(cut<answer.length){const d=make('details','');d.append(make('summary','Read the rest'),make('p',answer.slice(cut).trim()));a.append(d)}
+  const b=make('button','Choose '+label);b.dataset.vote=label;b.onclick=()=>vote(label);a.append(b);el('pair').append(a)
+ });
+ el('note').value=state.notes[i];el('back').disabled=i===0;el('next').textContent=i===2?'See results →':'Next →';highlight()
+}
+for(const id of ['neither','tie']){const b=el(id);b.dataset.vote=b.textContent;b.onclick=()=>vote(b.dataset.vote)}
+el('note').oninput=e=>{state.notes[state.index]=e.target.value;persist()};
+function go(i){state.index=i;render();persist();window.scrollTo(0,0)}
+el('next').onclick=()=>go(state.index+1);el('back').onclick=()=>go(state.index-1);el('edit').onclick=()=>go(0);
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(notes());el('copy').textContent='Copied'}catch{const field=el('fallback');field.hidden=false;field.value=notes();field.select()}};
+el('save').onclick=()=>{const a=make('a','');a.download='Miri-phase5-votes.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({trial:key,choices:data.map((d,i)=>({question:d.question,choice:state.votes[i],preferred:chosen(i),note:state.notes[i],a:d.models[state.flips[i]],b:d.models[1-state.flips[i]]}))},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+render();persist()
+</script></html>

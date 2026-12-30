@@ -6,7 +6,8 @@ class RoomCapture extends AudioWorkletProcessor {
   this.pause=384;
   this.port.onmessage=({data})=>{
    if(data.reset){this.pre=[];this.active=null;this.hits=0}
-   if(data.pause)this.pause=data.pause
+   if(data.pause)this.pause=data.pause;
+   if(data.complete===this.id&&data.serial===this.serial&&this.preview)this.confirmed=data.serial
   };
  }
  process(inputs){
@@ -25,7 +26,7 @@ class RoomCapture extends AudioWorkletProcessor {
    if(!voiced)this.noise=.985*this.noise+.015*Math.min(.012,rms);
    this.hits=Math.max(0,this.hits+(voiced?ms:-2*ms));
    if(this.hits<56)return true;
-   this.active=this.pre;this.pre=[];this.hits=0;this.tail=0;this.duration=56;this.preview=false;this.serial=0;this.nextTry=0;
+   this.active=this.pre;this.pre=[];this.hits=0;this.tail=0;this.duration=56;this.preview=false;this.confirmed=0;this.serial=0;this.nextTry=0;
    this.port.postMessage({kind:'start',id:++this.id});
   }else{
    this.active.push(pcm);this.duration+=ms;
@@ -37,9 +38,11 @@ class RoomCapture extends AudioWorkletProcessor {
   const pause=speech<850||(this.pause===512&&speech>1250)?Math.max(752,this.pause):this.pause;
   // A local draft can overlap the end pause. More speech invalidates that draft.
   if(voiced)this.preview=false;
-  const final=this.tail>=pause||this.duration>30000;
+  // Only an addressed, locally decoded closing cue can shorten Balanced.
+  const closed=this.pause===512&&this.preview&&this.serial>0&&this.confirmed===this.serial;
+  const final=this.tail>=(closed?400:pause)||this.duration>30000;
   if(!final&&!this.preview&&this.tail>=128&&speech>900&&this.duration>=this.nextTry){
-   this.preview=true;this.serial++;this.nextTry=this.duration+1200;
+   this.preview=true;this.serial++;this.nextTry=this.duration+840;
    const draft=new Int16Array(this.active.length*x.length+3072);
    this.active.forEach((part,i)=>draft.set(part,i*x.length));
    this.port.postMessage({kind:'draft',id:this.id,serial:this.serial,audio:draft},[draft.buffer])

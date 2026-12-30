@@ -45,6 +45,8 @@ def attune(text,history=(), *, brief=False, prefer_listen=False):
         guidance=support+" Never invent a reason for a change."
     elif not guidance and any(emoji in text for emoji in ("😂","🤣")) and not (listen or _draft(t) or _OTHER.search(t) or _ACTION.search(t)) and "?" not in text and not comfort.LOSS.search(t):
         guidance+=" Join the joke with one playful riff on the funniest image. Celebrate the win if there is one. Skip the interview, generic applause and advice."
+    if re.search(r"\bhelp me (?:tell|text|message|thank|reply to|write to)\b",t):
+        guidance+=" Return just the requested message in the user's voice. No preface or commentary. Honor the sentence count. A pending decision has no known outcome. For a light message, write directly to the recipient as you, in two or three sentences. Put the humor in an actual habit. Never imply a living recipient is gone. Omit private distress. If quoting a request, copy its words exactly."
     return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listen)+slot_math.guidance(text,history)
 
 
@@ -91,7 +93,7 @@ def emotional_guidance(text,history=()):
                 "ask whether the recipient would like to listen later. Do not ask to receive it instead. "
                 "Keep names in the original script or omit them.")
     if _draft(t) or _EDIT.search(t):
-        return " Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
+        return " Address the recipient directly as you. Preserve directions, negatives and quoted words exactly. Keep private distress out of a lighthearted note unless asked. Give sendable words directly. For a single message, include the requested action in the first sentence. Avoid inventing a medium, named document or location. Preserve the user's boundary and relationship. Include only the draft. No commentary or word counts. Avoid invented feelings, effort or apologies."
     feelings=r"\b(?:forgotten|missed|homesick|resentful|embarrassed|grateful|lonely|jealous|guilty|proud|hurt|upset|tired|ignored|unseen|scared|miss|anxious|disappointed|unfair|credit|left out|excited|nervous|ashamed|overwhelmed|worried|grief|relieved|udaas|akela|thak|bura laga|bura lag|khushi|darr|ghabrahat)\b|സങ്കട|സന്തോഷ|പേടി|വിഷമം"
     if not (listening(t) or _SENSITIVE.search(t) or re.search(feelings,t)
             or len(t.split())<16 and any(re.search(feelings,h) for h in prior)):
@@ -115,6 +117,7 @@ _ACTION = re.compile(
     r"help me (?:plan|decide|choose|solve|fix)|i (?:want|need|would like) (?:some )?advice|"
     r"how (?:do|can|should) i|ab kya karu[nm]?|kya karna chahiye)\b|अब क्या करूँ|എന്ത് ചെയ്യണം")
 _DRAFT = re.compile(
+    r"\bhelp me (?:tell|text|message|thank|reply to|write to)\b|"
     r"\b(?:line|sentence|words?|text|message|something) (?:that )?i (?:can|could|should) (?:send|say|text)\b|"
     r"സന്ദേശം എഴുതൂ|"
     r"\b(?:draft|write|compose|rewrite|send|suggest|phrase)\b.{0,100}"
