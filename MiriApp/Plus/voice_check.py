@@ -8,13 +8,15 @@ fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
 phase5='--phase5' in sys.argv
-trial='phase5' if phase5 else 'phase4'
-phase4=phase5 or '--phase4' in sys.argv
+phase6='--phase6' in sys.argv
+trial='phase6' if phase6 else 'phase5' if phase5 else 'phase4'
+phase4=phase6 or phase5 or '--phase4' in sys.argv
 if phase4:
  import tempfile
  temp=tempfile.TemporaryDirectory()
  fresh=True
- if phase5:from phase5.probes import QUESTIONS
+ if phase6:from phase6.probes import QUESTIONS
+ elif phase5:from phase5.probes import QUESTIONS
  else:from phase4.probes import QUESTIONS
  probes=[trial+str(n) for n in range(len(QUESTIONS))]
  report=[]

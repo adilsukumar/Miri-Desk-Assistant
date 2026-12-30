@@ -46,7 +46,7 @@ def payload(d):
                 reasoning={"enabled": False})
 
 
-def read(response, emit, requested):
+def read(response, emit, requested, *, reflection=False):
     """Process plain-text SSE from a permitted provider without speaking reasoning."""
     raw = ""
     model = "unreported"
@@ -94,6 +94,12 @@ def read(response, emit, requested):
                 spoken = raw[:boundary.start()].strip()
                 if emit:
                     emit({"partial":dict(spoken=spoken, details="", introComplete=True)})
+        elif reflection and emit and re.search(r"[.!?]\s",raw[-len(token)-1:]):
+            # A held opening may be an echo. Supply complete follow-up sentences
+            # to the same validation buffer without bypassing it.
+            details=raw.lstrip()[len(spoken):].strip()
+            if details:
+                emit({"partial":dict(spoken=spoken, details=details, introComplete=True)})
     if finish != "stop" or not raw.strip():
         raise ValueError("Incomplete stream")
     return dict(spoken=spoken or raw.strip(), details=raw.lstrip()[len(spoken):].strip() if spoken else "",

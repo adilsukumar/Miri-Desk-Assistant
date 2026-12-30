@@ -111,9 +111,16 @@ def payload(d):
                  "No claims of actions, senses, shared memories or personal experiences. "
                  "Respond with spoken first, details second, then face. Keep the first sentence short. "
                  "Do not repeat the opening. Speak to the person, never as the person.")
-        item["response_style"]=("Start with a small insight using one of their concrete words in 6-10 words. "
-            "Continue naturally for roughly 100 words in details. No advice, questions, generic grief lessons, "
-            "abstract metaphors, emotional labels the speaker didn't use, or instructions to feel a certain way.")
+        item["response_style"]=("Begin with a kind insight in 7-12 words, grounded in a detail. No recap. "
+            "In details give two warm paragraphs, roughly 110-150 words. Explore why this might matter, "
+            "then gently ease a particular pressure without assuming what they feel. If they want joy, "
+            "join them instead. No advice, questions or invented details. Use natural contractions.")
+        if re.search(r"\b(?:celebrate with me|celebrate the choice|happy for me|celebrate this with me)\b",item["text"],re.I) and not re.search(r"\b(?:not|don't|never|no)\b",item["text"],re.I):
+            item["response_style"]="Join the celebration in the first sentence! Tell them specifically what you love about their decision in everyday language. Follow with two warm paragraphs in details. No recap, analysis, consoling or advice."
+        turn_rules+=" Preserve who wanted what. Stay with their perspective without inventing another person's thoughts."
+    from reflection_style import message_request, wording_rules
+    if d.get("voiceStream") and message_request(item["text"]):
+        item["response_style"]=wording_rules(item["text"])+" Put the entire message in spoken. Empty details."
     raw = json.dumps(item, ensure_ascii=False)
     if len(raw.encode()) > 56000:
         raise ValueError
@@ -321,6 +328,12 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
         except OSError:pass
     reusable=False
     try:
+        if (free_stream or block) and d.get("voiceStream"):
+            from reflection_style import message_request, wording_rules
+            if message_request(d["text"]):
+                body["messages"][-1]["content"]+="\n["+wording_rules(d["text"])+"]"
+            elif d.get("_reflection"):
+                body["messages"][0]["content"]+=" Open with one short personal insight. Never restate the event. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
         if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
         conn.request('POST',path,json.dumps(body),headers)
         if deadline and conn.sock is not None:
@@ -351,7 +364,10 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
                 if conn.sock:conn.sock.settimeout(15)
         if block or free_stream or (emit and 'text/event-stream' in response.getheader('Content-Type','')):
             plain=block or free_stream
-            result=blockrun.read(response,emit,mid) if plain else streamed(response,emit,mid)
+            if plain:
+                result=blockrun.read(response,emit,mid,reflection=True) if d.get("_reflection") else blockrun.read(response,emit,mid)
+            else:
+                result=streamed(response,emit,mid)
             # Drain the final SSE delimiter before reusing a live TLS socket.
             if response.will_close is False and response.chunked is True and conn.sock is not None:
                 try:

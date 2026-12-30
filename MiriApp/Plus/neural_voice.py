@@ -78,6 +78,16 @@ def fast_audio(text,rate):
     if not active.size:raise ValueError
     return wav_bytes(samples[max(0,active[0]-440):active[-1]+2000],22050)
 
+_prime_lock = threading.Lock()
+_primed = False
+
+def prime_fast():
+    global _primed
+    with _prime_lock:
+        if not _primed:
+            fast_audio("Ready.",1.0)
+            _primed=True
+
 def warm():
     global session
     with lock:

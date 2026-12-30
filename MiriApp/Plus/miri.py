@@ -199,12 +199,13 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path=='/warm-ear' and (ROOT/'voice/lessac.onnx').is_file():
                     # An optional voice issue must not block the microphone.
                     with contextlib.suppress(Exception):
-                        from neural_voice import warm_fast
-                        warm_fast()
+                        from neural_voice import prime_fast
+                        prime_fast()
                 result=room(raw,self.headers.get('X-Lang','auto'),self.path)
                 if self.path=='/room-pcm' and result.get('text'):
                     from answer_checks import spoken_units
-                    result['text']=spoken_units(result['text'])
+                    from reflection_style import spoken_seating
+                    result['text']=spoken_seating(spoken_units(result['text']))
             elif self.path in ('/listen','/ambient'): result=transcribe(raw,self.path=='/ambient',self.headers.get('X-Lang','auto'))
             else:
                 d=json.loads(raw)
@@ -357,7 +358,7 @@ def run(open_window=True):
             try:
                 import neural_voice
                 if (ROOT/'voice/lessac.onnx').is_file():
-                    neural_voice.synthesize('Ready.', 'lessac')
+                    neural_voice.prime_fast()
                 else:neural_voice.warm()
             except Exception:
                 print('Neural voice unavailable',flush=True)

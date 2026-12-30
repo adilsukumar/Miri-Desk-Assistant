@@ -133,7 +133,8 @@ def call(d,key,model,emit=None):
     physics=answer_checks.buoyancy(d["text"],history)
     numeric=reasoning.quantitative(d["text"])
     changes=verification.revisions(history,d["text"])
-    draft=verification.draft_request(d["text"]) or bool(re.search(r"\bhelp me (?:text|tell|thank)\b",d["text"],re.I))
+    from reflection_style import broken_boundary, message_request
+    draft=verification.draft_request(d["text"]) or message_request(d["text"])
     listen=adil_dialogue.listening(d["text"]) or (
         d.get("style")=="listen" and not short_draft and d.get("mode")!="advice")
     # Use only history this route was allowed to see. Hold personal grief
@@ -144,7 +145,7 @@ def call(d,key,model,emit=None):
     # A name in the prompt need not be the recipient. For a Malayalam
     # draft, keep an unverified Latin-script name out of the greeting.
     check_greeting='സന്ദേശം' in d['text'] and 'എഴുത' in d['text']
-    limit=None if short_draft or listen or terms or check_greeting else natural_chat.question_limit(
+    limit=None if draft or short_draft or listen or terms or check_greeting else natural_chat.question_limit(
         d["text"],d.get("history",[]) if d.get("context") else [])
     introduction=adil_dialogue.introduction(d["text"])
     preference=re.match(r"(?i)^(?:actually,? )?my favou?rite (?:drink|food|snack|meal|dessert) is ",d["text"])
@@ -156,10 +157,10 @@ def call(d,key,model,emit=None):
                   re.search(r"\b(?:one|a single) (?:practical |small |concrete )?step\b",d["text"],re.I))
     invitation=bool(re.search(r"\b(?:write|compose|draft)\b.*\b(?:invitation|invite)\b",d["text"],re.I)
                     and not re.search(r"\bmiri\b",d["text"],re.I))
-    hold=bool(changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    hold=bool(reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(emit and limit==0 and not (reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -188,7 +189,7 @@ def call(d,key,model,emit=None):
     started=route_health.start(model)
     response={}
     try:
-        response=cloud.reply(dict(d,model=model,_hold=hold and not early),key,forward)
+        response=cloud.reply(dict(d,model=model,_hold=hold and not early,_reflection=fast_listen),key,forward)
     except Exception:
         route_health.finish(model,started,{})
         raise
@@ -231,7 +232,7 @@ def call(d,key,model,emit=None):
         if listen and not natural_chat.check_questions(response,0):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked a question while listening."}
-        if listen and reflection and not comfort.grounded_reflection(response,d["text"],history):
+        if reflection and not draft and not comfort.grounded_reflection(response,d["text"],history):
             route_health.finish(model,started,{})
             return {"problem":"The reflection introduced unsupported scene details."}
         if not natural_chat.specific(response,d["text"],listen,tribute):
@@ -240,6 +241,10 @@ def call(d,key,model,emit=None):
         if limit is not None and not natural_chat.check_questions(response,limit):
             route_health.finish(model,started,{})
             return {"problem":"The provider asked again without answering."}
+        if draft:
+            if broken_boundary(response["spoken"]+" "+response.get("details",""),d["text"]):
+                route_health.finish(model,started,{})
+                return {"problem":"Draft violated the user's requested boundary."}
         if draft and history:
             source=" ".join([h["content"] for h in history if h.get("role")=="user"]+[d["text"]])
             pattern=r"\bturn(?:ed|ing)? (?:it|that|the \w+) (up|down|on|off)\b"

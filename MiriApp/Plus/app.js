@@ -1825,7 +1825,7 @@ on('roomStart',async()=>{
     value.then(r=>{
      if(!current()||data.id!==latest||!r?.text||Actions.addressed(r.text)===null)return;
      prepareChat();
-     if(/\b(?:just listen|hear me out|no advice|bas suno)[.!? ]*$/i.test(r.text)){
+     if(/\b(?:just listen|hear me out|no advice|bas suno|give me (?:just )?(?:one|a single) sentence)[.!? ]*$/i.test(r.text)){
       capture.port.postMessage({complete:data.id,serial:data.serial})
      }
     });

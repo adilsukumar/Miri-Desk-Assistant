@@ -1,5 +1,6 @@
 """Select comfort guidance from this turn and permitted user history only."""
 import re
+import reflection_style
 
 BRIEF = re.compile(r"\b(?:keep (?:it|this) short|brief(?:ly)?|short answer|few words|(?:one|two|three|a single|[1-9]) (?:words?|lines?|sentences?)|\d+ words|be quiet|stay quiet|say nothing|no response|silence please|don't reply)\b")
 LOSS = re.compile(r"\b(?:died|death|passed away|funeral|grief|grieving|bereaved|lost my (?:dad|mum|mom|father|mother|friend|dog|cat|grand\w+))\b")
@@ -28,7 +29,7 @@ def guidance(t, prior, listen, brief=False):
         return ""
     if len(t.split())<4 and not (current or follow or ASK.search(t) or past):
         return ""
-    note=(" Speak directly to the user. Miri is your name. Open with one specific detail they actually shared, in language a friend would say out loud. "
+    note=(" Speak directly to the user. Miri is your name. Start with a fresh thought about why a specific detail matters, never a recap. "
           "If they corrected you, center the new detail immediately. Draw on a relevant earlier user detail when it makes this moment clearer. "
           "Do not assume how an object was used, its sentimental history, who will meet or when. Match the intensity of their actual feelings. Never add a farewell, debt, obligation or dramatic consequence to someone's kindness. Don't name emotions they rejected. No assumed backstory, made-up scene, predictions, pet names, stock phrases about holding space or promises to always be there. ")
     if not brief:
@@ -45,7 +46,7 @@ def guidance(t, prior, listen, brief=False):
                "Ease the particular expectation they feel, without turning reassurance into coaching. ")
     if listen or follow or ASK.search(t):
         note+="No advice, instructions, questions, drafts or exercises. Let the last line land without asking anything of them."
-    return note+" "+nuance(t,prior)
+    return note+" "+nuance(t,prior)+" "+reflection_style.stance(t)
 
 def request(*, structured):
     """Make listening depth explicit beside the turn, away from older instructions."""
@@ -82,7 +83,9 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
-        if misplaced(sentence,text) or invented_event(sentence,evidence):return False
+        if re.search(r"\b(?:he|she|they) (?:was|were) thinking about you\b",sentence,re.I) and not re.search(r"\bthinking about me\b",evidence):
+            return False
+        if reflection_style.reversed_intent(sentence,text) or misplaced(sentence,text) or invented_event(sentence,evidence):return False
         # Remove stock closers without substituting canned comfort.
         if re.match(r"^(?:both (?:things|feelings|moments|reactions)|these two things|those two feelings) can (?:sit|stand|exist|live|coexist|be true)\b|^i(?: am|'m) here with (?:exactly )?what you shared\b|^you can leave both right where they landed\b",sentence,re.I):
             return False
@@ -98,6 +101,7 @@ def grounded_reflection(answer,text,history):
                 if match.group().casefold() not in evidence:
                     return False
         return True
+    if not reflection_style.advance(answer,text,history):return False
     parts=[answer["spoken"],answer.get("details","")]
     if (len(" ".join(parts).split())<14 and re.search(
             r"\b(?:those|these|the|that your|because|when you|with a|and the)\s*$",parts[0],re.I)):
@@ -116,7 +120,7 @@ def grounded_reflection(answer,text,history):
             return False
         first=re.split(r"(?<=[.!?])\s+",paragraphs[0],maxsplit=1)
         answer.update(spoken=first[0],details="\n\n".join(first[1:]+paragraphs[1:]))
-    return True
+    return reflection_style.advance(answer,text,history) if changed else True
 
 
 def complete_reflection(part, text, history):
@@ -201,14 +205,29 @@ def opening(part, text, history):
     if not sentence or (not part.get("introComplete") and sentence.end()==len(raw)):
         return
     first=sentence[0]
-    if len(first.split())<5 or re.search(r"[\[\]{}<>:“”]|\d|\b(?:should|must|try|please|advice|you could|recommend|probably|definitely|certainly|always|never|saved|remember|actually|clearly|instead|looked up|you told me|i can see|i know|take a|want you to)\b|^(?:hey|okay|oh|sure|well|thanks|you can|just|that sounds|it sounds|i hear)\b",first,re.I):
+    if reflection_style.echo(first,text,history):
+        # Wait for a complete alternative rather than playing the echo.
+        if not part.get("introComplete"):return
+        candidate=dict(spoken=raw,details=part.get("details",""))
+        if not reflection_style.advance(candidate,text,history):return
+        first=candidate["spoken"]
+        if not re.fullmatch(r"[^.!?？\n]{15,144}[.!]",first):return
+    if re.search(r"\bsaved\b",first,re.I) and not (
+        re.search(r"\bsaved\b",text,re.I) and re.search(r"\b(?:he|she|they|you) saved\b",first,re.I)
+        and not re.search(r"\b(?:i|we|memory|logged|stored)\b",first,re.I)
+    ):return
+    if len(first.split())<5 or re.search(r"[\[\]{}<>:“”]|\d|\b(?:should|must|try|please|advice|you could|recommend|probably|definitely|certainly|always|never|remember|actually|clearly|instead|looked up|you told me|i can see|i know|take a|want you to)\b|^(?:hey|okay|oh|sure|well|thanks|you can|just|that sounds|it sounds|i hear)\b",first,re.I):
         return
     evidence=" ".join([h["content"] for h in history if h.get("role")=="user"]+[text])
     if re.search(r"\b(?:medical|medicine|legal|police|suicid\w*|kill|harm|danger|unsafe|abuse|emergency|violence|overdose|hurt myself|diagnos\w*|threat\w*)\b",evidence,re.I):
         return
     def words(s):
         return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
-    if not words(text).intersection(words(first)):
+    anchors=words(text)
+    previous=[h["content"] for h in history if h.get("role")=="user"]
+    if previous and re.search(r"\b(?:actually|what i meant|i wanted|i meant|not worried)\b",text,re.I):
+        anchors.update(words(previous[-1]))
+    if not anchors.intersection(words(first)):
         # Accept basic word variants like laughing/laughed and rehearsing/rehearse.
         stems={w[:5] for w in words(text) if len(w)>=5}
         if not any(w[:5] in stems for w in words(first)):return
