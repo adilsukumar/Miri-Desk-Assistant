@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"), vm=require("node:vm"), fs=require("node:fs");
-function trial(id,serial,resume=false){
+function trial(id,serial,resume=false,question=false){
  const events=[];
  let room;
  class Processor {constructor(){this.port={postMessage:event=>events.push(event)}}}
@@ -11,7 +11,7 @@ function trial(id,serial,resume=false){
  send({pause:512});
  frames(185,.1);frames(17,0);
  assert.equal(events.at(-1).kind,"draft");
- send({complete:id,serial});
+ send({complete:id,serial,question});
  if(resume)frames(25,.1);
  frames(100,0);
  return events.find(e=>e.kind==="end").tail
@@ -20,3 +20,5 @@ assert.equal(trial(1,1),400);
 assert.equal(trial(2,1),752);
 assert.equal(trial(1,2),752);
 assert.equal(trial(1,1,true),752);
+assert.equal(trial(1,1,false,true),576);
+assert.equal(trial(1,1,true,true),752);

@@ -1828,8 +1828,8 @@ on('roomStart',async()=>{
     value.then(r=>{
      if(!current()||data.id!==latest||!r?.text||Actions.addressed(r.text)===null)return;
      prepareChat();
-     if(/\b(?:just listen|hear me out|no advice|bas suno|keep it (?:short|practical|brief)|no suggestions|give me (?:just )?(?:one|a single) sentence)[.!? ]*$/i.test(r.text)){
-      capture.port.postMessage({complete:data.id,serial:data.serial})
+     if(Actions.finishedTurn(r.text)){
+      capture.port.postMessage({complete:data.id,serial:data.serial,question:r.text.trim().endsWith('?')})
      }
     });
     draft={id:data.id,serial:data.serial,value};return

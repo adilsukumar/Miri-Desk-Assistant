@@ -278,7 +278,7 @@ def agenda(lines):
     return reply
 
 
-def resolve(text, history=()):
+def resolve(text, history=(), *, voice=False):
     if not isinstance(text, str) or not 0 < len(text) <= 1200:
         return
     history = history if isinstance(history, (list, tuple)) else []
@@ -291,6 +291,14 @@ def resolve(text, history=()):
         lines[-1],
     ):
         return
+    if "win rate" in lines[-1]:
+        import rate_check
+
+        rates = rate_check.compare(lines)
+        if not rates and voice:
+            rates = rate_check.spoken_comparison(lines)
+        if rates:
+            return result(*rates, kind="Win rate comparison")
     city = verification.capital(text)
     if city:
         answer, work, link = city

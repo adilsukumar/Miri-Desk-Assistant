@@ -113,8 +113,8 @@ def payload(d):
                  "Respond with spoken first, details second, then face. Keep the first sentence short. "
                  "Do not repeat the opening. Speak to the person, never as the person.")
         item["response_style"]=("Put one complete sentence of 6-10 words in spoken. Use one concrete noun from the latest message in a fresh observation. "
-            "In details give two warm paragraphs, roughly 110-150 words. Explore why this might matter, "
-            "then gently ease a particular pressure without assuming what they feel. If they want joy, "
+            "In details give two warm paragraphs, roughly 110-150 words. Use a small observation a friend could say out loud. Skip any lesson about grief or feelings in general. "
+            "Ease a particular pressure without inventing a wish, a motive or a sense of relief. If they want joy, "
             "join them instead. No advice, questions or invented details. Use natural contractions.")
         if re.search(r"\b(?:celebrate with me|celebrate the choice|happy for me|celebrate this with me)\b",item["text"],re.I) and not re.search(r"\b(?:not|don't|never|no)\b",item["text"],re.I):
             item["response_style"]="Join the celebration in the first sentence! Tell them specifically what you love about their decision in everyday language. Follow with two warm paragraphs in details. No recap, analysis, consoling or advice."

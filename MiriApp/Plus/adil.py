@@ -9,6 +9,7 @@ from threading import Lock
 import cloud
 import blockrun
 import route_health
+import answer_quality
 import voice_race
 import inference_check
 import answer_checks
@@ -225,16 +226,21 @@ def call(d,key,model,emit=None):
             response=dict(excerpt,face="Gentle",model=model,shortened=True)
     if preview and response.get("timeout"):
         response=dict(spoken=preview,details="",face="Gentle",model=model,shortened=True)
+    def rejected():
+        route_health.finish(model,started,{})
+        stop=d.get("_raceStop")
+        if not (stop and stop.is_set()):
+            answer_quality.record(task_for(d),model,False)
     if hold and "problem" not in response:
         if motive and not inference_check.clean(response,d["text"]):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The reply inferred an unsupported motive."}
         if cheer or draft or listen:
             verification.clean_held(response,d["text"],history,draft,listen)
         if cheer:
             from reflection_style import advance
             if not advance(response,d["text"],history):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The provider only repeated the announcement."}
             # Keep a short exclamation and its actual reason together in
             # short-voice mode instead of leaving the detail on screen only.
@@ -248,7 +254,7 @@ def call(d,key,model,emit=None):
             role=introduction and re.search(r"(?i)\b(?:have|has|having|got) (?:a |such a |an? \w+ )?(?:brother|sister)\b|\byou(?: are|'re) (?:\w+ ){0,3}(?:brother|sister)\b",message)
             invented=preference and re.search(r"(?i)\b(?:my (?:go[- ]to|favou?rite|usual)|i (?:always|usually|often) (?:eat|drink|have)|i (?:love|like) [^.!?]{1,40} too)\b",message)
             if role or invented:
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"Unsupported personal detail in the provider reply."}
         if invitation:
             for field in ("spoken","details"):
@@ -261,59 +267,59 @@ def call(d,key,model,emit=None):
                 and re.search(r"\b(?:I|we)(?:['’]ve| have)? (?:already )?recorded\b",response["spoken"]+" "+response.get("details",""),re.I)
                 and not any(re.search(r"\brecorded\b",t,re.I) for t in
                             [d["text"]]+[h["content"] for h in history if h.get("role")=="user"])):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The invitation assumes a recording has already been made."}
             if not response["spoken"]:
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"Missing invitation text."}
         if coaching:
             first_action(response)
         if listen and not natural_chat.check_questions(response,0):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The provider asked a question while listening."}
         if reflection and not draft and not comfort.grounded_reflection(response,d["text"],history):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The reflection introduced unsupported scene details."}
         if not natural_chat.specific(response,d["text"],listen,tribute):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The reply lacked a grounded personal detail."}
         if limit is not None and not natural_chat.check_questions(response,limit):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The provider asked again without answering."}
         if draft:
             if broken_boundary(response["spoken"]+" "+response.get("details",""),d["text"]):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"Draft violated the user's requested boundary."}
         if draft and history:
             source=" ".join([h["content"] for h in history if h.get("role")=="user"]+[d["text"]])
             pattern=r"\bturn(?:ed|ing)? (?:it|that|the \w+) (up|down|on|off)\b"
             if comfort.assumed_outcome(response["spoken"]+" "+response.get("details",""),source):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The draft promises an unconfirmed outcome."}
             directions=set(re.findall(pattern,source.lower()))
             result=set(re.findall(pattern,(response["spoken"]+" "+response.get("details","")).lower()))
             if len(directions)==1 and any({a,b} in ({"up","down"},{"on","off"}) for a in directions for b in result):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The draft reversed a direction in the conversation."}
         if ((changes and verification.stale(response,changes)) or
                 (draft and verification.unsupported_return(response,d["text"],history))):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The reply used superseded or unconfirmed details."}
         if numeric and reasoning.invalid_math(response):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"An exact equation failed arithmetic verification."}
         if physics and answer_checks.contradiction(response):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The flotation explanation failed the force balance check."}
         if listen and re.search(r"(?:[?？]|\b(?:you should|you could try|try to|my advice|i recommend)\b)",
                                 response["spoken"]+" "+response.get("details",""),re.I):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"The reply offered advice or a question after a request to listen."}
         if check_greeting:
             # Validate the whole withheld draft before sending any speech.
             from draft_guard import check_offer
             if not check_offer(d["text"],response):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The draft changed who was offering the recording or introduced an unverified subject."}
             response["spoken"]=re.sub(r"^((?:Hi|Hello|Hey) )([A-Z][a-zA-Z'-]{1,32})(?=[,!])",
                                      lambda m:m[0] if re.search(r"\b"+re.escape(m[2])+r"\b",d["text"]) else m[1].strip(),
@@ -329,15 +335,15 @@ def call(d,key,model,emit=None):
                 response["details"]=""
         if schedule:
             if not slot_math.matches(response,timing):
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The answer did not match the verified time available."}
             deficits=set(re.findall(r"\b(\d+)\s+minutes?\s+short\b",
                                     response['spoken']+" "+response.get('details',''),re.I))
             if len(deficits)>1:
-                route_health.finish(model,started,{})
+                rejected()
                 return {"problem":"The model gave conflicting time estimates."}
         if terms and adil_dialogue.violates(response,terms):
-            route_health.finish(model,started,{})
+            rejected()
             return {"problem":"Draft withheld because it mentioned a topic you asked to omit."}
         if emit:
             emit({"partial":dict(spoken=response["spoken"],details=response.get("details",""),introComplete=True)})
@@ -359,6 +365,8 @@ def call(d,key,model,emit=None):
             for route in group:cooldown[route]=max(cooldown.get(route,0),until)
     else:
         pair=task_for(d),model
+        if hold and not response.get("shortened"):
+            answer_quality.record(*pair,True)
         elapsed=time.monotonic()-start
         with lock:observations[pair]=.7*observations.get(pair,elapsed)+.3*elapsed
     return response
@@ -400,7 +408,7 @@ def routes(d,key,task):
                 history=bool(d.get('context') and d.get('history'))
                 estimate=1.4 if model=='freeai:auto' else 2 if model==cloud.KILO_SUPER else 4 if block else 8 if model in cloud.PUBLIC else 6
                 return (history and (not shared or model in cloud.PUBLIC),bool(route_health.penalty(model)),
-                        route_health.recently_timed_out(model),
+                        route_health.recently_timed_out(model),answer_quality.penalty(task,model),
                         first_words.get((task,model),route_health.estimate(model,estimate))+route_health.penalty(model))
             with lock:backups.sort(key=speed)
         # Keep a second context-capable model for model-specific failures only.
@@ -564,7 +572,7 @@ def live_answer(d,key,emit,task,models):
 
 def reply(d,key,emit=None):
     if d.get("model")==AUTO and d.get("cloud") is True and isinstance(d.get("text"),str):
-        proof=reasoning.resolve(d["text"],d.get("history",[]) if d.get("context") is True else [])
+        proof=reasoning.resolve(d["text"],d.get("history",[]) if d.get("context") is True else [],voice=d.get("voiceStream") is True)
         if proof:
             return dict(spoken=proof["answer"],details=proof["details"],face="Calm",
                         task=proof["kind"],model="Local reasoning",attempted=[],source=proof.get("source"))

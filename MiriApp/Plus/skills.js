@@ -196,6 +196,17 @@ const Actions=(()=>{
   if(/^(?:[\d.,]+)\s+(?:kmph|km\/h|mph|km per hour|hours?|minutes?|seconds?|percent),?$/i.test(prefix))return prefix.length;
   return prefix.split(/\s+/).length>=4&&/^[\p{L}\p{N}][^.!?]*[\p{L}\p{N}],?$/u.test(prefix)?prefix.length:0
  }
- return {openingClause,parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation,memoryCandidates}
+ // Only explicit closing directions or a complete addressed question.
+ // The audio worklet invalidates this signal if speech resumes.
+ function finishedTurn(text){
+  const body=addressed(text);
+  if(!body)return false;
+  if(/\b(?:just listen|hear me out|no advice|bas suno|keep it (?:short|practical|brief)|no suggestions|give me (?:just )?(?:one|a single) sentence|explain (?:why|your reasoning)|no spoilers|that's all)[.!? ]*$/i.test(body))return true;
+  const last=body.trim().split(/[.!?]\s+/).at(-1);
+  return /^(?:who|what|which|how|does|do|is|are|can|why|where|when|would|should)\b[^?]{14,}\?$/i.test(last)
+    && !/\b(?:and|but|or|if|when|about|for|to|the|a|of|with|because|that|than|between|from|my|your|on)\?$/i.test(last)
+    && !/\b(?:send|delete|remind|forget|remove|erase|schedule|transfer|call|cancel|turn off|turn on|buy|order|set|open|close|start|stop)\b/i.test(body)
+ }
+ return {finishedTurn,openingClause,parse,addressed,labels,calculate,route,groundedText,firstCalculation,afterCalculation,memoryCandidates}
 })();
 if(typeof module!=='undefined')module.exports=Actions;

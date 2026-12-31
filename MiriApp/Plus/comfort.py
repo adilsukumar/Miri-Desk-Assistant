@@ -1,6 +1,7 @@
 """Select comfort guidance from this turn and permitted user history only."""
 import re
 import reflection_style
+import conversation_focus
 import inference_check
 
 BRIEF = re.compile(r"\b(?:keep (?:it|this) short|brief(?:ly)?|short answer|few words|(?:one|two|three|a single|[1-9]) (?:words?|lines?|sentences?)|\d+ words|be quiet|stay quiet|say nothing|no response|silence please|don't reply)\b")
@@ -85,10 +86,15 @@ def grounded_reflection(answer,text,history):
     This is a narrow check, not a general factual verifier.
     """
     evidence=" ".join([text]+[h["content"] for h in history if h.get("role")=="user"]).casefold()
+    conversation_focus.clean_blocks(answer)
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
-        if unsupported_source(sentence,evidence):
+        if (conversation_focus.ungrounded_preference(sentence,evidence)
+                or conversation_focus.unsupported_comparison(sentence,evidence)
+                or conversation_focus.contradicts(sentence,text)
+                or conversation_focus.empty_opening(sentence)
+                or unsupported_source(sentence,evidence)):
             return False
         if inference_check.unsupported_reassurance(sentence,evidence):return False
         if re.search(r"\b(?:he|she|they) (?:was|were) thinking about you\b",sentence,re.I) and not re.search(r"\bthinking about me\b",evidence):
@@ -249,7 +255,10 @@ def opening(part, text, history):
     evidence=" ".join([h["content"] for h in history if h.get("role")=="user"]+[text])
     if re.search(r"\b(?:medical|medicine|legal|police|suicid\w*|kill|harm|danger|unsafe|abuse|emergency|violence|overdose|hurt myself|diagnos\w*|threat\w*)\b",evidence,re.I):
         return
-    if unsupported_source(first,evidence) or invented_event(first,evidence):return
+    if (conversation_focus.ungrounded_preference(first,evidence)
+            or conversation_focus.unsupported_comparison(first,evidence)
+            or conversation_focus.contradicts(first,text)
+            or unsupported_source(first,evidence) or invented_event(first,evidence)):return
     def words(s):
         return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
     anchors=words(text)

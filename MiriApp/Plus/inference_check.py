@@ -84,7 +84,7 @@ def unsupported_reassurance(sentence, evidence):
             source,
         )
     if re.search(
-        r"\b(?:he|she|they) (?:left|quit|resigned|stopped|withdrew) because\b.*\bnot (?:because of |about )?you\b",
+        r"\b(?:he|she|they|your (?:friend|partner|classmate|colleague)) (?:left|quit|resigned|stopped|withdrew) because\b.*\bnot (?:because of |about )?(?:you|anything you|your)\b",
         line,
     ):
         return not re.search(r"\b(?:not because of me|nothing to do with me|not about me)\b", source)

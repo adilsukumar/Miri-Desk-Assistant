@@ -1,6 +1,7 @@
 """Detect recycled openings in personal reflections, never in requested quotes or drafts."""
 
 import re
+import conversation_focus
 
 _SKIP = {
     "i",
@@ -45,6 +46,8 @@ def words(line):
 
 
 def echo(line, text, history):
+    if conversation_focus.empty_opening(line):
+        return True
     if re.fullmatch(
         r"(?:it means a lot that you can name (?:both|those) feelings(?: at once)?|i hear (?:every part of what you said|.{1,60} loud and clear)|i(?:'m| am) (?:here|listening)(?: with you)?|that sounds (?:really )?(?:hard|tough|heavy))[.! ]*",
         line,

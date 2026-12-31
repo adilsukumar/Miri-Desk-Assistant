@@ -7,12 +7,13 @@ import adil
 import cloud
 import blockrun
 import route_health as health
+import answer_quality
 import adil_dialogue
 
 
 class Tests(unittest.TestCase):
     def setUp(self):
-        for target in (adil.cooldown, adil.first_words, adil.public_requests, health._data):
+        for target in (adil.cooldown, adil.first_words, adil.public_requests, health._data, answer_quality._scores):
             ctx=patch.dict(target,{},clear=True)
             ctx.start()
             self.addCleanup(ctx.stop)

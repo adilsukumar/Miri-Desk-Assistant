@@ -7,9 +7,9 @@ from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
-trial=next((f'phase{n}' for n in range(9,3,-1) if f'--phase{n}' in sys.argv),None)
+trial=next((f'phase{n}' for n in range(10,3,-1) if f'--phase{n}' in sys.argv),None)
 phase4=bool(trial)
-wait_for_audio=trial in ('phase7','phase8','phase9')
+wait_for_audio=trial in ('phase7','phase8','phase9','phase10')
 if phase4:
  import tempfile
  from importlib import import_module
@@ -185,7 +185,7 @@ with sync_playwright() as pw:
    p.evaluate("say('The first thing to remember is that the Moon goes around Earth once every month. Let us look at this a little more carefully. This is a long explanation that should get interrupted.',true)")
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
   if ('--pairs' in sys.argv and len(report)%2==0) or ('--long' in sys.argv and len(report)%6==0):p.evaluate('clearChat()')
-  if phase4 and int(i[6:])%3==0:p.evaluate('clearChat()')
+  if phase4 and int(i[len(trial):])%3==0:p.evaluate('clearChat()')
   if phase4 and live:assert p.evaluate("canChat()&&$('cloudOn').checked&&$('recent').checked")
   attempts=[]
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
@@ -202,8 +202,9 @@ with sync_playwright() as pw:
    row=p.evaluate("""()=>({events:events.map(([k,t,s])=>[k,Math.round(t-t0),s]),
     reply:historyTurns.slice(beforeTurns).filter(h=>h.role==='assistant').map(h=>h.content),voice:$('voice').value,timing:$('timing').textContent,notice:$('notice').textContent})""")
    row['attempts']=attempts.copy()
+   row['local_reasoning']=p.evaluate("""()=>document.querySelector('#feed .bubble:last-child small')?.textContent.includes('Local reasoning')===true""")
    row['calculator']=p.evaluate("""()=>document.querySelector('#feed .bubble:last-child small')?.textContent.includes('Local calculator')===true""")
-   row['question']=QUESTIONS[int(i[6:] if phase4 else i[5:])]
+   row['question']=QUESTIONS[int(i[len(trial):] if phase4 else i[5:])]
    print(i,json.dumps(row['events']),flush=True)
    report.append(row)
    if phase4:

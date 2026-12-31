@@ -34,7 +34,9 @@ def turn(text, history, listening=False):
                 "Never invent the recipient's reaction, preferences or words. Don't say what they loved, "
                 "felt or would have said. Express only the writer's side. Avoid third-person relative clauses beginning with who.")
     if listening or _NO_MORE.search(text):
-        return " No follow-up questions. Respect their boundary and work with what they gave you."
+        import conversation_focus
+        focus=conversation_focus.guidance(text) if listening else ""
+        return focus+" No follow-up questions. Respect their boundary and work with what they gave you."
     if _INTERVIEW.search(text):
         return " The user invited questions. Ask one at a time."
     if question_limit(text,history)==0:
