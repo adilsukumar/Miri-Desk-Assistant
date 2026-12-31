@@ -88,6 +88,13 @@ def attune(text,history=(), *, brief=False, prefer_listen=False, voice=False):
     else:
         guidance+=social_cues.guidance(mode)
     guidance+=turn_focus.guidance(text,history,listen)+turn_focus.survey_guidance(text,history)
+    import decision_checks
+    if decision_checks.missing_evidence(text):
+        guidance+=" A missing record leaves the underlying facts unknown. Do not infer whether any decision was made."
+    if decision_checks.one_alternative(text):
+        guidance+=" Give exactly one example without a second option joined by or."
+    if decision_checks.consistency_question(text):
+        guidance+=" Check all constraints against each other. Make the opening verdict agree with the explanation."
     return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listen)+slot_math.guidance(text,history)
 
 

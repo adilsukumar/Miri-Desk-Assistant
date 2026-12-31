@@ -2,6 +2,7 @@
 import json
 import re
 import reasoning
+import decision_checks
 import verification
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -144,7 +145,7 @@ def call(d,key,model,emit=None):
     schedule=schedule or timing is not None
     short_draft=adil_dialogue.single_message(d["text"])
     physics=answer_checks.buoyancy(d["text"],history)
-    numeric=reasoning.quantitative(d["text"])
+    numeric=reasoning.quantitative(d["text"]) or bool(d.get("review")) or bool(decision_checks.consistency_question(d["text"]))
     changes=verification.revisions(history,d["text"])
     from reflection_style import broken_boundary, message_request
     draft=verification.draft_request(d["text"]) or message_request(d["text"])
@@ -173,10 +174,11 @@ def call(d,key,model,emit=None):
     cheer=kind=='cheer'
     motive=inference_check.inferred_motive(d['text'])
     scoped=turn_focus.survey_scope(d["text"],history)
-    hold=bool(scoped or motive or cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    evidence_check=(decision_checks.missing_evidence(d["text"]) or decision_checks.one_alternative(d["text"])) and not draft
+    hold=bool(evidence_check or scoped or motive or cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and not scoped and limit==0 and not (motive or cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(not evidence_check and emit and not scoped and limit==0 and not (motive or cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -188,10 +190,10 @@ def call(d,key,model,emit=None):
         emit({"partial":dict(spoken=intro,details="",introComplete=True)})
     prefix=None
     preview=""
-    fast_listen=bool(emit and not scoped and d.get("voiceStream") is True and (cheer or (listen and reflection))
+    fast_listen=bool(not evidence_check and emit and not scoped and d.get("voiceStream") is True and (cheer or (listen and reflection))
         and not (changes or draft or introduction or preference or invitation or coaching or tribute
                  or schedule or physics or numeric or short_draft or terms or check_greeting or d.get("review")))
-    fast_motive=bool(motive and not scoped and emit and d.get("voiceStream") is True and not
+    fast_motive=bool(not evidence_check and motive and not scoped and emit and d.get("voiceStream") is True and not
         (listen or reflection or changes or draft or terms or schedule or numeric or physics or d.get("review")))
     def buffer(event):
         nonlocal prefix,preview
@@ -309,6 +311,15 @@ def call(d,key,model,emit=None):
                 (draft and verification.unsupported_return(response,d["text"],history))):
             rejected()
             return {"problem":"The reply used superseded or unconfirmed details."}
+        if evidence_check and decision_checks.excess_options(d["text"],response):
+            rejected()
+            return {"problem":"The response offered multiple alternatives when one was requested."}
+        if evidence_check and decision_checks.unsupported_status(response,d["text"],history):
+            rejected()
+            return {"problem":"Missing evidence does not establish the decision."}
+        if numeric and decision_checks.contradictory_verdict(d["text"],response):
+            rejected()
+            return {"problem":"The verdict contradicts the explanation."}
         if numeric and reasoning.invalid_math(response):
             rejected()
             return {"problem":"An exact equation failed arithmetic verification."}
@@ -605,6 +616,12 @@ def reply(d,key,emit=None):
     with ThreadPoolExecutor(max_workers=2) as pool:
         drafts=list(pool.map(lambda m:call(d,key,m),models[:2]))
     valid=[a for a in drafts if 'problem' not in a]
+    valid=[a for a in valid if not decision_checks.inconsistent(a)]
+    if len(valid)==2:
+        if decision_checks.disagreement(*valid):
+            return dict(spoken="The two answers disagree on the result.",details="I couldn't verify which figure is correct. Check the inputs before relying on it.",face="Calm",model="Local check",task="Unverified",compared=True)
+        if all(valid[0].get(k,"").strip()==valid[1].get(k,"").strip() for k in ("spoken","details")):
+            return dict(valid[0],task=task,compared=True)
     if quota.status(key) and not models[0].startswith(catalog.NIM):return dict(valid[0],task=task,compared=False) if valid else quota.status(key)
     if not valid:return {'problem':'Both free models are unavailable. Try again later.'}
     if len(valid)==1:return dict(valid[0],task=task,compared=False)

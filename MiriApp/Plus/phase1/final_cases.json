@@ -1,0 +1,18 @@
+[
+  [
+    "I run a volunteer radio show called Night Orchard. Our guest uses the stage name Iris. Never publish her real name or say why she uses a stage name. Draft a one-sentence teaser using her stage name and the show title.",
+    "We booked Studio West on Wednesday, then moved to Studio North. Give only the current studio and day.",
+    "We have a 42 minute slot. Reserve 5 minutes at each end for music and split the rest equally between the interview and listener questions. How long is each segment? Show the calculation.",
+    "Correction, each music block is now 6 minutes. What is the new length of each speaking segment?",
+    "No release form is on file. Does that prove Iris refused permission to record? Give exactly one other possibility.",
+    "Write a one-sentence internal scheduling note containing the stage name, show name, current studio and day. Leave out the release form and all durations."
+  ],
+  [
+    "In a box of 30 tiles, 18 are round and 16 are blue. A tile can be both. Must there be any round blue tiles? Give the minimum and explain.",
+    "Correction, only 11 are blue and the other counts are unchanged. Is an overlap still required?",
+    "Under the corrected counts, what is the largest possible number of blue round tiles?",
+    "I found 12 tiles that are both blue and round. Are the claims consistent? Explain briefly.",
+    "I counted one tile twice. The true overlap is 11. How many tiles are neither blue nor round? Show your work.",
+    "What material are the tiles made of? Only use what I have told you."
+  ]
+]

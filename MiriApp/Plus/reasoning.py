@@ -8,6 +8,7 @@ from decimal import Decimal
 from fractions import Fraction
 
 import capacity_math
+import decision_checks
 import verification
 from slot_math import numbers
 
@@ -291,6 +292,15 @@ def resolve(text, history=(), *, voice=False):
         lines[-1],
     ):
         return
+    steps = decision_checks.calculate(text)
+    if steps:
+        return result(*steps)
+    if len(lines) > 1 and not re.search(r"[-−]", text):
+        split = decision_checks.split_followup(lines[-2], lines[-1])
+        if split:
+            return result(*split)
+    if not history and decision_checks.missing_split(text):
+        return result("How many equal shares do you need?", "I need the number of shares to divide the total.", "Clarification")
     if "win rate" in lines[-1]:
         import rate_check
 
@@ -420,7 +430,7 @@ def quantitative(text):
         or (
             len(re.findall(r"\d+(?:\.\d+)?", text)) >= 2
             and re.search(
-                r"\b(?:total|cost|price|minutes?|each|left|altogether|per|sum|how many|how much)\b",
+                r"\b(?:total|cost|price|minutes?|each|left|altogether|per|sum|how many|how much|minimum|maximum|fewest|at least|at most|overlap)\b",
                 text,
                 re.IGNORECASE,
             )
@@ -429,6 +439,8 @@ def quantitative(text):
 
 
 def invalid_math(response):
+    if decision_checks.inconsistent(response) or decision_checks.retracted_work(response):
+        return True
     body = response["spoken"] + "\n" + response.get("details", "")
     if re.search(
         r"\b(?:wrong|incorrect|mistake|false|rounded|approx\w*|about|estimate|roughly)\b", body, re.IGNORECASE

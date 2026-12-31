@@ -71,6 +71,10 @@ def reference(text, enabled):
     claim = re.fullmatch(
         r"(?:that )?([a-z][a-z -]{0,63}?) is (?:a|an) ([a-z][a-z -]{1,48})[?.!]*", topic, re.IGNORECASE
     )
+    if not claim:
+        claim = re.fullmatch(
+            r"is ([a-z][a-z -]{0,63}?) (?:a|an) ([a-z][a-z -]{1,48})[?.!]*", topic, re.IGNORECASE
+        )
     if claim:
         topic = claim[1].strip()
     question = topic if free_reference.topic(topic) else "What is " + topic
@@ -101,7 +105,7 @@ def reference(text, enabled):
         predicate = claim[2].strip()
         supported = re.match(
             re.escape(name)
-            + r" is (?:a|an) "
+            + r" is (?:an?|the (?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)) "
             + re.escape(predicate)
             + r"(?=[.,]| (?:in|of|that|which|with|from|located|situated)\b)",
             lead,

@@ -124,7 +124,7 @@ class Adil(unittest.TestCase):
         self.assertEqual(adil.reply(d,'dummy')['task'],'planning')
         self.assertEqual(ask.call_count,2)
         adil.cooldown.clear()
-        ask.side_effect=[ok,ok,ok]
+        ask.side_effect=[ok,dict(ok,spoken='A different suggestion.'),ok]
         result=adil.reply(dict(d,model=adil.COMPARE),'dummy')
         self.assertTrue(result['compared'])
         self.assertEqual(len(ask.call_args.args[0]['review']),2)
