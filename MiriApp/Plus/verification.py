@@ -251,6 +251,17 @@ def clean_held(response, text, history, draft, listen):
                     flags=re.IGNORECASE,
                 )
     if draft:
+        # A request to ask about a first event need not imply it happened.
+        event = re.search(r"\bask (?:\w+ )?about (?:her|his|their|your) first (\w+)\b", text, re.I)
+        if event and not any(
+            re.search(r"\b(?:already|had|was|went|yesterday|finished|attended|last|happened)\b", sentence, re.I)
+            and re.search(r"\b" + re.escape(event[1]) + r"\b", sentence, re.I)
+            for sentence in re.split(r"[.!?\n]", body)
+        ):
+            question = re.compile(r"\bHow was (your first " + re.escape(event[1]) + r")\?", re.I)
+            for field in ("spoken", "details"):
+                if response.get(field):
+                    response[field] = question.sub(r"Any news about \1?", response[field])
         # Don't silently volunteer the sender's home as an invitation venue.
         if re.search(r"\b(?:invite|invitation|ask them over)\b", text, re.IGNORECASE) and not re.search(
             r"\b(?:my|our|your) (?:place|home|house|apartment|flat)|\bat home\b|\bcome over\b|\bhost(?:ing)?\b|\bask them over\b",

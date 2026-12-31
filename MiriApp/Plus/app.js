@@ -1262,6 +1262,7 @@ async function streamReply(body,job,sent){
  const epoch=speechVersion,live=$('earlyVoice').checked;
  body.voiceStream=!!(job.recognized&&live);
  body.answerBudgetMs=Math.max(0,9400-(performance.now()-sent));
+ if(body.voiceStream)body.voiceElapsedMs=Math.max(0,Math.round(performance.now()-sent));
  const stamps=new Map();
  if(job.recognized&&!$('cloudPreview').checked)stamps.set('End of speech → recognized',(job.recognized/1000).toFixed(2)+'s');
  const mark=label=>{
@@ -1536,12 +1537,13 @@ async function submitTurn(original,handsFree,ended=null){
  let started=false;
  try{
   $('pending').textContent='Checking local memories…';
-  const saved=await archive(text,'You',job);
-  if(request!==job)return;
   const priorTurn=$('recent').checked?historyTurns.findLast(h=>h.role==='user'):null;
   const check=backup=>checkLocal(text,rows,job.signal,priorTurn,{backup,depth:plan?.body.depth||$('depth').value,style:plan?.body.style||$('style').value,tone:plan?.body.tone||$('tone').value}).catch(()=>null);
-  let local=exact||explicitRecall||mode==='strict'||known||guided||action||command||declarative?null:
-   await check(!generated&&(!cloud||(!(nimAvailable||nimKey||$('blockRoute').checked&&$('freeFallback').checked)&&(!ready||limitState.reset*1000>Date.now()))));
+  // Both operations use the pre-turn snapshot. Never start cloud delivery
+  // until the local answer and the archive policy are resolved.
+  const pendingLocal=exact||explicitRecall||mode==='strict'||known||guided||action||command||declarative?null:
+   check(!generated&&(!cloud||(!(nimAvailable||nimKey||$('blockRoute').checked&&$('freeFallback').checked)&&(!ready||limitState.reset*1000>Date.now()))));
+  let [saved,local]=await Promise.all([archive(text,'You',job),pendingLocal]);
   if(generated&&local?.kind==='Listening'&&!local.proof.length)local=null;
   if(request!==job)return;
   started=true;bubble(text,true,local?[]:refs);if(!handsFree&&$('message').value===original)$('message').value='';remember('user',text,saved||job.lm?.You||crypto.randomUUID());
@@ -1826,7 +1828,7 @@ on('roomStart',async()=>{
     value.then(r=>{
      if(!current()||data.id!==latest||!r?.text||Actions.addressed(r.text)===null)return;
      prepareChat();
-     if(/\b(?:just listen|hear me out|no advice|bas suno|give me (?:just )?(?:one|a single) sentence)[.!? ]*$/i.test(r.text)){
+     if(/\b(?:just listen|hear me out|no advice|bas suno|keep it (?:short|practical|brief)|no suggestions|give me (?:just )?(?:one|a single) sentence)[.!? ]*$/i.test(r.text)){
       capture.port.postMessage({complete:data.id,serial:data.serial})
      }
     });

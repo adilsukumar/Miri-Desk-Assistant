@@ -41,7 +41,7 @@ def social_turn(text,history=()):
     return social_cues.cue(t,history)
 
 
-def attune(text,history=(), *, brief=False, prefer_listen=False):
+def attune(text,history=(), *, brief=False, prefer_listen=False, voice=False):
     guidance=emotional_guidance(text,history)
     if guidance:
         guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
@@ -52,6 +52,12 @@ def attune(text,history=(), *, brief=False, prefer_listen=False):
     support=comfort_mode(text,history,brief,prefer_listen)
     if support:
         guidance=support+" Never invent a reason for a change."
+        if voice and listen and not brief:
+            prior=[_clean(h["content"]) for h in history if h.get("role")=="user"][-2:]
+            guidance=" "+comfort.nuance(t,prior)+(
+                      " When they explain what really hurt, follow that correction immediately. Don't turn a single incident into a permanent loss. "
+                      "Only use facts they gave. Never invent a reason for a change or speak for someone who died. "
+                      "No advice, questions, diagnoses, stock reassurance or praise for sharing. Let the thought unfold over two warm paragraphs.")
     elif not guidance and any(emoji in text for emoji in ("😂","🤣")) and not (listen or _draft(t) or _OTHER.search(t) or _ACTION.search(t)) and "?" not in text and not comfort.LOSS.search(t):
         guidance+=" Join the joke with one playful riff on the funniest image. Celebrate the win if there is one. Skip the interview, generic applause and advice."
     if re.search(r"\bhelp me (?:tell|text|message|thank|reply to|write to)\b",t):
@@ -65,6 +71,16 @@ def attune(text,history=(), *, brief=False, prefer_listen=False):
             guidance+=(" Treat the new account as stronger evidence than earlier guesses. Follow the actual emotion they name instead of assuming relief. Update the conclusion, "
                        "drop unsupported suspicions and avoid claiming this rules out every other factor. "
                        "When listening, help the user separate a passing worry from an action they actually took.")
+    if not (_draft(t) or _OTHER.search(t)):
+        if re.search(r"\b(?:caus(?:e|ed|al|ation)|separate (?:the|those|these) (?:two )?effects|fair test|confound\w*|can we conclude)\b",t):
+            guidance+=(" Give the strongest defensible conclusion first in one short sentence. Separate evidence from a causal claim. "
+                       "If two things changed together, identify what can and cannot be estimated. For a proposed comparison "
+                       "say what stays fixed, what varies and what outcome to compare. Never compare A-only against B-only to isolate either effect. Compare both against A-only to estimate B, and both against B-only to estimate A under comparable conditions. Respect the latest constraints, "
+                       "including who must keep access. Start directly with the claim or intervention, no lead-in. When feasible randomize the actual change over comparable periods and compare total outcomes, checking for displacement. Avoid attributing any observed gap entirely to one cause. Reminders only test reminders. A time breakdown alone cannot isolate effects. Never invent an observed result.")
+        if listen and re.search(r"\b(?:proud|jealous|envious|both|what hurts|i miss)\b",t):
+            guidance+=(" Start with a specific thought that makes the speaker feel less alone. Use contractions. "
+                       "Notice how a relationship or routine changed. Don't label them, analyze them or give permission. "
+                       "Avoid therapy catchphrases, symmetrical contrasts, poetic metaphors and the phrase 'it makes sense'.")
     mode=social_turn(text,history)
     if mode in ("cheer","play"):
         guidance=social_cues.guidance(mode)
@@ -94,6 +110,8 @@ def plain_input(d,history,structured=False):
     if kind in ("cheer","play"):
         return text+"\n["+social_cues.guidance(kind).strip()+"]"
     request=response_request(d,history,structured)
+    if request and listening(text):
+        request+=" Lead with a short sentence about the most personal detail. Write the rest as a natural conversation. Don't assume what happened beyond what they said."
     if kind in ("mixed","clarify") and request:
         request+=" Use plain words. Name a specific everyday difference. Skip metaphors and avoid explaining feelings back to the speaker."
     if request and history and re.search(r"\b(?:told me|turns out|assuming|i was wrong)\b",text,re.I):

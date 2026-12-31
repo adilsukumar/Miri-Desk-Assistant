@@ -503,7 +503,7 @@ def live_answer(d,key,emit,task,models):
                 sent=True
                 emit(event)
             selection=min(deadline,started+5.8) if len(models)>2 else deadline
-            delay=.24 if limited or not key else voice_race.DELAY
+            delay=voice_race.backup_delay(d.get("voiceElapsedMs"),limited or not key)
             won,tried=voice_race.race(pair,compete,publish,deadline,delay=delay,selection_deadline=selection)
             attempted.extend(tried)
             if won is not None:

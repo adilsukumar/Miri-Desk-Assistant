@@ -4,11 +4,35 @@ Only the coordinator can publish text. A worker can never write to the
 browser. A provider that has already received a request can still count it.
 """
 
+import re
 from queue import Empty, Queue
 from threading import Event, Thread
 from time import monotonic
 
 DELAY = 0.48
+
+
+def backup_delay(elapsed_ms, limited):
+    """Spend less time waiting for the primary if recognition was slow."""
+    normal = 0.24 if limited else DELAY
+    if type(elapsed_ms) not in (float, int) or not 0 <= elapsed_ms <= 30000:
+        return normal
+    # Leave roughly 1.1s for a backup and 0.2s for synthesis.
+    return min(normal, max(0.06, 0.7 - elapsed_ms / 1000))
+
+
+def ready(part):
+    """A cumulative token prefix without a speech boundary cannot win."""
+    text = part.get("spoken", "").strip()
+    if not text:
+        return False
+    if part.get("introComplete"):
+        return True
+    return bool(
+        re.search(
+            r"[.!?]\s+\S|^.{14,}?[,:;]\s+\S|^.{14,64}?\s+(?:because|but|since|so that)\s+\S", text, re.IGNORECASE
+        )
+    )
 
 
 def race(models, call, emit, deadline, delay=DELAY, selection_deadline=None):
@@ -63,7 +87,7 @@ def race(models, call, emit, deadline, delay=DELAY, selection_deadline=None):
                 spoken = part.get("spoken", "").strip()
                 # Structured partials are cumulative. A stray initial
                 # character must not lock out a complete answer.
-                if not spoken or (winner is None and not part.get("introComplete") and len(spoken) < 18):
+                if not spoken or (winner is None and not ready(part)):
                     continue
                 winner = i
                 stops[1 - i].set()

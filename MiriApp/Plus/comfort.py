@@ -76,6 +76,10 @@ _IMAGINED = re.compile(
     r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
 
 
+def unsupported_source(sentence,evidence):
+    return bool(re.search(r"\bsecond[- ]?hand\b",sentence,re.I) and not re.search(r"\b(?:second[- ]?hand|someone else told me|heard (?:it )?from)\b",evidence,re.I))
+
+
 def grounded_reflection(answer,text,history):
     """Remove unsupported scenery from held comfort replies before speech.
     This is a narrow check, not a general factual verifier.
@@ -84,6 +88,8 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
+        if unsupported_source(sentence,evidence):
+            return False
         if inference_check.unsupported_reassurance(sentence,evidence):return False
         if re.search(r"\b(?:he|she|they) (?:was|were) thinking about you\b",sentence,re.I) and not re.search(r"\bthinking about me\b",evidence):
             return False
@@ -116,6 +122,9 @@ def grounded_reflection(answer,text,history):
                 if match.group().casefold() not in evidence:
                     return False
         return True
+    for field in ("spoken","details"):
+        if answer.get(field):
+            answer[field]=re.sub(r"(?:^|(?<=[.!?]))\s*(?:the )?details:\s*(?=\n|$)","",answer[field],flags=re.I).strip()
     if not reflection_style.advance(answer,text,history):return False
     parts=[answer["spoken"],answer.get("details","")]
     if (len(" ".join(parts).split())<14 and re.search(
@@ -188,6 +197,10 @@ def invented_event(sentence, evidence):
         if (re.search(r"\b(?:mum|mom|dad|mother|father|she|he|they|grandma|grandpa) (?:shouted|yelled|called|replied|said|answered|spoke|sang)\b",s)
                 and not re.search(r"\b(?:expected|imagined|thought|almost|as if|wish|remember|used to)\b",s)):
             return True
+    for prop in re.findall(r"\b(?:acceptance|rejection|offer|admission) (letter|email|envelope|packet)\b",s):
+        if not re.search(r"\b"+prop+r"s?\b",e):return True
+    if re.search(r"\b(?:those|that|the) studios?\b",s) and not re.search(r"\bstudios?\b",e):
+        return True
     for m in re.finditer(r"\b(?:second|third|another) (?:letter|ticket|call|message|envelope|award)\b",s):
         if m[0] not in e:return True
     return False
@@ -236,6 +249,7 @@ def opening(part, text, history):
     evidence=" ".join([h["content"] for h in history if h.get("role")=="user"]+[text])
     if re.search(r"\b(?:medical|medicine|legal|police|suicid\w*|kill|harm|danger|unsafe|abuse|emergency|violence|overdose|hurt myself|diagnos\w*|threat\w*)\b",evidence,re.I):
         return
+    if unsupported_source(first,evidence) or invented_event(first,evidence):return
     def words(s):
         return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
     anchors=words(text)

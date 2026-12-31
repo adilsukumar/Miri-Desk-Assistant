@@ -46,7 +46,7 @@ def words(line):
 
 def echo(line, text, history):
     if re.fullmatch(
-        r"(?:i hear .{1,60} loud and clear|i(?:'m| am) (?:here|listening)(?: with you)?|that sounds (?:really )?(?:hard|tough|heavy))[.! ]*",
+        r"(?:it means a lot that you can name (?:both|those) feelings(?: at once)?|i hear (?:every part of what you said|.{1,60} loud and clear)|i(?:'m| am) (?:here|listening)(?: with you)?|that sounds (?:really )?(?:hard|tough|heavy))[.! ]*",
         line,
         re.IGNORECASE,
     ):
@@ -64,7 +64,12 @@ def echo(line, text, history):
         re.IGNORECASE,
     ):
         return True
-    target = words(line)
+    # Collapse equivalent descriptions of withholding news only for echo comparison.
+    def comparison_words(sentence):
+        sentence = re.sub(r"\bkept ((?:the|that|this|her|his|their) \w+) (?:quiet|secret|hidden)\b", r"hid \1", sentence, flags=re.I)
+        return words(sentence)
+
+    target = comparison_words(line)
     if len(target) < 2:
         return False
     # Compare clauses independently. A user often gives two facts followed by a request.
@@ -72,7 +77,7 @@ def echo(line, text, history):
     sources = [text] + [h["content"] for h in history[-4:] if h.get("role") == "assistant"]
     for source in sources:
         for clause in re.split(r"[.!?;,\n]+", source):
-            tokens = words(clause)
+            tokens = comparison_words(clause)
             if normalized in " " + " ".join(tokens) + " ":
                 return True
             if len(target) >= 4 and len(set(target) - set(tokens)) == 0 and len(tokens) >= len(target) - 1:
@@ -166,7 +171,7 @@ def message_request(text):
 
 
 def wording_rules(text):
-    hints = ["Only sendable words, no introduction or isolated greeting. Match the sentence count."]
+    hints = ["Only sendable words, no introduction or isolated greeting. Match the sentence count. If timing is unknown, ask neutrally without assuming an event already happened."]
     if re.search(r"\bno excuses\b", text, re.IGNORECASE):
         hints.append(
             "Leave out every reason for what happened, even if mentioned in history. Acknowledge it directly and follow the sender's requested focus."

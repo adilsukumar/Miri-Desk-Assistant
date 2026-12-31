@@ -7,21 +7,15 @@ from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
-phase5='--phase5' in sys.argv
-phase6='--phase6' in sys.argv
-phase7='--phase7' in sys.argv
-phase8='--phase8' in sys.argv
-trial='phase8' if phase8 else 'phase7' if phase7 else 'phase6' if phase6 else 'phase5' if phase5 else 'phase4'
-phase4=phase8 or phase7 or phase6 or phase5 or '--phase4' in sys.argv
+trial=next((f'phase{n}' for n in range(9,3,-1) if f'--phase{n}' in sys.argv),None)
+phase4=bool(trial)
+wait_for_audio=trial in ('phase7','phase8','phase9')
 if phase4:
  import tempfile
+ from importlib import import_module
  temp=tempfile.TemporaryDirectory()
  fresh=True
- if phase8:from phase8.probes import QUESTIONS
- elif phase7:from phase7.probes import QUESTIONS
- elif phase6:from phase6.probes import QUESTIONS
- elif phase5:from phase5.probes import QUESTIONS
- else:from phase4.probes import QUESTIONS
+ QUESTIONS=import_module(trial+'.probes').QUESTIONS
  probes=[trial+str(n) for n in range(len(QUESTIONS))]
  report=[]
  if '--only' in sys.argv:
@@ -198,8 +192,8 @@ with sync_playwright() as pw:
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
   if fresh:
    try:
-    if phase7 or phase8:wait("fixtureEnded",timeout=45000)
-    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=45000 if phase7 or phase8 else 20000)
+    if wait_for_audio:wait("fixtureEnded",timeout=45000)
+    wait("performance.now()>t0+500&&events.some(e=>e[0]==='stt'&&e[1]>t0)&&$('roomState').textContent.startsWith('Listening')",timeout=45000 if wait_for_audio else 20000)
     p.wait_for_timeout(250)
     wait("!request&&!speaking",timeout=95000)
    except TimeoutError as ex:

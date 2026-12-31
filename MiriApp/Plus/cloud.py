@@ -96,7 +96,7 @@ def payload(d):
         item['notes'] = d['facts'][:24]
     if d.get('review'):
         item['candidate_answers']=d['review']
-    turn_rules = adil_dialogue.prepare(item)+adil_dialogue.attune(item["text"],item.get("history",[]),brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")
+    turn_rules = adil_dialogue.prepare(item)+adil_dialogue.attune(item["text"],item.get("history",[]),brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen",voice=d.get("voiceStream") is True)
     request=adil_dialogue.response_request(d,item.get("history",[]),structured=True)
     if request:
         item["response_style"]=request
@@ -112,7 +112,7 @@ def payload(d):
                  "No claims of actions, senses, shared memories or personal experiences. "
                  "Respond with spoken first, details second, then face. Keep the first sentence short. "
                  "Do not repeat the opening. Speak to the person, never as the person.")
-        item["response_style"]=("Begin with a kind insight in 7-12 words, grounded in a detail. No recap. "
+        item["response_style"]=("Put one complete sentence of 6-10 words in spoken. Use one concrete noun from the latest message in a fresh observation. "
             "In details give two warm paragraphs, roughly 110-150 words. Explore why this might matter, "
             "then gently ease a particular pressure without assuming what they feel. If they want joy, "
             "join them instead. No advice, questions or invented details. Use natural contractions.")
@@ -288,7 +288,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             if adil_dialogue.response_request(d,history):
                 for row in history:
                     if row["role"]=="user":row["content"]=comfort.clarify(row["content"])
-            system+=adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")+adil_dialogue.voice_style(d)
+            system+=adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen",voice=d.get("voiceStream") is True)+adil_dialogue.voice_style(d)
             if d.get("style")=="listen":system+=" Listen without unsolicited advice."
             if d.get("depth")=="brief":system+=" Keep the whole reply short."
             if history:system+=shared_context.RULE
@@ -296,11 +296,11 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             body["temperature"]=0.35
         else:
             host=OVH_HOST
-            body["messages"][0]["content"]+=adil_dialogue.voice_style(d)+adil_dialogue.attune(d["text"],brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")
+            body["messages"][0]["content"]+=adil_dialogue.voice_style(d)+adil_dialogue.attune(d["text"],brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen",voice=d.get("voiceStream") is True)
         if free_stream:
             # Free.ai supports plain SSE. Send the same whitelisted messages,
             # without requiring a complete JSON document before first speech.
-            body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen")+adil_dialogue.voice_style(d)
+            body["messages"][0]["content"]=blockrun.SYSTEM+adil_dialogue.attune(clean["text"],history,brief=d.get("depth")=="brief",prefer_listen=d.get("style")=="listen",voice=d.get("voiceStream") is True)+adil_dialogue.voice_style(d)
             if history:body["messages"][0]["content"]+=shared_context.RULE
             body["stream"]=True
             if mid==KILO_SUPER:body["reasoning"]={"enabled":False}
@@ -337,7 +337,9 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             if message_request(d["text"]):
                 body["messages"][-1]["content"]+="\n["+wording_rules(d["text"])+"]"
             elif d.get("_reflection"):
-                body["messages"][0]["content"]+=" Open with one short personal insight. Never restate the event. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
+                body["messages"][0]["content"]+=" Open with a full sentence of 6-10 words using a specific noun from this message in a fresh observation. Never restate the event. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
+        if (free_stream or block) and d.get("voiceStream") and not message_request(d["text"]):
+            body["messages"][0]["content"]+=" For speech, put a useful, complete first thought in about ten words, then develop the full answer. No opening labels, filler or greeting."
         if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
         stop=d.get("_raceStop")
         if stop:
