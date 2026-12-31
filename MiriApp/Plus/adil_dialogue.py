@@ -42,6 +42,7 @@ def social_turn(text,history=()):
 
 
 def attune(text,history=(), *, brief=False, prefer_listen=False, voice=False):
+    import turn_focus
     guidance=emotional_guidance(text,history)
     if guidance:
         guidance+=(" Use only facts the user supplied. Never invent a reason for a change, a new "
@@ -86,6 +87,7 @@ def attune(text,history=(), *, brief=False, prefer_listen=False, voice=False):
         guidance=social_cues.guidance(mode)
     else:
         guidance+=social_cues.guidance(mode)
+    guidance+=turn_focus.guidance(text,history,listen)+turn_focus.survey_guidance(text,history)
     return answer_checks.rules(text,history)+guidance+natural_chat.turn(text,history,listen)+slot_math.guidance(text,history)
 
 

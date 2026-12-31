@@ -72,6 +72,7 @@ def empty_opening(sentence):
         re.fullmatch(
             r"(?:(?:[\w'’\-]+ ){1,7}(?:meant|means?) something (?:real|special|deep)|"
             r"(?:that|this) distinction matters|you can hold both things at once|"
+            r"i hear how (?:hard|heavy|difficult) (?:that|those|these|the) [\\w -]{1,32} felt|"
             r"both (?:things|feelings) are true,? and neither cancels the other out|"
             r"(?:the |those |that |your )?[\w-]+(?: [\w-]+)? (?:still mean[s]? something(?: today)?|changes everything)|both (?:things|feelings) can (?:be true|coexist)(?: at (?:once|the same time))?|"
             r"(?:it['’]s|that['’]s) (?:completely |perfectly )?(?:valid|understandable|okay) to feel (?:that way|both(?: things)?)|"

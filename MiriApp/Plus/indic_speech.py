@@ -14,7 +14,7 @@ class ShortSpeech(WhisperModel):
     def encode(self, features):
         # Preserve all speech frames. Trim only the encoder's trailing zero
         # padding, leaving a silence margin and whole-second frame boundaries.
-        if features.ndim == 2 and features.shape[1] == 3000:
+        if getattr(self, "trim_padding", True) and features.ndim == 2 and features.shape[1] == 3000:
             used = np.flatnonzero(np.any(features != 0, axis=0))
             if used.size:
                 end = min(3000, ((int(used[-1]) + 175)//100)*100)

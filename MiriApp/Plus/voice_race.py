@@ -21,6 +21,17 @@ def backup_delay(elapsed_ms, limited):
     return min(normal, max(0.06, 0.7 - elapsed_ms / 1000))
 
 
+def adjust_delay(delay, elapsed_ms, observed, penalty):
+    """Overlap only already-permitted routes when a clean opening is at risk."""
+    if type(elapsed_ms) not in (float, int) or not 0 <= elapsed_ms <= 30000:
+        return delay
+    # Reserve 300ms for the local speaker. Never extend the existing stagger.
+    room = 1.7 - elapsed_ms / 1000
+    if penalty or room <= 0.9 or (observed is not None and observed >= room):
+        return 0
+    return min(delay, max(0, room - 1.0))
+
+
 def ready(part):
     """A cumulative token prefix without a speech boundary cannot win."""
     text = part.get("spoken", "").strip()
@@ -30,7 +41,9 @@ def ready(part):
         return True
     return bool(
         re.search(
-            r"[.!?]\s+\S|^.{14,}?[,:;]\s+\S|^.{14,64}?\s+(?:because|but|since|so that)\s+\S", text, re.IGNORECASE
+            r"[.!?]\s+\S|^.{14,}?[,:;]\s+\S|^.{14,64}?\s+(?:because|but|since|so that)\s+\S",
+            text,
+            re.IGNORECASE,
         )
     )
 

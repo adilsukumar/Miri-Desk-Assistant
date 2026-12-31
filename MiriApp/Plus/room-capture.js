@@ -44,9 +44,9 @@ class RoomCapture extends AudioWorkletProcessor {
   // Only an addressed, locally decoded closing cue can shorten Balanced.
   const closed=this.pause===512&&this.preview&&this.serial>0&&this.confirmed===this.serial;
   const final=this.tail>=(closed?this.closeDelay:pause)||this.duration>30000;
-  if(!final&&!this.preview&&this.tail>=112&&speech>900&&this.duration>=this.nextTry){
+  if(!final&&!this.preview&&this.tail>=80&&speech>900&&this.duration>=this.nextTry){
    this.preview=true;this.serial++;this.nextTry=this.duration+840;
-   const draft=new Int16Array(this.active.length*x.length+3072);
+   const draft=new Int16Array(this.active.length*x.length+3584);
    this.active.forEach((part,i)=>draft.set(part,i*x.length));
    this.port.postMessage({kind:'draft',id:this.id,serial:this.serial,audio:draft},[draft.buffer])
   }

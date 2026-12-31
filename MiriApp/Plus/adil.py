@@ -10,6 +10,7 @@ import cloud
 import blockrun
 import route_health
 import answer_quality
+import turn_focus
 import voice_race
 import inference_check
 import answer_checks
@@ -171,10 +172,11 @@ def call(d,key,model,emit=None):
                     and not re.search(r"\bmiri\b",d["text"],re.I))
     cheer=kind=='cheer'
     motive=inference_check.inferred_motive(d['text'])
-    hold=bool(motive or cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
+    scoped=turn_focus.survey_scope(d["text"],history)
+    hold=bool(scoped or motive or cheer or reflection or changes or draft or preference or invitation or coaching or tribute or terms or schedule or short_draft or physics or numeric or listen or check_greeting or limit is not None)
     # After a clarification, release a complete declarative opening while the
     # longer explanation loads. Keep all other withheld categories atomic.
-    early=bool(emit and limit==0 and not (motive or cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
+    early=bool(emit and not scoped and limit==0 and not (motive or cheer or reflection or changes or draft or introduction or preference or invitation or coaching or tribute or schedule or physics or numeric or listen or short_draft or terms or check_greeting))
     released=False
     def statement(event):
         nonlocal released
@@ -186,10 +188,10 @@ def call(d,key,model,emit=None):
         emit({"partial":dict(spoken=intro,details="",introComplete=True)})
     prefix=None
     preview=""
-    fast_listen=bool(emit and d.get("voiceStream") is True and (cheer or (listen and reflection))
+    fast_listen=bool(emit and not scoped and d.get("voiceStream") is True and (cheer or (listen and reflection))
         and not (changes or draft or introduction or preference or invitation or coaching or tribute
                  or schedule or physics or numeric or short_draft or terms or check_greeting or d.get("review")))
-    fast_motive=bool(motive and emit and d.get("voiceStream") is True and not
+    fast_motive=bool(motive and not scoped and emit and d.get("voiceStream") is True and not
         (listen or reflection or changes or draft or terms or schedule or numeric or physics or d.get("review")))
     def buffer(event):
         nonlocal prefix,preview
@@ -232,6 +234,8 @@ def call(d,key,model,emit=None):
         if not (stop and stop.is_set()):
             answer_quality.record(task_for(d),model,False)
     if hold and "problem" not in response:
+        if scoped:
+            turn_focus.narrow_claims(response,history)
         if motive and not inference_check.clean(response,d["text"]):
             rejected()
             return {"problem":"The reply inferred an unsupported motive."}
@@ -511,7 +515,11 @@ def live_answer(d,key,emit,task,models):
                 sent=True
                 emit(event)
             selection=min(deadline,started+5.8) if len(models)>2 else deadline
-            delay=voice_race.backup_delay(d.get("voiceElapsedMs"),limited or not key)
+            elapsed_ms=d.get("voiceElapsedMs")
+            delay=voice_race.backup_delay(elapsed_ms,limited or not key)
+            with lock:
+                observed=first_words.get((task,pair[0]))
+            delay=voice_race.adjust_delay(delay,elapsed_ms,observed,answer_quality.penalty(task,pair[0]))
             won,tried=voice_race.race(pair,compete,publish,deadline,delay=delay,selection_deadline=selection)
             attempted.extend(tried)
             if won is not None:

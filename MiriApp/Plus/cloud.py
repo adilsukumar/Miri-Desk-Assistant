@@ -112,10 +112,11 @@ def payload(d):
                  "No claims of actions, senses, shared memories or personal experiences. "
                  "Respond with spoken first, details second, then face. Keep the first sentence short. "
                  "Do not repeat the opening. Speak to the person, never as the person.")
-        item["response_style"]=("Put one complete sentence of 6-10 words in spoken. Use one concrete noun from the latest message in a fresh observation. "
-            "In details give two warm paragraphs, roughly 110-150 words. Use a small observation a friend could say out loud. Skip any lesson about grief or feelings in general. "
-            "Ease a particular pressure without inventing a wish, a motive or a sense of relief. If they want joy, "
-            "join them instead. No advice, questions or invented details. Use natural contractions.")
+        item["response_style"]=("In spoken, answer the emotional concern directly in one short sentence. "
+            "Choose a word they used for the person or feeling over an incidental concrete noun. "
+            "Give them something worth hearing even if they never read the screen. "
+            "In details, stay with them for two warm paragraphs. Use contractions and ordinary words. "
+            "Deepen the response with one specific kindness. No scenic description, invented motives, questions or advice.")
         if re.search(r"\b(?:celebrate with me|celebrate the choice|happy for me|celebrate this with me)\b",item["text"],re.I) and not re.search(r"\b(?:not|don't|never|no)\b",item["text"],re.I):
             item["response_style"]="Join the celebration in the first sentence! Tell them specifically what you love about their decision in everyday language. Follow with two warm paragraphs in details. No recap, analysis, consoling or advice."
         turn_rules+=" Preserve who wanted what. Stay with their perspective without inventing another person's thoughts."
@@ -337,7 +338,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
             if message_request(d["text"]):
                 body["messages"][-1]["content"]+="\n["+wording_rules(d["text"])+"]"
             elif d.get("_reflection"):
-                body["messages"][0]["content"]+=" Open with a full sentence of 6-10 words using a specific noun from this message in a fresh observation. Never restate the event. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
+                body["messages"][0]["content"]+=" Begin with the kindest specific thing you could say about the person or feeling in one short sentence. Never restate the event. Skip household scenery, imagined silence and tidy life lessons. If asked to celebrate, join the celebration immediately instead of describing the request. Use the latest correction. Keep who wanted what straight."
         if (free_stream or block) and d.get("voiceStream") and not message_request(d["text"]):
             body["messages"][0]["content"]+=" For speech, put a useful, complete first thought in about ten words, then develop the full answer. No opening labels, filler or greeting."
         if not extra:path='/api/v1/chat/completions' if block else '/v1/chat/completions' if direct or public else '/api/v1/chat/completions'
@@ -402,7 +403,7 @@ If evidence is missing, say so. Never claim to see, hear or perform actions. No 
         if choice['finish_reason'] != 'stop':
             return {'problem':'Incomplete answer. Try a narrower question.'}
         raw=(choice['message']['content'] or '').strip()
-        data=json.loads(re.sub(r'^'+'```(?:json)?\s*|\s*```$','',raw))
+        data=json.loads(re.sub(r'^'+r'```(?:json)?\s*|\s*```$','',raw))
         if (data['face'] in FACES and isinstance(data['details'],str) and data['details'].strip() not in ('{','}','[',']')
                 and isinstance(data['spoken'],str) and data['spoken'].strip()):
             answer={k:data[k] for k in SCHEMA['required']}

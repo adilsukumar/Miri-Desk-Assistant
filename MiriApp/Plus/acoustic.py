@@ -1,4 +1,5 @@
 import os
+import re
 from pathlib import Path
 import csv, io, threading, sys
 import numpy as np
@@ -6,7 +7,7 @@ import onnxruntime as ort
 ROOT=Path(__file__).resolve().parent
 DIR=ROOT/'multilingual'
 sys.path.insert(0,str(ROOT.parent/'vendor'))
-from faster_whisper import WhisperModel
+from indic_speech import ShortSpeech
 from faster_whisper.audio import decode_audio
 guard=threading.Lock()
 stt=classifier=indic=None
@@ -45,17 +46,47 @@ def recognize(raw,ambient=False,hint='auto'):
 def load_ear():
     global stt
     if stt is None:
-        stt=WhisperModel(str(DIR),device='cpu',compute_type='int8',local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
+        stt=ShortSpeech(str(DIR),device='cpu',compute_type='int8',local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
+        stt.trim_padding=False
 
 def load_indic():
     global indic
     directory = DIR/'small'
     if indic is None and all((directory/file).is_file() for file in
                              ('config.json','model.bin','tokenizer.json','vocabulary.txt')):
-        from indic_speech import ShortSpeech
         indic=ShortSpeech(str(directory),device='cpu',compute_type='int8',
                           local_files_only=True,cpu_threads=6 if (os.cpu_count() or 1)>=12 else 4)
     return indic
+
+
+# Recheck a possible quantity only for already addressed speech. The second
+# decoder cannot create a wake word, change a command or replace the transcript.
+_FRACTION=re.compile(r"^(miri[,.! ]+)have (the [a-z]+s) ([a-z]+ed)\b[^?!.]*[.,!]",re.I)
+
+def check_fraction(text,samples):
+    match=_FRACTION.match(text)
+    if not match:
+        return text
+    try:
+        model=load_indic()
+        if not model:
+            return text
+        segments,_=model.transcribe(samples[:64000],language="en",beam_size=1,
+            temperature=0,condition_on_previous_text=False,without_timestamps=True,max_new_tokens=32)
+        part=next(iter(segments),None)
+        if not part or part.avg_logprob < -.6 or part.no_speech_prob>=.4:
+            return text
+        prefix=r"^(?:miri|meery|meere|mary)[,.! ]+half "+re.escape(match[2]+" "+match[3])+r"\b"
+        if re.match(prefix,part.text.strip(),re.I):
+            return match[1]+"half"+text[match.end(1)+4:]
+    except (ValueError,RuntimeError,OSError):
+        pass
+    return text
+
+
+def repeated_decode(parts):
+    text=" ".join(" ".join(p.text for p in parts).lower().split())
+    return bool(re.search(r"(.{12,100}?)\1{2,}",text))
 
 
 def room(raw,language,path):
@@ -85,16 +116,25 @@ def room(raw,language,path):
                 return dict(text=text,language=language,translated=True)
         # The worklet already segmented the utterance. Avoid a second VAD and translation pass.
         def decode(width):
+            # Serialized by guard. Keep full padding and timestamps for ambient,
+            # long and non-English decodes, including on a later request.
+            stt.trim_padding=fast and width==1
+            try:
+                return transcribe(width)
+            finally:
+                stt.trim_padding=False
+        def transcribe(width):
             segments,meta=stt.transcribe(samples,language=None if language=='auto' else language,
-                beam_size=width,temperature=0,condition_on_previous_text=False,
+                beam_size=width,temperature=0,condition_on_previous_text=False,without_timestamps=fast and width==1,
                 initial_prompt='Miri, hello. Good morning. Thanks for asking. How are you?' if language=='en' else None,
                 hotwords=None if language=='en' else 'Miri')
             return list(segments),meta
         # Keep the wider decode for uncertain, long and multilingual speech.
         fast=language=='en' and len(samples)<=16000*10
         parts,meta=decode(1 if fast else 3)
-        if fast and (not parts or any(s.avg_logprob < -.45 or s.no_speech_prob>.35 for s in parts)):
+        if fast and (not parts or repeated_decode(parts) or any(s.avg_logprob < -.45 or s.no_speech_prob>.35 for s in parts)):
             parts,meta=decode(3)
-        if not parts or parts[0].avg_logprob < -1 or parts[0].no_speech_prob>=.55:
+        if not parts or repeated_decode(parts) or parts[0].avg_logprob < -1 or parts[0].no_speech_prob>=.55:
             return {'text':''}
-        return {'text':' '.join(p.text.strip() for p in parts).strip(),'language':meta.language}
+        text=' '.join(p.text.strip() for p in parts).strip()
+        return {'text':check_fraction(text,samples) if language=='en' else text,'language':meta.language}

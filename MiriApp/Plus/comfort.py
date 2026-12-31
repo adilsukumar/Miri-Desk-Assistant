@@ -2,6 +2,7 @@
 import re
 import reflection_style
 import conversation_focus
+import turn_focus
 import inference_check
 
 BRIEF = re.compile(r"\b(?:keep (?:it|this) short|brief(?:ly)?|short answer|few words|(?:one|two|three|a single|[1-9]) (?:words?|lines?|sentences?)|\d+ words|be quiet|stay quiet|say nothing|no response|silence please|don't reply)\b")
@@ -71,7 +72,7 @@ def clarify(text):
 
 _SCENE = re.compile(
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|kitchen|bedroom|"
-    r"living room|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night|every morning|each morning|in the morning|in the afternoon|in the evening)\b",re.I)
+    r"living room|empty chair|quiet house|alone with the cleanup|stood there alone|sat there alone|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night|every morning|each morning|in the morning|in the afternoon|in the evening)\b",re.I)
 _IMAGINED = re.compile(
     r"\b(?:i can (?:almost )?(?:picture|imagine) (?:you|him|her|them)|"
     r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
@@ -90,7 +91,10 @@ def grounded_reflection(answer,text,history):
     if LOSS.search(evidence) and answer.get("face") in ("Proud","Delighted"):
         answer["face"]="Gentle"
     def grounded(sentence):
-        if (conversation_focus.ungrounded_preference(sentence,evidence)
+        if (turn_focus.presumes_decision(sentence,text)
+                or turn_focus.misplaced_hurt(sentence,text)
+                or turn_focus.volunteered(sentence,evidence)
+                or conversation_focus.ungrounded_preference(sentence,evidence)
                 or conversation_focus.unsupported_comparison(sentence,evidence)
                 or conversation_focus.contradicts(sentence,text)
                 or conversation_focus.empty_opening(sentence)
@@ -262,6 +266,10 @@ def opening(part, text, history):
     def words(s):
         return set(re.findall(r"[a-z]{4,}",s.casefold()))-set("this that with would should could have from been then still just listen what when really very about think feel your here today first time into know were like there something being need please".split())
     anchors=words(text)
+    # Accept close inflections without accepting a greeting or generic validation.
+    for group in ({"guilt","guilty"},{"hope","hoping","hoped"},{"cry","cried","crying","tears"},{"hurt","hurts","hurting"}):
+        if anchors & group:
+            anchors.update(group)
     # Short concrete nouns still supply evidence; pronouns and fillers do not.
     short={"bus","car","dad","mum","mom","cat","dog","job","win","art","pet","son","tea"}
     shared_short=short.intersection(re.findall(r"[a-z]+",text.lower())).intersection(re.findall(r"[a-z]+",first.lower()))

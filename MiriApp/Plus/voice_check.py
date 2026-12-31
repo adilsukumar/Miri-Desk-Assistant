@@ -7,9 +7,9 @@ from playwright.sync_api import sync_playwright
 fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
-trial=next((f'phase{n}' for n in range(10,3,-1) if f'--phase{n}' in sys.argv),None)
+trial=next((f'phase{n}' for n in range(11,3,-1) if f'--phase{n}' in sys.argv),None)
 phase4=bool(trial)
-wait_for_audio=trial in ('phase7','phase8','phase9','phase10')
+wait_for_audio=trial in ('phase7','phase8','phase9','phase10','phase11')
 if phase4:
  import tempfile
  from importlib import import_module
