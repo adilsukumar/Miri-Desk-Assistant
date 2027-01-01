@@ -27,12 +27,13 @@ def calculate(text):
     start = _START.fullmatch(parts[0])
     if not start:
         return
+    operations = [_OP.fullmatch(step) for step in parts[1:]]
+    if not all(operations):
+        return
     value = Fraction(start[1])
     work = []
-    for step in parts[1:]:
-        match = _OP.fullmatch(step)
-        if not match:
-            return
+    for match in operations:
+        step = match[0]
         op, amount, pct = match.groups()
         n = Fraction(amount)
         before = value

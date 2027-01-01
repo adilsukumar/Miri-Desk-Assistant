@@ -27,6 +27,7 @@ class Arithmetic(unittest.TestCase):
         self.assertIn("undefined", checks.calculate("Start with 5 and divide by 0")[0])
         for text in (
             "Take 10, add 5 then guess",
+            "Take 10, divide by 0, then explain the history of zero",
             "Take 10, add 10% of salary",
             "Take 5, divide by 0.5%",
             "Take 10, add 5" * 40,

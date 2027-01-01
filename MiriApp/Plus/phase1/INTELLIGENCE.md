@@ -1,17 +1,20 @@
 # Phase 1 · Intelligence and Adil API acceptance
 
-**Open.** The fresh final sample scored 10/12 (83.3%). The release threshold is at least 11/12 with no incorrect checked calculations. All trials here used fictional text. Completion times include generation, not microphone input or speech. No claim of voice latency, universal accuracy or model parity follows from these results.
+**Open.** The fresh final automatic outage sample scored 10/12 (83.3%). The release threshold is at least 11/12 with no incorrect checked calculations. All trials here used fictional text. Completion times include generation, not microphone input or speech. No claim of voice latency, universal accuracy or model parity follows from these results.
 
 ## What was tested
 
 | Sample | Delivered | Strict result | Median full reply |
 | --- | ---: | ---: | ---: |
+| OpenRouter Nemotron Super VL after reset, first sample | 12/12 | 12/12 | 8.524 s |
 | Two six-turn chats with OpenRouter unavailable | 12/12 | 11/12 | 1.079 s |
 | One continuous twelve-turn conversation without OpenRouter | 12/12 | 10/12 | 0.969 s |
 | New final sample, two six-turn chats without OpenRouter | 12/12 | 10/12 | 1.180 s |
 | Kilo Nemotron Lightning, first sample | 3/12 | Incomplete | 11.265 s on three completions |
 
-The three automatic outage tests ran with no primary key, no direct NVIDIA key, no backup account credentials and no personal history. Permission to share the fictional conversation was enabled. Kilo Nemotron 3.5 Super VL produced every completed automatic answer. The recorded primary OpenRouter account was capped, with a reported reset of 1 January 2027 at 05:30 IST. No direct primary comparison was obtained. The independent Lightning run produced two incomplete attempts and seven unattempted turns. It stopped on cooldown, resumed only missing turns and stopped again. Free.ai provided no completed answer. A different gateway to the same NVIDIA model is not an independent model comparison.
+The three automatic outage tests ran with no primary key, no direct NVIDIA key, no backup account credentials and no personal history. Permission to share the fictional conversation was enabled. Kilo Nemotron 3.5 Super VL produced every completed automatic answer. The recorded primary OpenRouter account was capped, with a reported reset of 1 January 2027 at 05:30 IST. After reset, the pinned primary route completed the original invitation and poster chats. It correctly explained why 28 posters could not be fewer than 20, tracked both schedule changes and calculated both fees. The longest full reply took 23.172 s. These matched prompts were run at different times with different gateway conditions, model instructions and time budgets. The primary was pinned without automatic retries, while the outage group used automatic routing. The primary run also followed the addition of consistency checks. The scores describe those runs only and do not establish a general ranking.
+
+The independent Lightning run produced two incomplete attempts and seven unattempted turns. It stopped on cooldown, resumed only missing turns and stopped again. Free.ai provided no completed answer. A different gateway to the same NVIDIA model is not an independent model comparison.
 
 - In the invitation and poster sample, the corrected venue and times and fees of 165 and 100 were right. Turn 2.2 answered yes to a consistency question then explained the contradiction. Turn 2.3 included the correct final ranking after listing individual counts in a different order. The main chat independently tested the same prompts in guest ChatGPT and reported correct revised times and fees but the same verdict error. This is a qualitative cross-check, not a complete blind score for ChatGPT.
 - In the continuous repair cafe conversation, Miri retained corrections and got all four seating results. Turn 8 offered two possible reasons instead of one. Turn 12 correctly refused to assume free admission but asserted that a decision had not been made.
