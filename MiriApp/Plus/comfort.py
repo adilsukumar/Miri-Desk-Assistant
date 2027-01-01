@@ -16,7 +16,11 @@ TASK = re.compile(r"\b(?:calculate|translate|explain|summarize|define|debug|draf
 
 def guidance(t, prior, listen, brief=False):
     """Return instructions only. Never place a person's words in the system prompt."""
-    if re.search(r"\b(?:emergency|unsafe|in danger|suicid\w*|self.harm|kill myself|hurt myself|end my life|overdose|chest pain|can't breathe)\b",t):
+    # A request to be listed on a form is not itself an emergency.
+    # This affects only conversational guidance. Crisis and early-audio
+    # checks still inspect the unmodified input.
+    context=re.sub(r"\b(?:asked me to be|listed me as|named me as) (?:an|their|his|her|my) emergency contact\b","",t)
+    if re.search(r"\b(?:emergency|unsafe|in danger|suicid\w*|self.harm|kill myself|hurt myself|end my life|overdose|chest pain|can't breathe)\b",context):
         return ""
     if BRIEF.search(t) or (not listen and TASK.search(t)):
         return ""
@@ -72,7 +76,7 @@ def clarify(text):
 
 _SCENE = re.compile(
     r"\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|kitchen|bedroom|"
-    r"living room|empty chair|quiet house|alone with the cleanup|stood there alone|sat there alone|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night|every morning|each morning|in the morning|in the afternoon|in the evening)\b",re.I)
+    r"living room|bedtime|empty chair|quiet house|alone with the cleanup|stood there alone|sat there alone|hallway|porch|garden|backyard|garage|balcony|goodbye|farewell|owe (?:him|her|them) your life|(?:hours|nights|days) (?:he|she|they) spent|that hour|pen in hand|actually played|held evenings|evening ritual|daily ritual|every night|every evening|each night|every morning|each morning|in the morning|in the afternoon|in the evening)\b",re.I)
 _IMAGINED = re.compile(
     r"\b(?:i can (?:almost )?(?:picture|imagine) (?:you|him|her|them)|"
     r"(?:she|he|they) (?:pictured|imagined|waited for) you|you used to hate|used to annoy you)\b",re.I)
@@ -119,6 +123,8 @@ def grounded_reflection(answer,text,history):
         if reflection_style.reversed_intent(sentence,text) or misplaced(sentence,text) or invented_event(sentence,evidence):return False
         # Remove stock closers without substituting canned comfort.
         if re.match(r"^(?:both (?:things|feelings|moments|reactions)|these two things|those two feelings) can (?:sit|stand|exist|live|coexist|be true)\b|^i(?: am|'m) here with (?:exactly )?what you shared\b|^you can leave both right where they landed\b",sentence,re.I):
+            return False
+        if re.fullmatch(r"(?:both|those|these)(?: two)? (?:things|feelings|wishes) (?:can )?(?:sit|stand|exist|live|be true) (?:side by side|together|at once) without cancel(?:l)?ing (?:each other|one another) out[.! ]*", sentence,re.I):
             return False
         # A loan does not establish that something came back. Possibilities
         # about another person's habits can also invent a backstory.

@@ -27,3 +27,6 @@
 /inphase11*.wav
 /phase11*.json
 /phase11*.webm
+/incompanion_voice*.wav
+/companion_voice*.json
+/companion_voice*.webm

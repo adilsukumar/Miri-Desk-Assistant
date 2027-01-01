@@ -75,6 +75,17 @@ def echo(line, text, history):
     target = comparison_words(line)
     if len(target) < 2:
         return False
+    # A recap can reorder two clauses or replace "nobody" with "no one".
+    # Only suppress it when every substantive term is already in the turn.
+    def content_terms(fragment):
+        folded=re.sub(r"\bno one\b","nobody",fragment.casefold())
+        folded=re.sub(r"\b(?:said|says?) (?:a )?thank you\b","thanked",folded)
+        return {re.sub(r"(?<=[a-z]{4})(?:ing|ed)$","",w) for w in comparison_words(folded)
+                if w not in {"then","so","did","do","does"}}
+
+    terms=content_terms(line)
+    if len(terms)>=3 and terms <= content_terms(text):
+        return True
     # Compare clauses independently. A user often gives two facts followed by a request.
     normalized = " " + " ".join(target) + " "
     sources = [text] + [h["content"] for h in history[-4:] if h.get("role") == "assistant"]
@@ -167,6 +178,10 @@ def message_request(text):
     return bool(
         re.search(r"\bhelp me (?:text|tell|thank)\b", text, re.IGNORECASE)
         or (
+            re.search(r"\b(?:actual|exact) (?:words|wording)\b",text,re.I)
+            and re.search(r"\b(?:how (?:do|can|should) i (?:ask|tell|say|respond|reply|explain)|what (?:can|could|should) i say)\b",text,re.I)
+        )
+        or (
             re.search(r"\bhow can i tell (?:my|him|her|them)\b", text, re.IGNORECASE)
             and re.search(r"\b(?:sentence|sentences|words|wording|message|line|lines)\b", text, re.IGNORECASE)
         )
@@ -175,6 +190,8 @@ def message_request(text):
 
 def wording_rules(text):
     hints = ["Only sendable words, no introduction or isolated greeting. Match the sentence count. If timing is unknown, ask neutrally without assuming an event already happened."]
+    if re.search(r"\b(?:actual|exact) (?:words|wording)\b",text,re.I):
+        hints.append("Write only what the sender can say directly. No follow-up coaching, assumed reactions or extra specifics about their contribution.")
     if re.search(r"\bno excuses\b", text, re.IGNORECASE):
         hints.append(
             "Leave out every reason for what happened, even if mentioned in history. Acknowledge it directly and follow the sender's requested focus."

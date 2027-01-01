@@ -16,7 +16,7 @@ _PRIVACY = re.compile(
 )
 _PREFERENCE = re.compile(r"\b(?:guilty|selfish|wish|hoping|want .{1,16} to stay)\b", re.IGNORECASE)
 _SUPPORT = re.compile(
-    r"\b(?:what (?:could|can|should) i say|how (?:can|do) i tell|help me (?:tell|text|reply)|draft|message)\b",
+    r"\b(?:what (?:could|can|should) i say|how (?:can|do) i tell|help me (?:tell|text|reply)|draft|message|(?:actual|exact) words|how (?:can|do) i ask)\b",
     re.IGNORECASE,
 )
 
@@ -25,7 +25,7 @@ def guidance(text, history, listening):
     prior = [h["content"] for h in history if h.get("role") == "user"][-1:]
     writing = bool(_SUPPORT.search(text)) and not listening
     evidence = " ".join([*prior, text]) if writing else text
-    cues = []
+    cues = emotional_priorities(text, prior, listening, writing)
     if listening and _PIVOT.search(text):
         cues.append(
             "Follow the correction immediately. Let go of your last interpretation without defending it or repeating it."
@@ -148,7 +148,9 @@ def volunteered(sentence, evidence):
 
 def survey_scope(text, history):
     """Only apply to a summary of a restricted respondent sample described by the user."""
-    if not re.search(r"\b(?:newsletter|report|summari[sz]e|write|publish|announcement)\b", text, re.IGNORECASE):
+    if not re.search(
+        r"\b(?:newsletter|report|summari[sz]e|write|publish|announcement)\b", text, re.IGNORECASE
+    ):
         return False
     if re.search(r"\b(?:quote|verbatim|translate|correction|actually|new topic)\b", text, re.IGNORECASE):
         return False
@@ -189,3 +191,71 @@ def narrow_claims(answer, history):
                 flags=re.IGNORECASE,
             )
         answer[field] = line
+
+
+_RECOGNITION = re.compile(
+    r"\b(?:unnoticed|overlooked|invisible|taken for granted|unappreciated|acknowledg(?:e|ed|ment)|recogni[sz](?:e|ed|tion)|credit (?:for|me)|(?:nobody|no one|never|didn.t) (?:even )?(?:thank\w*|notice\w*|mention\w*|acknowledge\w*))\b",
+    re.IGNORECASE,
+)
+_EFFORT = re.compile(
+    r"\b(?:worked|studied|trained|practi[cs]ed|prepared|tried|revised) (?:so |really )?(?:hard|every \w+|for (?:weeks|months|hours|years)|my best)|\bput in (?:the |so much )?(?:work|effort)\b",
+    re.IGNORECASE,
+)
+_SETBACK = re.compile(
+    r"\b(?:failed|rejected|turned (?:me )?down|didn.t (?:pass|make it|succeed|get in)|lost|fell short|wasn.t enough)\b",
+    re.IGNORECASE,
+)
+
+
+def emotional_priorities(text, prior, listening, writing):
+    """Follow the expressed need. Bring in prior user facts only for a linked follow-up."""
+    cue = []
+    follow = bool(
+        re.search(
+            r"\b(?:that|it|this|them|her|him|those|still|again|instead|after all|even so|what hurts?)\b",
+            text,
+            re.IGNORECASE,
+        )
+    )
+    evidence = " ".join([*prior, text]) if follow else text
+    if writing:
+        if _RECOGNITION.search(text):
+            cue.append(
+                "Give the requested words directly. Name the speaker's specific contribution if supplied. Ask for a concrete acknowledgement without judging anyone else's merit. No invented impact or metrics."
+            )
+        if re.search(r"\b(?:funny|playful|make .+ laugh|lighthearted)\b", text, re.IGNORECASE):
+            cue.append(
+                "Make one affectionate joke about an everyday implication of the shared event. Keep private feelings out. Don't turn a joke into a promise or introduce a new commitment."
+            )
+        return cue
+    if not listening and not re.search(
+        r"\b(?:i feel|i felt|i.m hurt|i.m upset|i.m ashamed|i failed|i was rejected)\b", text, re.IGNORECASE
+    ):
+        return cue
+    if _RECOGNITION.search(text):
+        cue.append(
+            "Respond to the wish for someone to notice the contribution. Distinguish wanting acknowledgement from wanting the outcome someone else got. Don't imply regret, entitlement or deliberate disrespect."
+        )
+    elif _SETBACK.search(text) and _EFFORT.search(evidence):
+        cue.append(
+            "Notice why the setback cuts deeper after genuine effort. Don't imply they should have worked harder. Let the result stand without turning it into a verdict on their ability or predicting success."
+        )
+    elif re.search(r"\b(?:jealous|envy|envious|resentful)\b", text, re.IGNORECASE):
+        cue.append(
+            "Make room for the uncomfortable feeling without treating it as a moral failure, a change of mind, or evidence they want someone else to lose. Don't lecture them about gratitude."
+        )
+    elif re.search(
+        r"\b(?:lonely|left out|nobody checks|no one asks|always the one (?:calling|texting|reaching out))\b",
+        text,
+        re.IGNORECASE,
+    ):
+        cue.append(
+            "Stay with the kind of connection they're missing. Don't guess what others think, imply nobody cares, or position yourself as a replacement for people in their life."
+        )
+    if re.search(r"\b(?:cried|crying|tears|teared up)\b", text, re.IGNORECASE) and not re.search(
+        r"\b(?:happy|joy|sad|devastated|angry|hurt|grief|afraid)\b", text, re.IGNORECASE
+    ):
+        cue.append(
+            "Tears alone don't identify the feeling. If there's a gesture, notice what it could mean. If the cause is unclear, leave it open. Do not assume distress, shame or joy."
+        )
+    return cue

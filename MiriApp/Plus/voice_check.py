@@ -8,8 +8,18 @@ fixtures=Path(__file__).resolve().parent/'voice-test'
 live='--live' in sys.argv
 fresh='--fresh' in sys.argv
 trial=next((f'phase{n}' for n in range(11,3,-1) if f'--phase{n}' in sys.argv),None)
+if "--companion" in sys.argv:
+ trial="companion_voice"
+report_name=(trial or "fresh")+("-capped" if trial=="companion_voice" and "--capped" in sys.argv else "")
+companion_cap=trial=="companion_voice" and "--capped" in sys.argv
+if companion_cap and "--only" in sys.argv and sys.argv[sys.argv.index("--only")+1]=="6,7,8":
+ report_name+="-holdout"
+if companion_cap and "--only" in sys.argv and sys.argv[sys.argv.index("--only")+1]=="8":
+ report_name+="-draft-check"
+if companion_cap and not ("--block" in sys.argv and "--extra" in sys.argv):
+ raise ValueError("The capped companion trial requires --block and --extra")
 phase4=bool(trial)
-wait_for_audio=trial in ('phase7','phase8','phase9','phase10','phase11')
+wait_for_audio=trial in ('phase7','phase8','phase9','phase10','phase11','companion_voice')
 if phase4:
  import tempfile
  from importlib import import_module
@@ -49,8 +59,8 @@ server.api_key=miri.load_secret() if live else ''
 if phase4:
  miri.vault=Path(temp.name)/'fiction.miri'
  server.chat_settings=Path(temp.name)/'chat.json'
- server.free_defaults=live
- server.shared_defaults=live
+ server.free_defaults=live or companion_cap
+ server.shared_defaults=live or companion_cap
 if '--capped' in sys.argv:
  if live or not fresh:raise ValueError('Capped runs use synthetic quota state only')
  import quota
@@ -82,7 +92,7 @@ with sync_playwright() as pw:
  if installed:
   assert p.evaluate("['cloudOn','freeFallback','publicRoute','extraRoutes','blockRoute','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked")
   assert p.evaluate("shared=>['blockHistory','extraHistory','continuity'].every(id=>$(id).checked===shared)",server.shared_defaults)
- if phase4 and live:
+ if phase4 and (live or companion_cap):
   p.evaluate("""()=>{for(const id of ['cloudOn','freeFallback','extraRoutes','blockRoute','shareHistory','extraHistory','blockHistory','continuity','earlyVoice'])$(id).checked=true;
   $('cloudOn').disabled=false;syncCloud()}""")
   assert p.evaluate("canChat()&&$('cloudOn').checked")
@@ -186,7 +196,9 @@ with sync_playwright() as pw:
    wait("!!soundSource");p.wait_for_timeout(250);i=i[1:]
   if ('--pairs' in sys.argv and len(report)%2==0) or ('--long' in sys.argv and len(report)%6==0):p.evaluate('clearChat()')
   if phase4 and int(i[len(trial):])%3==0:p.evaluate('clearChat()')
-  if phase4 and live:assert p.evaluate("canChat()&&$('cloudOn').checked&&$('recent').checked")
+  if phase4 and (live or companion_cap):assert p.evaluate("canChat()&&$('cloudOn').checked&&$('recent').checked")
+  if companion_cap:
+   assert p.evaluate("['cloudOn','freeFallback','blockRoute','extraRoutes','extraHistory','shareHistory','recent','earlyVoice'].every(id=>$(id).checked)&&!$('shareMemory').checked")
   attempts=[]
   if fresh:p.evaluate('window.beforeTurns=historyTurns.length')
   p.evaluate('data=>play(data)',base64.b64encode((fixtures/('in'+i+'.wav')).read_bytes()).decode())
@@ -210,7 +222,7 @@ with sync_playwright() as pw:
    if phase4:
     row['shortened']=p.evaluate("document.querySelector('#feed .bubble:last-child small')?.textContent.includes('SHORTENED AFTER TIMEOUT')===true")
     print('answer',str(row['reply'])[:300],flush=True)
-    (fixtures/(trial+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
+    (fixtures/(report_name+'.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
    if '--fail-once' in sys.argv and len(report)==1:
     assert [e[0] for e in row['events'] if e[0] in ('injected','tts','audio')]==['injected','tts','audio']
    if i in ('fresh0','fresh10','fresh16'):assert not any(e[0] in ('tts','cloud','audio') for e in row['events'])
@@ -231,11 +243,11 @@ with sync_playwright() as pw:
   if i=='7':assert p.evaluate("events.some(e=>e[0]==='tts'&&e[2].includes('233.10'))")
   p.wait_for_timeout(260)
  if fresh:
-  out=fixtures/(trial+'.json' if phase4 else 'fresh.json')
+  out=fixtures/(report_name+'.json' if phase4 else 'fresh.json')
   out.parent.mkdir(exist_ok=True)
   out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf8')
  if '--record' in sys.argv:
-  (fixtures/(trial+'.webm') if phase4 else fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
+  (fixtures/(report_name+'.webm') if phase4 else fixtures/'fresh.webm' if fresh else Path('voice-demo.webm')).write_bytes(base64.b64decode(p.evaluate('finish()')))
  p.click('#live')
  assert p.evaluate('!ambient&&!roomNode') and not errors
  b.close()

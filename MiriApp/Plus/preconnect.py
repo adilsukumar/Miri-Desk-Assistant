@@ -7,7 +7,6 @@ import adil
 import blockrun
 import cloud
 
-
 _guard = threading.Lock()
 _recent = {}
 
@@ -34,7 +33,10 @@ def targets(options, key):
         hosts.append(blockrun.HOST)
     if options.get("public") is True and adil.available_public():
         hosts.append(cloud.OVH_HOST)
-    return hosts[:2]
+    # Allow one more handshake for an independent fallback when the
+    # configured primary can consume the first slot. A connection sends
+    # no request body and does not commit the utterance to that route.
+    return hosts[:3] if hosts and hosts[0] == "openrouter.ai" and options.get("extraRoutes") is True else hosts[:2]
 
 
 def _open(host):

@@ -6,7 +6,7 @@ from comfort import LOSS
 
 _RULES = {
     "cheer": (
-        "Join their excitement immediately. In the first sentence cheer for the specific win in your own words. "
+        "Join their excitement immediately. If they explained what made them happy, celebrate that meaning over the surface event. Happy tears are a cue for joy. Use a spontaneous, specific first line a friend might say out loud. No generic congratulations. "
         "Lead with what makes the milestone special. Swapping pronouns and adding an exclamation mark is not a reaction. Sound delighted, not like a judge scoring an achievement. "
         "Do not discuss how celebration works or grant permission. No advice or follow-up question."
     ),
@@ -40,7 +40,18 @@ def cue(text, history=()):
     ):
         return ""
     listening = bool(re.search(r"\b(?:just listen|hear me out|no advice|just stay with me)\b", t))
-    if "?" in t and not listening and not re.search(r"\b(?:guess what|celebrate with me|play along)\?", t):
+    invited = bool(
+        re.search(
+            r"\b(?:can|could|will|would) you (?:please )?(?:be (?:excited|happy|proud) (?:with|for|of) me|celebrate (?:this )?with me|cheer (?:with me|me on))[.!? ]*$",
+            t,
+        )
+    )
+    if (
+        "?" in t
+        and not invited
+        and not listening
+        and not re.search(r"\b(?:guess what|celebrate with me|play along)\?", t)
+    ):
         return ""
     if LOSS.search(t) or re.search(r"\b(?:jokes? aside|seriously though|stop joking)\b", t):
         return "loss" if listening and LOSS.search(t) else ""
@@ -63,6 +74,10 @@ def cue(text, history=()):
         t,
     ):
         return ""
+    if invited and not re.search(
+        r"\b(?:don't|do not|can't|never|stop|pretend|sarcastic|grieving|devastated)\b", t
+    ):
+        return "cheer"
     if re.search(
         r"\b(?:celebrate (?:with me|this with me|the choice|my \w+ with me)|be happy for me|hype me up|khushi manao)\b",
         t,
